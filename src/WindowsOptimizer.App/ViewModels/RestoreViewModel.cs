@@ -1,0 +1,376 @@
+namespace WindowsOptimizer.App.ViewModels;
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
+using Microsoft.Win32;
+using System.Collections.ObjectModel;
+using WindowsOptimizer.App.Services;
+using WindowsOptimizer.Core.Infrastructure;
+using WindowsOptimizer.Core.Models;
+using WindowsOptimizer.Core.Services;
+
+public partial class RestoreViewModel : ViewModelBase
+{
+    private readonly IBackupManager _backupManager;
+    private readonly IRestorePointManager _restorePointManager;
+    private readonly IChangeLogManager _changeLog;
+    private readonly IDialogService _dialog;
+    private readonly ILogger<RestoreViewModel> _logger;
+
+    [ObservableProperty]
+    private ObservableCollection<BackupEntry> _backups = new();
+
+    [ObservableProperty]
+    private ObservableCollection<RestorePointInfo> _restorePoints = new();
+
+    [ObservableProperty]
+    private ObservableCollection<ChangeLogEntry> _changeLogEntries = new();
+
+    [ObservableProperty]
+    private BackupEntry? _selectedBackup;
+
+    [ObservableProperty]
+    private bool _isSystemRestoreEnabled;
+
+    [ObservableProperty]
+    private DateTime? _logSince = DateTime.UtcNow.AddDays(-30);
+
+    [ObservableProperty]
+    private int _logLimit = 100;
+
+    public RestoreViewModel(
+        IBackupManager backupManager,
+        IRestorePointManager restorePointManager,
+        IChangeLogManager changeLog,
+        IDialogService dialog,
+        ILogger<RestoreViewModel> logger) : base(logger)
+    {
+        _backupManager = backupManager;
+        _restorePointManager = restorePointManager;
+        _changeLog = changeLog;
+        _dialog = dialog;
+        _logger = logger;
+    }
+
+    [RelayCommand]
+    public async Task LoadAsync()
+    {
+        SetBusy(true, "Cargando datos de restauración...");
+        try
+        {
+            await LoadBackupsAsync();
+            await LoadRestorePointsAsync();
+            await LoadChangeLogAsync();
+            
+            IsSystemRestoreEnabled = await _restorePointManager.IsSystemRestoreEnabledAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error loading restore view");
+            StatusMessage = "Error al cargar datos";
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    private async Task LoadBackupsAsync()
+    {
+        var backups = await _backupManager.ListBackupsAsync();
+        Backups.Clear();
+        foreach (var b in backups)
+        {
+            Backups.Add(b);
+        }
+    }
+
+    private async Task LoadRestorePointsAsync()
+    {
+        var points = await _restorePointManager.ListRestorePointsAsync();
+        RestorePoints.Clear();
+        foreach (var p in points)
+        {
+            RestorePoints.Add(p);
+        }
+    }
+
+    private async Task LoadChangeLogAsync()
+    {
+        var entries = await _changeLog.GetChangeLogAsync(LogSince, LogLimit);
+        ChangeLogEntries.Clear();
+        foreach (var e in entries)
+        {
+            ChangeLogEntries.Add(e);
+        }
+    }
+
+    [RelayCommand]
+    private async Task RefreshAsync()
+    {
+        await LoadAsync();
+    }
+
+    [RelayCommand]
+    private async Task CreateFullBackupAsync()
+    {
+        var description = await _dialog.ShowInputAsync(
+            "Crear copia completa",
+            "Crear copia de seguridad completa (servicios + privacidad).\nDescripción:",
+            "Copia completa automática");
+
+        if (string.IsNullOrWhiteSpace(description)) return;
+
+        SetBusy(true, "Creando copia de seguridad completa...");
+        try
+        {
+            var backup = await _backupManager.CreateFullBackupAsync(description);
+            await _dialog.ShowInfoAsync("Éxito", 
+                $"Copia completa creada: {backup.Id}\n" +
+                $"{backup.ItemsCount} elementos guardados");
+            await LoadBackupsAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating full backup");
+            await _dialog.ShowErrorAsync("Error", $"Error: {ex.Message}");
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    [RelayCommand]
+    private async Task RestoreBackupAsync(BackupEntry? backup)
+    {
+        if (backup == null) return;
+
+        var confirm = await _dialog.ShowConfirmationAsync(
+            "Restaurar copia",
+            $"¿Restaurar la copia de seguridad '{backup.Id}'?\n\n" +
+            $"Tipo: {backup.Type}\n" +
+            $"Fecha: {backup.CreatedAt:yyyy-MM-dd HH:mm}\n" +
+            $"Elementos: {backup.ItemsCount}\n\n" +
+            "Esto revertirá los cambios a su estado anterior.",
+            "Restaurar", "Cancelar");
+
+        if (!confirm) return;
+
+        SetBusy(true, "Restaurando copia de seguridad...");
+        try
+        {
+            var result = await _backupManager.RestoreBackupAsync(backup.Id);
+            
+            if (result.Success)
+            {
+                await _changeLog.LogChangeAsync(new ChangeLogEntry(
+                    Id: Guid.NewGuid().ToString("N")[..12],
+                    Timestamp: DateTime.UtcNow,
+                    Type: ChangeType.BackupRestored,
+                    TargetName: backup.Id,
+                    TargetType: "Backup",
+                    PreviousValue: "",
+                    NewValue: $"Restored {result.RestoredItemsCount} items",
+                    WasSuccessful: true));
+
+                await _dialog.ShowInfoAsync("Éxito", 
+                    $"Restauración completada:\n" +
+                    $"- Elementos restaurados: {result.RestoredItemsCount}\n" +
+                    $"- Fallidos: {result.FailedItemsCount}");
+                
+                await LoadBackupsAsync();
+            }
+            else
+            {
+                await _dialog.ShowErrorAsync("Error", result.Message);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error restoring backup {BackupId}", backup.Id);
+            await _dialog.ShowErrorAsync("Error", $"Error: {ex.Message}");
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    [RelayCommand]
+    private async Task DeleteBackupAsync(BackupEntry? backup)
+    {
+        if (backup == null) return;
+
+        var confirm = await _dialog.ShowConfirmationAsync(
+            "Eliminar copia",
+            $"¿Eliminar la copia de seguridad '{backup.Id}'?\n\n" +
+            "Esta acción no se puede deshacer.",
+            "Eliminar", "Cancelar");
+
+        if (!confirm) return;
+
+        SetBusy(true, "Eliminando...");
+        try
+        {
+            var success = await _backupManager.DeleteBackupAsync(backup.Id);
+            if (success)
+            {
+                await _dialog.ShowInfoAsync("Eliminado", "Copia de seguridad eliminada correctamente.");
+                await LoadBackupsAsync();
+            }
+            else
+            {
+                await _dialog.ShowErrorAsync("Error", "No se pudo eliminar la copia de seguridad.");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting backup {BackupId}", backup.Id);
+            await _dialog.ShowErrorAsync("Error", $"Error: {ex.Message}");
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ExportBackupAsync(BackupEntry? backup)
+    {
+        if (backup == null) return;
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Exportar copia de seguridad",
+            Filter = "Windows Optimizer Backup (*.wobackup)|*.wobackup|JSON (*.json)|*.json",
+            FileName = $"WindowsOptimizer_{backup.Type}_{backup.Id}.wobackup"
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            SetBusy(true, "Exportando...");
+            try
+            {
+                await _backupManager.ExportBackupAsync(backup.Id, dialog.FileName);
+                await _dialog.ShowInfoAsync("Éxito", $"Copia exportada a:\n{dialog.FileName}");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error exporting backup");
+                await _dialog.ShowErrorAsync("Error", $"Error: {ex.Message}");
+            }
+            finally
+            {
+                SetBusy(false);
+            }
+        }
+    }
+
+    [RelayCommand]
+    private async Task ImportBackupAsync()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Importar copia de seguridad",
+            Filter = "Windows Optimizer Backup (*.wobackup)|*.wobackup|JSON (*.json)|*.json"
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            SetBusy(true, "Importando...");
+            try
+            {
+                var backup = await _backupManager.ImportBackupAsync(dialog.FileName);
+                await _dialog.ShowInfoAsync("Éxito", 
+                    $"Copia importada: {backup.Id}\n" +
+                    $"Tipo: {backup.Type}\n" +
+                    $"Elementos: {backup.ItemsCount}");
+                await LoadBackupsAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error importing backup");
+                await _dialog.ShowErrorAsync("Error", $"Error: {ex.Message}");
+            }
+            finally
+            {
+                SetBusy(false);
+            }
+        }
+    }
+
+    [RelayCommand]
+    private async Task CreateRestorePointAsync()
+    {
+        var description = await _dialog.ShowInputAsync(
+            "Crear punto de restauración",
+            "Descripción para el punto de restauración:",
+            $"Windows Optimizer - {DateTime.Now:yyyy-MM-dd HH:mm}");
+
+        if (string.IsNullOrWhiteSpace(description)) return;
+
+        SetBusy(true, "Creando punto de restauración...");
+        try
+        {
+            var result = await _restorePointManager.CreateRestorePointAsync(description);
+            
+            if (result.Success)
+            {
+                await _changeLog.LogChangeAsync(new ChangeLogEntry(
+                    Id: Guid.NewGuid().ToString("N")[..12],
+                    Timestamp: DateTime.UtcNow,
+                    Type: ChangeType.RestorePointCreated,
+                    TargetName: result.SequenceNumber,
+                    TargetType: "RestorePoint",
+                    PreviousValue: "",
+                    NewValue: description,
+                    WasSuccessful: true));
+
+                await _dialog.ShowInfoAsync("Éxito", 
+                    $"Punto de restauración creado:\n" +
+                    $"Secuencia: {result.SequenceNumber}\n" +
+                    $"Fecha: {result.CreationTime:yyyy-MM-dd HH:mm}");
+                
+                await LoadRestorePointsAsync();
+            }
+            else
+            {
+                await _dialog.ShowWarningAsync("No disponible", 
+                    $"No se pudo crear: {result.ErrorMessage}\n\n" +
+                    "Verifica que la protección del sistema esté activada y tengas permisos de administrador.");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating restore point");
+            await _dialog.ShowErrorAsync("Error", $"Error: {ex.Message}");
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    [RelayCommand]
+    private async Task RefreshLogsAsync()
+    {
+        await LoadChangeLogAsync();
+    }
+
+    [RelayCommand]
+    private async Task ClearLogsAsync()
+    {
+        var confirm = await _dialog.ShowConfirmationAsync(
+            "Limpiar historial",
+            "¿Eliminar todo el historial de cambios?\nEsta acción no se puede deshacer.",
+            "Limpiar", "Cancelar");
+
+        if (!confirm) return;
+
+        await _changeLog.ClearChangeLogAsync();
+        ChangeLogEntries.Clear();
+        await _dialog.ShowInfoAsync("Completado", "Historial de cambios limpiado.");
+    }
+}

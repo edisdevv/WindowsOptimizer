@@ -1,0 +1,63 @@
+# Build outputs
+bin/
+obj/
+out/
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# NuGet
+packages/
+*.nupkg
+
+# Publish
+publish/
+*.exe.config
+
+# Logs
+*.log
+logs/
+
+# Local app data (runtime)
+%LOCALAPPDATA%\WindowsOptimizer\
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Test results
+TestResults/
+*.trx
+
+# Benchmarks
+BenchmarkDotNet.Artifacts/
+
+# Code coverage
+coverage/
+
+# Editor
+*.swp
+*.swo
+*~
+
+# Rider
+.idea/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# Windows
+*.lnk
+
+# Local settings
+appsettings.local.json
+appsettings.Development.json
+
+# Secrets
+*.pfx
+*.p12
+secrets.json

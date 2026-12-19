@@ -1,0 +1,99 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Font Families -->
+    <FontFamily x:Key="FontFamilyDefault">Segoe UI Variable, Segoe UI, system-ui</FontFamily>
+    <FontFamily x:Key="FontFamilyMonospace">Cascadia Code, Consolas, monospace</FontFamily>
+
+    <!-- Font Sizes (Fluent Type Ramp) -->
+    <system:Double x:Key="FontSizeCaption">12</system:Double>
+    <system:Double x:Key="FontSizeBodySmall">13</system:Double>
+    <system:Double x:Key="FontSizeBody">14</system:Double>
+    <system:Double x:Key="FontSizeBodyLarge">16</system:Double>
+    <system:Double x:Key="FontSizeSubtitle">18</system:Double>
+    <system:Double x:Key="FontSizeTitle">22</system:Double>
+    <system:Double x:Key="FontSizeTitleLarge">28</system:Double>
+    <system:Double x:Key="FontSizeDisplay">36</system:Double>
+    <system:Double x:Key="FontSizeDisplayLarge">44</system:Double>
+
+    <!-- Font Weights -->
+    <FontWeight x:Key="FontWeightLight">300</FontWeight>
+    <FontWeight x:Key="FontWeightNormal">400</FontWeight>
+    <FontWeight x:Key="FontWeightMedium">500</FontWeight>
+    <FontWeight x:Key="FontWeightSemibold">600</FontWeight>
+    <FontWeight x:Key="FontWeightBold">700</FontWeight>
+
+    <!-- Line Heights -->
+    <system:Double x:Key="LineHeightTight">1.25</system:Double>
+    <system:Double x:Key="LineHeightNormal">1.5</system:Double>
+    <system:Double x:Key="LineHeightRelaxed">1.75</system:Double>
+
+    <!-- Text Styles -->
+    <Style x:Key="TextBlockCaption" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}"/>
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightNormal}"/>
+        <Setter Property="Foreground" Value="{StaticResource ForegroundTertiary}"/>
+        <Setter Property="LineHeight" Value="{StaticResource LineHeightNormal}"/>
+    </Style>
+
+    <Style x:Key="TextBlockBodySmall" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodySmall}"/>
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightNormal}"/>
+        <Setter Property="Foreground" Value="{StaticResource ForegroundSecondary}"/>
+        <Setter Property="LineHeight" Value="{StaticResource LineHeightNormal}"/>
+    </Style>
+
+    <Style x:Key="TextBlockBody" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightNormal}"/>
+        <Setter Property="Foreground" Value="{StaticResource ForegroundPrimary}"/>
+        <Setter Property="LineHeight" Value="{StaticResource LineHeightNormal}"/>
+    </Style>
+
+    <Style x:Key="TextBlockBodyStrong" TargetType="TextBlock" BasedOn="{StaticResource TextBlockBody}">
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightMedium}"/>
+    </Style>
+
+    <Style x:Key="TextBlockSubtitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSubtitle}"/>
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightMedium}"/>
+        <Setter Property="Foreground" Value="{StaticResource ForegroundPrimary}"/>
+        <Setter Property="LineHeight" Value="{StaticResource LineHeightTight}"/>
+    </Style>
+
+    <Style x:Key="TextBlockTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}"/>
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightSemibold}"/>
+        <Setter Property="Foreground" Value="{StaticResource ForegroundPrimary}"/>
+        <Setter Property="LineHeight" Value="{StaticResource LineHeightTight}"/>
+    </Style>
+
+    <Style x:Key="TextBlockTitleLarge" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTitleLarge}"/>
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightSemibold}"/>
+        <Setter Property="Foreground" Value="{StaticResource ForegroundPrimary}"/>
+        <Setter Property="LineHeight" Value="{StaticResource LineHeightTight}"/>
+    </Style>
+
+    <Style x:Key="TextBlockDisplay" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}"/>
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightLight}"/>
+        <Setter Property="Foreground" Value="{StaticResource ForegroundPrimary}"/>
+        <Setter Property="LineHeight" Value="{StaticResource LineHeightTight}"/>
+    </Style>
+
+    <Style x:Key="TextBlockMonospace" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontFamilyMonospace}"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodySmall}"/>
+        <Setter Property="Foreground" Value="{StaticResource ForegroundSecondary}"/>
+    </Style>
+
+</ResourceDictionary>

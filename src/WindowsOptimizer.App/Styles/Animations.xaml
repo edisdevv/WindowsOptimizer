@@ -1,0 +1,175 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Duration Constants (as Duration objects) -->
+    <Duration x:Key="DurationFast">0:0:0.1</Duration>
+    <Duration x:Key="DurationNormal">0:0:0.2</Duration>
+    <Duration x:Key="DurationSlow">0:0:0.3</Duration>
+    <Duration x:Key="DurationVerySlow">0:0:0.5</Duration>
+
+    <!-- Easing Functions -->
+    <CubicEase x:Key="EaseStandard" EasingMode="EaseOut"/>
+    <CubicEase x:Key="EaseAccelerate" EasingMode="EaseIn"/>
+    <CubicEase x:Key="EaseDecelerate" EasingMode="EaseOut"/>
+    <QuadraticEase x:Key="EaseSmooth" EasingMode="EaseInOut"/>
+
+    <!-- Fade In Animation -->
+    <Storyboard x:Key="FadeInAnimation">
+        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                         From="0" To="1"
+                         Duration="{StaticResource DurationNormal}"
+                         EasingFunction="{StaticResource EaseDecelerate}"/>
+    </Storyboard>
+
+    <!-- Fade Out Animation -->
+    <Storyboard x:Key="FadeOutAnimation">
+        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                         From="1" To="0"
+                         Duration="{StaticResource DurationFast}"
+                         EasingFunction="{StaticResource EaseAccelerate}"/>
+    </Storyboard>
+
+    <!-- Slide In From Left -->
+    <Storyboard x:Key="SlideInFromLeftAnimation">
+        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                         From="-30" To="0"
+                         Duration="{StaticResource DurationNormal}"
+                         EasingFunction="{StaticResource EaseDecelerate}"/>
+        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                         From="0" To="1"
+                         Duration="{StaticResource DurationNormal}"
+                         EasingFunction="{StaticResource EaseDecelerate}"/>
+    </Storyboard>
+
+    <!-- Slide In From Right -->
+    <Storyboard x:Key="SlideInFromRightAnimation">
+        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                         From="30" To="0"
+                         Duration="{StaticResource DurationNormal}"
+                         EasingFunction="{StaticResource EaseDecelerate}"/>
+        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                         From="0" To="1"
+                         Duration="{StaticResource DurationNormal}"
+                         EasingFunction="{StaticResource EaseDecelerate}"/>
+    </Storyboard>
+
+    <!-- Scale In Animation -->
+    <Storyboard x:Key="ScaleInAnimation">
+        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
+                         From="0.95" To="1"
+                         Duration="{StaticResource DurationFast}"
+                         EasingFunction="{StaticResource EaseDecelerate}"/>
+        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                         From="0.95" To="1"
+                         Duration="{StaticResource DurationFast}"
+                         EasingFunction="{StaticResource EaseDecelerate}"/>
+        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                         From="0" To="1"
+                         Duration="{StaticResource DurationFast}"
+                         EasingFunction="{StaticResource EaseDecelerate}"/>
+    </Storyboard>
+
+    <!-- Pulse Animation (for loading states) -->
+    <Storyboard x:Key="PulseAnimation" RepeatBehavior="Forever" AutoReverse="True">
+        <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                         From="0.6" To="1"
+                         Duration="0:0:1"
+                         EasingFunction="{StaticResource EaseSmooth}"/>
+    </Storyboard>
+
+    <!-- Shimmer Animation (for skeleton loading) -->
+    <Storyboard x:Key="ShimmerAnimation" RepeatBehavior="Forever">
+        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
+                         From="-200" To="200"
+                         Duration="0:0:1.5"
+                         EasingFunction="{StaticResource EaseSmooth}"/>
+    </Storyboard>
+
+    <!-- Page Transition -->
+    <Style x:Key="PageTransitionStyle" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <ContentPresenter x:Name="Presenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Opacity="1"
+                                      RenderTransformOrigin="0.5,0.5">
+                        <ContentPresenter.RenderTransform>
+                            <TranslateTransform X="0"/>
+                        </ContentPresenter.RenderTransform>
+                    </ContentPresenter>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Loading Spinner -->
+    <Style x:Key="LoadingSpinnerStyle" TargetType="Control">
+        <Setter Property="Width" Value="32"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Control">
+                    <Grid>
+                        <Ellipse x:Name="Spinner"
+                                 Width="32"
+                                 Height="32"
+                                 Stroke="{StaticResource AccentPrimary}"
+                                 StrokeThickness="3"
+                                 StrokeDashArray="1,2"
+                                 StrokeStartLineCap="Round"
+                                 StrokeEndLineCap="Round">
+                            <Ellipse.RenderTransform>
+                                <RotateTransform CenterX="16" CenterY="16" Angle="0"/>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <EventTrigger RoutedEvent="Loaded">
+                            <BeginStoryboard>
+                                <Storyboard RepeatBehavior="Forever">
+                                    <DoubleAnimation Storyboard.TargetName="Spinner"
+                                                     Storyboard.TargetProperty="RenderTransform.Angle"
+                                                     From="0" To="360"
+                                                     Duration="0:0:1"/>
+                                </Storyboard>
+                            </BeginStoryboard>
+                        </EventTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Tooltip Style -->
+    <Style x:Key="ModernToolTipStyle" TargetType="ToolTip">
+        <Setter Property="Background" Value="{StaticResource BackgroundTertiary}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource BorderPrimary}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Foreground" Value="{StaticResource ForegroundPrimary}"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}"/>
+        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="Placement" Value="Mouse"/>
+        <Setter Property="HorizontalOffset" Value="10"/>
+        <Setter Property="VerticalOffset" Value="10"/>
+        <Setter Property="HasDropShadow" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{StaticResource CornerRadiusSmall}"
+                            Padding="{TemplateBinding Padding}"
+                            Effect="{StaticResource ShadowMedium}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

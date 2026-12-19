@@ -1,0 +1,218 @@
+namespace WindowsOptimizer.App.ViewModels;
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
+using Microsoft.Win32;
+using System.IO;
+using System.Windows;
+using WindowsOptimizer.App.Properties;
+using WindowsOptimizer.App.Services;
+using WindowsOptimizer.Core.Infrastructure;
+using WindowsOptimizer.Core.Models;
+
+public partial class SettingsViewModel : ViewModelBase
+{
+    private readonly IThemeService _theme;
+    private readonly IDialogService _dialog;
+    private readonly IAdminRightsChecker _adminChecker;
+    private readonly ILogger<SettingsViewModel> _logger;
+
+    [ObservableProperty]
+    private bool _isDarkMode;
+
+    [ObservableProperty]
+    private bool _startMinimized;
+
+    [ObservableProperty]
+    private bool _checkAdminOnStartup;
+
+    [ObservableProperty]
+    private bool _autoCreateRestorePoint;
+
+    [ObservableProperty]
+    private string _appVersion = "1.0.0";
+
+    [ObservableProperty]
+    private string _frameworkVersion;
+
+    [ObservableProperty]
+    private bool _isAdmin;
+
+    public SettingsViewModel(
+        IThemeService theme,
+        IDialogService dialog,
+        IAdminRightsChecker adminChecker,
+        ILogger<SettingsViewModel> logger) : base(logger)
+    {
+        _theme = theme;
+        _dialog = dialog;
+        _adminChecker = adminChecker;
+        _logger = logger;
+
+        IsDarkMode = _theme.IsDarkMode;
+        FrameworkVersion = $".NET {Environment.Version.Major}.{Environment.Version.Minor}";
+        IsAdmin = _adminChecker.IsRunningAsAdmin();
+
+        LoadSettings();
+    }
+
+    [RelayCommand]
+    private void ToggleTheme()
+    {
+        _theme.ToggleTheme();
+        IsDarkMode = _theme.IsDarkMode;
+    }
+
+    [RelayCommand]
+    private async Task CheckAdminRightsAsync()
+    {
+        var isAdmin = _adminChecker.IsRunningAsAdmin();
+        IsAdmin = isAdmin;
+
+        if (isAdmin)
+        {
+            await _dialog.ShowInfoAsync("Permisos", "La aplicación se está ejecutando con permisos de administrador.");
+        }
+        else
+        {
+            var result = await _dialog.ShowConfirmationAsync(
+                "Permisos requeridos",
+                "La aplicación no tiene permisos de administrador.\n\n" +
+                "Algunas funciones (modificar servicios, configuraciones de sistema) requieren elevación.\n\n" +
+                "¿Reiniciar como administrador?",
+                "Reiniciar", "Continuar sin admin");
+
+            if (result)
+            {
+                await _adminChecker.RequestAdminRightsAsync();
+                Application.Current.Shutdown();
+            }
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenSystemSettingsAsync(string setting)
+    {
+        try
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = setting,
+                UseShellExecute = true
+            };
+            System.Diagnostics.Process.Start(psi);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error opening system setting {Setting}", setting);
+            await _dialog.ShowErrorAsync("Error", $"No se pudo abrir: {ex.Message}");
+        }
+    }
+
+    [RelayCommand]
+    private async Task ViewLogsAsync()
+    {
+        var logPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "WindowsOptimizer", "Logs", "changelog.json");
+
+        if (File.Exists(logPath))
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = logPath,
+                UseShellExecute = true
+            };
+            System.Diagnostics.Process.Start(psi);
+        }
+        else
+        {
+            await _dialog.ShowInfoAsync("Logs", "No hay archivo de historial aún.");
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenDataFolderAsync()
+    {
+        var dataPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "WindowsOptimizer");
+
+        if (Directory.Exists(dataPath))
+        {
+            var psi = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = dataPath,
+                UseShellExecute = true
+            };
+            System.Diagnostics.Process.Start(psi);
+        }
+        else
+        {
+            await _dialog.ShowInfoAsync("Datos", "La carpeta de datos no existe aún.");
+        }
+    }
+
+    [RelayCommand]
+    private async Task ResetSettingsAsync()
+    {
+        var confirm = await _dialog.ShowConfirmationAsync(
+            "Restablecer configuración",
+            "¿Restablecer todas las configuraciones de la aplicación a valores por defecto?\n\n" +
+            "Esto no afecta las optimizaciones aplicadas al sistema, solo la configuración de la app.",
+            "Restablecer", "Cancelar");
+
+        if (!confirm) return;
+
+        try
+        {
+            Properties.Settings.Default.Reset();
+            Properties.Settings.Default.Save();
+            
+            IsDarkMode = true;
+            StartMinimized = false;
+            CheckAdminOnStartup = true;
+            AutoCreateRestorePoint = false;
+            
+            _theme.SetDarkMode(true);
+            
+            await _dialog.ShowInfoAsync("Completado", "Configuración restablecida. Reinicia la app para aplicar todos los cambios.");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error resetting settings");
+            await _dialog.ShowErrorAsync("Error", $"Error: {ex.Message}");
+        }
+    }
+
+    private void LoadSettings()
+    {
+        try
+        {
+            var settings = Properties.Settings.Default;
+            StartMinimized = settings.StartMinimized;
+            CheckAdminOnStartup = settings.CheckAdminOnStartup;
+            AutoCreateRestorePoint = settings.AutoCreateRestorePoint;
+        }
+        catch { }
+    }
+
+    partial void OnStartMinimizedChanged(bool value)
+    {
+        Properties.Settings.Default.StartMinimized = value;
+        Properties.Settings.Default.Save();
+    }
+
+    partial void OnCheckAdminOnStartupChanged(bool value)
+    {
+        Properties.Settings.Default.CheckAdminOnStartup = value;
+        Properties.Settings.Default.Save();
+    }
+
+    partial void OnAutoCreateRestorePointChanged(bool value)
+    {
+        Properties.Settings.Default.AutoCreateRestorePoint = value;
+        Properties.Settings.Default.Save();
+    }
+}

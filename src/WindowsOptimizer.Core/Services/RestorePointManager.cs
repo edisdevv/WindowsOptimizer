@@ -1,0 +1,126 @@
+namespace WindowsOptimizer.Core.Services;
+
+using Microsoft.Extensions.Logging;
+using System.Management;
+using WindowsOptimizer.Core.Infrastructure;
+using WindowsOptimizer.Core.Models;
+
+public sealed class RestorePointManager : IRestorePointManager
+{
+    private readonly ILogger<RestorePointManager> _logger;
+
+    public RestorePointManager(ILogger<RestorePointManager> logger)
+    {
+        _logger = logger;
+    }
+
+    public async Task<RestorePointInfo> CreateRestorePointAsync(string description, CancellationToken ct = default)
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return new RestorePointInfo(false, "", description, DateTime.UtcNow, RestorePointStatus.NotSupported, "Solo Windows");
+        }
+
+        try
+        {
+            var scope = new ManagementScope(@"root\default");
+            scope.Connect();
+
+            using var classObj = new ManagementClass(scope, new ManagementPath("SystemRestore"), null);
+            using var inParams = classObj.GetMethodParameters("CreateRestorePoint");
+            
+            inParams["Description"] = description;
+            inParams["RestorePointType"] = 0; // APPLICATION_INSTALL
+            inParams["EventType"] = 100; // BEGIN_SYSTEM_CHANGE
+
+            using var outParams = classObj.InvokeMethod("CreateRestorePoint", inParams, null);
+            
+            var returnValue = Convert.ToUInt32(outParams["ReturnValue"]);
+            var sequenceNumber = outParams["SequenceNumber"]?.ToString() ?? "";
+            
+            if (returnValue == 0)
+            {
+                _logger.LogInformation("Created restore point: {Description} (Seq: {Seq})", description, sequenceNumber);
+                return new RestorePointInfo(true, sequenceNumber, description, DateTime.UtcNow, RestorePointStatus.Created);
+            }
+            
+            var errorMsg = GetErrorMessage(returnValue);
+            _logger.LogWarning("Failed to create restore point: {Error} (Code: {Code})", errorMsg, returnValue);
+            return new RestorePointInfo(false, sequenceNumber, description, DateTime.UtcNow, RestorePointStatus.Failed, errorMsg);
+        }
+        catch (ManagementException ex) when (ex.ErrorCode == ManagementStatus.NotFound)
+        {
+            _logger.LogWarning("System Restore not available (WMI class not found)");
+            return new RestorePointInfo(false, "", description, DateTime.UtcNow, RestorePointStatus.NotSupported, "Protección del sistema desactivada");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating restore point");
+            return new RestorePointInfo(false, "", description, DateTime.UtcNow, RestorePointStatus.Failed, ex.Message);
+        }
+    }
+
+    public async Task<bool> IsSystemRestoreEnabledAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+                @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore");
+            
+            var disableSR = key?.GetValue("DisableSR") as int? ?? 1;
+            var rpsDisabled = key?.GetValue("RPSessionInterval") == null;
+            
+            return disableSR == 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    public async Task<IReadOnlyList<RestorePointInfo>> ListRestorePointsAsync(CancellationToken ct = default)
+    {
+        var points = new List<RestorePointInfo>();
+        
+        try
+        {
+            var scope = new ManagementScope(@"root\default");
+            scope.Connect();
+
+            using var searcher = new ManagementObjectSearcher(scope, new ObjectQuery("SELECT * FROM SystemRestore"));
+            
+            foreach (ManagementObject obj in searcher.Get())
+            {
+                ct.ThrowIfCancellationRequested();
+                
+                var seq = obj["SequenceNumber"]?.ToString() ?? "";
+                var desc = obj["Description"]?.ToString() ?? "";
+                var time = obj["CreationTime"]?.ToString() ?? "";
+                
+                if (DateTime.TryParse(time, out var dt))
+                {
+                    points.Add(new RestorePointInfo(true, seq, desc, dt, RestorePointStatus.Created));
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not list restore points");
+        }
+
+        return points.OrderByDescending(p => p.CreationTime).ToList();
+    }
+
+    private static string GetErrorMessage(uint code)
+    {
+        return code switch
+        {
+            0x80042301 => "La protección del sistema está desactivada",
+            0x80042302 => "El servicio de restauración no está en ejecución",
+            0x80042306 => "Espacio en disco insuficiente",
+            0x80042309 => "Punto de restauración ya existe",
+            0x80070005 => "Acceso denegado (requiere administrador)",
+            _ => $"Error WMI 0x{code:X}"
+        };
+    }
+}
