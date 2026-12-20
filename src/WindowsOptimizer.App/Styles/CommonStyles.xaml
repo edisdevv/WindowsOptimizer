@@ -6,7 +6,7 @@
     <CornerRadius x:Key="CornerRadiusSmall">4</CornerRadius>
     <CornerRadius x:Key="CornerRadiusMedium">8</CornerRadius>
     <CornerRadius x:Key="CornerRadiusLarge">12</CornerRadius>
-    <CornerRadius x:Key="CornerRadiusFull">999</CornerRadius>
+    <CornerRadius x:Key="CornerRadiusFull">10</CornerRadius>
 
     <!-- Spacing (Doubles for general use) -->
     <system:Double x:Key="SpacingXS">4</system:Double>
@@ -40,7 +40,7 @@
         <Setter Property="Control.Template">
             <Setter.Value>
                 <ControlTemplate>
-                    <Border BorderBrush="{StaticResource BorderFocus}" 
+                    <Border BorderBrush="{DynamicResource BorderFocus}" 
                             BorderThickness="2" 
                             CornerRadius="{StaticResource CornerRadiusSmall}"
                             Margin="-2"/>
@@ -53,9 +53,9 @@
     <Style x:Key="BaseControlStyle" TargetType="Control">
         <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
         <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
-        <Setter Property="Foreground" Value="{StaticResource ForegroundPrimary}"/>
-        <Setter Property="Background" Value="{StaticResource BackgroundTertiary}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimary}"/>
+        <Setter Property="Background" Value="{DynamicResource BackgroundTertiary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderPrimary}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="12,8"/>
         <Setter Property="MinHeight" Value="40"/>
@@ -64,8 +64,8 @@
 
     <!-- Card Style -->
     <Style x:Key="CardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource BackgroundSecondary}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderPrimary}"/>
+        <Setter Property="Background" Value="{DynamicResource BackgroundSecondary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderPrimary}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="{StaticResource CornerRadiusMedium}"/>
         <Setter Property="Effect" Value="{StaticResource ShadowSmall}"/>
@@ -75,15 +75,15 @@
     <Style x:Key="CardHoverStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource BackgroundHover}"/>
-                <Setter Property="BorderBrush" Value="{StaticResource BorderSecondary}"/>
+                <Setter Property="Background" Value="{DynamicResource BackgroundHover}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource BorderSecondary}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
 
     <!-- Separator -->
     <Style x:Key="SeparatorStyle" TargetType="Separator">
-        <Setter Property="Background" Value="{StaticResource BorderSecondary}"/>
+        <Setter Property="Background" Value="{DynamicResource BorderSecondary}"/>
         <Setter Property="Height" Value="1"/>
         <Setter Property="Margin" Value="{StaticResource MarginTopM}"/>
     </Style>

@@ -34,7 +34,7 @@
         <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
         <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}"/>
         <Setter Property="FontWeight" Value="{StaticResource FontWeightNormal}"/>
-        <Setter Property="Foreground" Value="{StaticResource ForegroundTertiary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundTertiary}"/>
         <Setter Property="LineHeight" Value="{StaticResource LineHeightNormal}"/>
     </Style>
 
@@ -42,7 +42,7 @@
         <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
         <Setter Property="FontSize" Value="{StaticResource FontSizeBodySmall}"/>
         <Setter Property="FontWeight" Value="{StaticResource FontWeightNormal}"/>
-        <Setter Property="Foreground" Value="{StaticResource ForegroundSecondary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondary}"/>
         <Setter Property="LineHeight" Value="{StaticResource LineHeightNormal}"/>
     </Style>
 
@@ -50,7 +50,7 @@
         <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
         <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
         <Setter Property="FontWeight" Value="{StaticResource FontWeightNormal}"/>
-        <Setter Property="Foreground" Value="{StaticResource ForegroundPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimary}"/>
         <Setter Property="LineHeight" Value="{StaticResource LineHeightNormal}"/>
     </Style>
 
@@ -62,7 +62,7 @@
         <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
         <Setter Property="FontSize" Value="{StaticResource FontSizeSubtitle}"/>
         <Setter Property="FontWeight" Value="{StaticResource FontWeightMedium}"/>
-        <Setter Property="Foreground" Value="{StaticResource ForegroundPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimary}"/>
         <Setter Property="LineHeight" Value="{StaticResource LineHeightTight}"/>
     </Style>
 
@@ -70,7 +70,7 @@
         <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
         <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}"/>
         <Setter Property="FontWeight" Value="{StaticResource FontWeightSemibold}"/>
-        <Setter Property="Foreground" Value="{StaticResource ForegroundPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimary}"/>
         <Setter Property="LineHeight" Value="{StaticResource LineHeightTight}"/>
     </Style>
 
@@ -78,7 +78,7 @@
         <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
         <Setter Property="FontSize" Value="{StaticResource FontSizeTitleLarge}"/>
         <Setter Property="FontWeight" Value="{StaticResource FontWeightSemibold}"/>
-        <Setter Property="Foreground" Value="{StaticResource ForegroundPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimary}"/>
         <Setter Property="LineHeight" Value="{StaticResource LineHeightTight}"/>
     </Style>
 
@@ -86,14 +86,14 @@
         <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
         <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}"/>
         <Setter Property="FontWeight" Value="{StaticResource FontWeightLight}"/>
-        <Setter Property="Foreground" Value="{StaticResource ForegroundPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimary}"/>
         <Setter Property="LineHeight" Value="{StaticResource LineHeightTight}"/>
     </Style>
 
     <Style x:Key="TextBlockMonospace" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource FontFamilyMonospace}"/>
         <Setter Property="FontSize" Value="{StaticResource FontSizeBodySmall}"/>
-        <Setter Property="Foreground" Value="{StaticResource ForegroundSecondary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundSecondary}"/>
     </Style>
 
 </ResourceDictionary>

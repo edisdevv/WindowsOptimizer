@@ -34,9 +34,9 @@ public sealed class AdminRightsChecker : IAdminRightsChecker
         }
     }
 
-    public async Task<bool> RequestAdminRightsAsync(string? arguments = null)
+    public Task<bool> RequestAdminRightsAsync(string? arguments = null)
     {
-        if (IsRunningAsAdmin()) return true;
+        if (IsRunningAsAdmin()) return Task.FromResult(true);
 
         try
         {
@@ -50,20 +50,18 @@ public sealed class AdminRightsChecker : IAdminRightsChecker
             };
 
             var process = Process.Start(psi);
-            if (process == null) return false;
-
-            await process.WaitForExitAsync();
-            return process.ExitCode == 0;
+            // Do not wait: the caller closes this instance as soon as the elevated one starts
+            return Task.FromResult(process != null);
         }
         catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
         {
             _logger.LogWarning("User cancelled UAC prompt");
-            return false;
+            return Task.FromResult(false);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error requesting admin rights");
-            return false;
+            return Task.FromResult(false);
         }
     }
 

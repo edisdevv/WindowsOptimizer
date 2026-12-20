@@ -2,7 +2,14 @@ namespace WindowsOptimizer.App;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using System;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Threading;
+using Microsoft.Extensions.Logging;
 using WindowsOptimizer.Core.Extensions;
 using WindowsOptimizer.Core.Infrastructure;
 using WindowsOptimizer.Core.Services;
@@ -14,26 +21,42 @@ public partial class App : Application
 {
     private IHost? _host;
     public static IServiceProvider? Services { get; private set; }
+    private static Mutex? _mutex;
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (!TryAcquireSingleInstance())
+        {
+            // Another instance is running: focus it and end this process
+            ActivateExistingInstance();
+            Shutdown();
+            return;
+        }
+
+        // A failing button must report the error, never close the app
+        DispatcherUnhandledException += OnUnhandledException;
+
+        // Lists sit inside scrollable pages and would otherwise swallow the mouse wheel
+        EventManager.RegisterClassHandler(typeof(ListView), UIElement.PreviewMouseWheelEvent,
+            new MouseWheelEventHandler(ForwardMouseWheel));
+
         _host = Host.CreateDefaultBuilder()
             .ConfigureServices((context, services) =>
             {
                 services.AddWindowsOptimizerCore();
-                
+
                 services.AddSingleton<INavigationService, NavigationService>();
                 services.AddSingleton<IDialogService, DialogService>();
                 services.AddSingleton<IThemeService, ThemeService>();
                 services.AddSingleton<IAdminRightsChecker, AdminRightsChecker>();
-                
+
                 services.AddTransient<MainViewModel>();
                 services.AddTransient<DashboardViewModel>();
                 services.AddTransient<ServicesViewModel>();
                 services.AddTransient<PrivacyViewModel>();
                 services.AddTransient<RestoreViewModel>();
                 services.AddTransient<SettingsViewModel>();
-                
+
                 services.AddTransient<MainWindow>();
                 services.AddTransient<DashboardView>();
                 services.AddTransient<ServicesView>();
@@ -44,17 +67,107 @@ public partial class App : Application
             .Build();
 
         Services = _host.Services;
-        
+
         var mainWindow = _host.Services.GetRequiredService<MainWindow>();
         mainWindow.DataContext = _host.Services.GetRequiredService<MainViewModel>();
+        if (WindowsOptimizer.App.Properties.Settings.Default.StartMinimized)
+        {
+            mainWindow.WindowState = WindowState.Minimized;
+        }
         mainWindow.Show();
-        
+
         base.OnStartup(e);
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         _host?.Dispose();
+        ReleaseSingleInstance();
         base.OnExit(e);
     }
+
+    /// <summary>Relaunches elevated and closes this instance. Stays open if UAC is cancelled.</summary>
+    public static async Task RestartAsAdminAsync(IAdminRightsChecker adminChecker)
+    {
+        // The elevated copy starts while this one is still alive, so free the lock first
+        ReleaseSingleInstance();
+
+        if (await adminChecker.RequestAdminRightsAsync())
+        {
+            Current.Shutdown();
+        }
+        else
+        {
+            TryAcquireSingleInstance();
+        }
+    }
+
+    private static bool TryAcquireSingleInstance()
+    {
+        try
+        {
+            var mutex = new Mutex(true, MutexName, out bool createdNew);
+            if (createdNew)
+            {
+                _mutex = mutex;
+                return true;
+            }
+
+            mutex.Dispose();
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Held by an elevated instance
+            return false;
+        }
+    }
+
+    private static void ReleaseSingleInstance()
+    {
+        _mutex?.ReleaseMutex();
+        _mutex?.Dispose();
+        _mutex = null;
+    }
+
+    private static void ActivateExistingInstance()
+    {
+        using var current = Process.GetCurrentProcess();
+        foreach (var proc in Process.GetProcessesByName(current.ProcessName))
+        {
+            if (proc.Id != current.Id && proc.MainWindowHandle != IntPtr.Zero)
+            {
+                ShowWindow(proc.MainWindowHandle, SW_RESTORE);
+                SetForegroundWindow(proc.MainWindowHandle);
+            }
+        }
+    }
+
+    private void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        e.Handled = true;
+        Services?.GetService<ILogger<App>>()?.LogError(e.Exception, "Unhandled UI exception");
+        MessageBox.Show($"No se pudo completar la acción:\n\n{e.Exception.Message}", "Windows Optimizer",
+            MessageBoxButton.OK, MessageBoxImage.Error);
+    }
+
+    private static void ForwardMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        var list = (ListView)sender;
+        e.Handled = true;
+        (list.Parent as UIElement)?.RaiseEvent(new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta)
+        {
+            RoutedEvent = UIElement.MouseWheelEvent,
+            Source = list
+        });
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    private const int SW_RESTORE = 9;
+    private const string MutexName = "Global\\WindowsOptimizerApp";
 }

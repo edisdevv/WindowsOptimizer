@@ -36,6 +36,7 @@
     <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessBase}"/>
     <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningBase}"/>
     <SolidColorBrush x:Key="ErrorBrush" Color="{StaticResource ErrorBase}"/>
+    <SolidColorBrush x:Key="ErrorLightBrush" Color="{StaticResource ErrorLight}"/>
     <SolidColorBrush x:Key="InfoBrush" Color="{StaticResource InfoBase}"/>
 
     <!-- Category Brushes for Services -->

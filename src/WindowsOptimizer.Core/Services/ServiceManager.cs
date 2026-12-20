@@ -295,21 +295,37 @@ public sealed class ServiceManager : IServiceManager
 
     public async Task<ServiceOperationResult> RestoreServiceAsync(ServiceOriginalState originalState, CancellationToken ct = default)
     {
-        if (!_adminChecker.IsRunningAsAdmin())
-        {
-            return new ServiceOperationResult(false, originalState.ServiceName, "Se requieren permisos de administrador");
-        }
-
         try
         {
-            var setResult = await SetStartupTypeAsync(originalState.ServiceName, originalState.OriginalStartupType, ct);
-            if (!setResult.Success) return setResult;
+            // Untouched services must not count as failures (nor require elevation)
+            var startupChanged = GetStartupType(originalState.ServiceName) != originalState.OriginalStartupType;
+            using var sc = new ServiceController(originalState.ServiceName);
+            var running = sc.Status == ServiceControllerStatus.Running;
+            var mustStart = originalState.OriginalStatus == ServiceStatus.Running && !running;
+            var mustStop = startupChanged && originalState.OriginalStatus == ServiceStatus.Stopped && running;
 
-            if (originalState.OriginalStatus == ServiceStatus.Running)
+            if (!startupChanged && !mustStart)
             {
-                await StartServiceAsync(originalState.ServiceName, ct: ct);
+                return new ServiceOperationResult(true, originalState.ServiceName, "Sin cambios");
             }
-            else if (originalState.OriginalStatus == ServiceStatus.Stopped)
+
+            if (!_adminChecker.IsRunningAsAdmin())
+            {
+                return new ServiceOperationResult(false, originalState.ServiceName, "Se requieren permisos de administrador");
+            }
+
+            if (startupChanged)
+            {
+                var setResult = await SetStartupTypeAsync(originalState.ServiceName, originalState.OriginalStartupType, ct);
+                if (!setResult.Success) return setResult;
+            }
+
+            if (mustStart)
+            {
+                var start = await StartServiceAsync(originalState.ServiceName, ct: ct);
+                if (!start.Success) return start;
+            }
+            else if (mustStop)
             {
                 await StopServiceAsync(originalState.ServiceName, ct: ct);
             }

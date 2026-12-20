@@ -1,33 +1,40 @@
 namespace WindowsOptimizer.App.Converters;
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
-using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
+using Microsoft.Extensions.DependencyInjection;
 using WindowsOptimizer.App.Services;
 using WindowsOptimizer.App.ViewModels;
 using WindowsOptimizer.App.Views;
 
 public class PageContentConverter : IValueConverter
 {
+    // One view and view model per page, so filters and searches survive navigation
+    private readonly Dictionary<NavigationPage, UserControl> _views = new();
+
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        if (value is NavigationPage page)
+        var page = value is NavigationPage p ? p : NavigationPage.Dashboard;
+
+        if (!_views.TryGetValue(page, out var view))
         {
-            var services = App.Services;
-            if (services == null) return new Views.DashboardView();
-            
-            return page switch
+            var (newView, viewModelType) = page switch
             {
-                NavigationPage.Dashboard => new Views.DashboardView { DataContext = services.GetService(typeof(ViewModels.DashboardViewModel)) },
-                NavigationPage.Services => new Views.ServicesView { DataContext = services.GetService(typeof(ViewModels.ServicesViewModel)) },
-                NavigationPage.Privacy => new Views.PrivacyView { DataContext = services.GetService(typeof(ViewModels.PrivacyViewModel)) },
-                NavigationPage.Restore => new Views.RestoreView { DataContext = services.GetService(typeof(ViewModels.RestoreViewModel)) },
-                NavigationPage.Settings => new Views.SettingsView { DataContext = services.GetService(typeof(ViewModels.SettingsViewModel)) },
-                _ => new Views.DashboardView { DataContext = services.GetService(typeof(ViewModels.DashboardViewModel)) }
+                NavigationPage.Services => ((UserControl)new ServicesView(), typeof(ServicesViewModel)),
+                NavigationPage.Privacy => (new PrivacyView(), typeof(PrivacyViewModel)),
+                NavigationPage.Restore => (new RestoreView(), typeof(RestoreViewModel)),
+                NavigationPage.Settings => (new SettingsView(), typeof(SettingsViewModel)),
+                _ => (new DashboardView(), typeof(DashboardViewModel))
             };
+
+            newView.DataContext = App.Services?.GetRequiredService(viewModelType);
+            _views[page] = view = newView;
         }
-        return new Views.DashboardView();
+
+        return view;
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

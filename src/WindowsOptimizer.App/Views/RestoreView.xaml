@@ -20,7 +20,7 @@
     <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
         <StackPanel>
             <!-- Header -->
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+            <WrapPanel Margin="0,0,0,24">
                 <StackPanel>
                     <TextBlock Text="Restaurar y Historial" Style="{StaticResource TextBlockDisplay}"/>
                     <TextBlock Text="Gestiona copias de seguridad, puntos de restauración y historial de cambios" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
@@ -33,7 +33,7 @@
                         <TextBlock Text="Actualizar" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-            </StackPanel>
+            </WrapPanel>
 
             <!-- Tabs -->
             <TabControl Style="{StaticResource ModernTabControlStyle}" Margin="0,0,0,16">
@@ -54,11 +54,11 @@
                                         Padding="16,8" Margin="0,0,12,0">
                                     <StackPanel Orientation="Horizontal">
                                         <Path Data="M21,15 V19 C21,20.1 20.1,21 19,21 H5 C3.9,21 3,20.1 3,19 V15 M17,3 L21,7 L13,15 M5,15 L9,19 L1,11" 
-                                              Stroke="{StaticResource ForegroundPrimary}" StrokeThickness="2"  StrokeLineJoin="Round" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                              Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  StrokeLineJoin="Round" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                         <TextBlock Text="Importar" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                                <TextBlock Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundTertiary}" VerticalAlignment="Center" Margin="16,0,0,0">
+                                <TextBlock Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundTertiary}" VerticalAlignment="Center" Margin="16,0,0,0">
                                     <Run Text="{Binding Backups.Count}"/> copia(s) de seguridad
                                 </TextBlock>
                             </StackPanel>
@@ -70,7 +70,7 @@
                                       SelectionMode="Single" SelectedItem="{Binding SelectedBackup}">
                                 <ListView.View>
                                     <GridView ColumnHeaderContainerStyle="{StaticResource ModernGridViewColumnHeaderStyle}">
-                                        <GridViewColumn Header="ID" Width="100">
+                                        <GridViewColumn Header="ID" Width="120">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding Id}" Style="{StaticResource TextBlockBodySmall}" FontFamily="{StaticResource FontFamilyMonospace}" VerticalAlignment="Center" Margin="4,2"/>
@@ -78,7 +78,7 @@
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Tipo" Width="100">
+                                        <GridViewColumn Header="Tipo" Width="80">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Border Background="{Binding Type, Converter={StaticResource BackupTypeToBrushConverter}}" 
@@ -89,7 +89,7 @@
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Fecha" Width="160">
+                                        <GridViewColumn Header="Fecha" Width="125">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding CreatedAt, StringFormat='yyyy-MM-dd HH:mm'}" Style="{StaticResource TextBlockBodySmall}" VerticalAlignment="Center" Margin="4,2"/>
@@ -97,7 +97,7 @@
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Descripción" Width="*">
+                                        <GridViewColumn Header="Descripción" Width="180">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding Description}" Style="{StaticResource TextBlockBody}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="4,2"/>
@@ -113,7 +113,7 @@
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Tamaño" Width="100">
+                                        <GridViewColumn Header="Tamaño" Width="75">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding SizeBytes, Converter={StaticResource BytesToDisplayConverter}}" Style="{StaticResource TextBlockBodySmall}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="4,2"/>
@@ -121,7 +121,7 @@
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Acciones" Width="180">
+                                        <GridViewColumn Header="Acciones" Width="150">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="4,2">
@@ -129,20 +129,20 @@
                                                                 Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
                                                                 CommandParameter="{Binding}"
                                                                 ToolTip="Restaurar" Width="36" Height="36" MinHeight="36" Padding="0">
-                                                            <Path Data="M12,4 L12,20 M4,12 L20,12" Stroke="White" StrokeThickness="2"  Width="16" Height="16"/>
+                                                            <Path Data="M4,12 A8,8 0 1 0 7,5.7 M7,1 V6 H12" Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="16" Height="16" Stretch="Uniform"/>
                                                         </Button>
                                                         <Button Style="{StaticResource IconButtonStyle}" 
                                                                 Command="{Binding DataContext.ExportBackupCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
                                                                 CommandParameter="{Binding}"
                                                                 ToolTip="Exportar" Width="36" Height="36" MinHeight="36" Padding="0" Margin="8,0,0,0">
                                                             <Path Data="M21,15 V19 C21,20.1 20.1,21 19,21 H5 C3.9,21 3,20.1 3,19 V15 M17,3 L21,7 L13,15 M5,15 L9,19 L1,11" 
-                                                                  Stroke="White" StrokeThickness="2"  StrokeLineJoin="Round" Width="16" Height="16"/>
+                                                                  Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  StrokeLineJoin="Round" Width="16" Height="16" Stretch="Uniform"/>
                                                         </Button>
                                                         <Button Style="{StaticResource IconButtonStyle}" 
                                                                 Command="{Binding DataContext.DeleteBackupCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
                                                                 CommandParameter="{Binding}"
                                                                 ToolTip="Eliminar" Width="36" Height="36" MinHeight="36" Padding="0" Margin="8,0,0,0">
-                                                            <Path Data="M18,6 L6,18 M6,6 L18,18" Stroke="White" StrokeThickness="2"  Width="16" Height="16"/>
+                                                            <Path Data="M18,6 L6,18 M6,6 L18,18" Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="16" Height="16" Stretch="Uniform"/>
                                                         </Button>
                                                     </StackPanel>
                                                 </DataTemplate>
@@ -154,13 +154,13 @@
                         </Border>
 
                         <!-- Empty State -->
-                        <Border Style="{StaticResource CardStyle}" Visibility="{Binding Backups.Count, Converter={StaticResource BoolToVisConverter}}"
+                        <Border Style="{StaticResource CardStyle}" Visibility="{Binding Backups.Count, Converter={StaticResource EmptyCountToVisibilityConverter}}"
                                 HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,48,0,0" Padding="48">
                             <StackPanel>
                                 <Path Data="M21,19 V5 C21,3.9 20.1,3 19,3 H5 C3.9,3 3,3.9 3,5 V19 C3,20.1 3.9,21 5,21 H19 C20.1,21 21,20.1 21,19 Z M17,21 V17 H7 V21 H17 Z M7,3 V7 H17 V3 H7 Z" 
-                                      Stroke="{StaticResource ForegroundTertiary}" StrokeThickness="1.5" Width="64" Height="64" Margin="0,0,0,16"/>
+                                      Stroke="{DynamicResource ForegroundTertiary}" StrokeThickness="1.5" Width="64" Height="64" Margin="0,0,0,16"/>
                                 <TextBlock Text="No hay copias de seguridad" Style="{StaticResource TextBlockTitle}"/>
-                                <TextBlock Text="Crea una copia completa o importa una existente" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" Margin="0,8,0,0" TextAlignment="Center"/>
+                                <TextBlock Text="Crea una copia completa o importa una existente" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,8,0,0" TextAlignment="Center"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -196,7 +196,7 @@
                                       SelectionMode="Single">
                                 <ListView.View>
                                     <GridView ColumnHeaderContainerStyle="{StaticResource ModernGridViewColumnHeaderStyle}">
-                                        <GridViewColumn Header="Secuencia" Width="100">
+                                        <GridViewColumn Header="Secuencia" Width="90">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding SequenceNumber}" Style="{StaticResource TextBlockBodySmall}" FontFamily="{StaticResource FontFamilyMonospace}" VerticalAlignment="Center" Margin="4,2"/>
@@ -204,7 +204,7 @@
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Descripción" Width="*">
+                                        <GridViewColumn Header="Descripción" Width="360">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding Description}" Style="{StaticResource TextBlockBody}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="4,2"/>
@@ -212,7 +212,7 @@
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Fecha" Width="180">
+                                        <GridViewColumn Header="Fecha" Width="160">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding CreationTime, StringFormat='yyyy-MM-dd HH:mm:ss'}" Style="{StaticResource TextBlockBodySmall}" VerticalAlignment="Center" Margin="4,2"/>
@@ -220,7 +220,7 @@
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Estado" Width="120">
+                                        <GridViewColumn Header="Estado" Width="100">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Border Background="{Binding Status, Converter={StaticResource RestorePointStatusToBrushConverter}}" 
@@ -236,13 +236,13 @@
                         </Border>
 
                         <!-- Empty State -->
-                        <Border Style="{StaticResource CardStyle}" Visibility="{Binding RestorePoints.Count, Converter={StaticResource BoolToVisConverter}}"
+                        <Border Style="{StaticResource CardStyle}" Visibility="{Binding RestorePoints.Count, Converter={StaticResource EmptyCountToVisibilityConverter}}"
                                 HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,48,0,0" Padding="48">
                             <StackPanel>
                                 <Path Data="M12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 Z M12,4 L12,12 L16,16" 
-                                      Stroke="{StaticResource ForegroundTertiary}" StrokeThickness="1.5" Width="64" Height="64" Margin="0,0,0,16"/>
+                                      Stroke="{DynamicResource ForegroundTertiary}" StrokeThickness="1.5" Width="64" Height="64" Margin="0,0,0,16"/>
                                 <TextBlock Text="No hay puntos de restauración" Style="{StaticResource TextBlockTitle}"/>
-                                <TextBlock Text="Crea uno manualmente o verifica que la protección del sistema esté activada" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" Margin="0,8,0,0" TextAlignment="Center"/>
+                                <TextBlock Text="Crea uno manualmente o verifica que la protección del sistema esté activada" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,8,0,0" TextAlignment="Center"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -252,17 +252,17 @@
                     <StackPanel>
                         <!-- Toolbar -->
                         <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12" Padding="12">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Desde:" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <DatePicker SelectedDate="{Binding LogSince}" Width="140" Margin="0,0,16,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Límite:" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" VerticalAlignment="Center" Margin="16,0,8,0"/>
+                            <WrapPanel>
+                                <TextBlock Text="Desde:" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <DatePicker SelectedDate="{Binding LogSince}" Foreground="Black" Background="White" Width="140" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Límite:" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" VerticalAlignment="Center" Margin="16,0,8,0"/>
                                 <ComboBox Style="{StaticResource ModernComboBoxStyle}" Width="100" Margin="0,0,16,0" VerticalAlignment="Center"
-                                          ItemsSource="50,100,200,500,1000" SelectedItem="{Binding LogLimit}"/>
+                                          ItemsSource="{Binding LogLimits}" SelectedItem="{Binding LogLimit}"/>
                                 <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshLogsCommand}"
                                         Padding="16,8" Margin="0,0,12,0">
                                     <StackPanel Orientation="Horizontal">
                                         <Path Data="M12,4 V8 M12,16 V20 M4,12 H8 M20,12 H24 M7,7 L10,10 M14,14 L17,17 M7,17 L10,14 M14,10 L17,7" 
-                                              Stroke="{StaticResource ForegroundPrimary}" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                              Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                         <TextBlock Text="Actualizar" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
@@ -274,7 +274,7 @@
                                         <TextBlock Text="Limpiar historial" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
-                            </StackPanel>
+                            </WrapPanel>
                         </Border>
 
                         <!-- Change Log List -->
@@ -283,7 +283,7 @@
                                       SelectionMode="Single">
                                 <ListView.View>
                                     <GridView ColumnHeaderContainerStyle="{StaticResource ModernGridViewColumnHeaderStyle}">
-                                        <GridViewColumn Header="Fecha" Width="160">
+                                        <GridViewColumn Header="Fecha" Width="150">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding Timestamp, StringFormat='yyyy-MM-dd HH:mm:ss'}" Style="{StaticResource TextBlockBodySmall}" FontFamily="{StaticResource FontFamilyMonospace}" VerticalAlignment="Center" Margin="4,2"/>
@@ -302,21 +302,21 @@
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Objetivo" Width="180">
+                                        <GridViewColumn Header="Objetivo" Width="220">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,2">
-                                                        <TextBlock Text="{Binding TargetType}" Style="{StaticResource TextBlockBodySmall}" FontWeight="Medium" Foreground="{StaticResource ForegroundSecondary}" Margin="0,0,6,0"/>
+                                                        <TextBlock Text="{Binding TargetType}" Style="{StaticResource TextBlockBodySmall}" FontWeight="Medium" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,0,6,0"/>
                                                         <TextBlock Text="{Binding TargetName}" Style="{StaticResource TextBlockBodySmall}" FontFamily="{StaticResource FontFamilyMonospace}"/>
                                                     </StackPanel>
                                                 </DataTemplate>
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Valor anterior" Width="150">
+                                        <GridViewColumn Header="Valor anterior" Width="110">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <TextBlock Text="{Binding PreviousValue}" Style="{StaticResource TextBlockBodySmall}" FontFamily="{StaticResource FontFamilyMonospace}" Foreground="{StaticResource ForegroundTertiary}" VerticalAlignment="Center" Margin="4,2"/>
+                                                    <TextBlock Text="{Binding PreviousValue}" Style="{StaticResource TextBlockBodySmall}" FontFamily="{StaticResource FontFamilyMonospace}" Foreground="{DynamicResource ForegroundTertiary}" VerticalAlignment="Center" Margin="4,2"/>
                                                 </DataTemplate>
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
@@ -329,7 +329,7 @@
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Resultado" Width="100">
+                                        <GridViewColumn Header="Resultado" Width="90">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Border Background="{Binding WasSuccessful, Converter={StaticResource BoolToBrushConverter}, ConverterParameter=Success}" 
@@ -341,11 +341,11 @@
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Error" Width="*">
+                                        <GridViewColumn Header="Error" Width="220">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ErrorBrush}" VerticalAlignment="Center" Margin="4,2" TextWrapping="Wrap" MaxWidth="300"
-                                                               Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisConverter}}"/>
+                                                    <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ErrorBrush}" VerticalAlignment="Center" Margin="4,2" TextWrapping="Wrap" MaxWidth="300"
+                                                               Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVisConverter}, ConverterParameter=Invert}"/>
                                                 </DataTemplate>
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
@@ -355,13 +355,13 @@
                         </Border>
 
                         <!-- Empty State -->
-                        <Border Style="{StaticResource CardStyle}" Visibility="{Binding ChangeLogEntries.Count, Converter={StaticResource BoolToVisConverter}}"
+                        <Border Style="{StaticResource CardStyle}" Visibility="{Binding ChangeLogEntries.Count, Converter={StaticResource EmptyCountToVisibilityConverter}}"
                                 HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,48,0,0" Padding="48">
                             <StackPanel>
                                 <Path Data="M14,2 H6 A2,2 0 0,0 4,4 V20 A2,2 0 0,0 6,22 H18 A2,2 0 0,0 20,20 V8 L14,2 Z M18,20 H6 V4 H13 V9 H18 V20 Z" 
-                                      Stroke="{StaticResource ForegroundTertiary}" StrokeThickness="1.5" Width="64" Height="64" Margin="0,0,0,16"/>
+                                      Stroke="{DynamicResource ForegroundTertiary}" StrokeThickness="1.5" Width="64" Height="64" Margin="0,0,0,16"/>
                                 <TextBlock Text="No hay historial de cambios" Style="{StaticResource TextBlockTitle}"/>
-                                <TextBlock Text="Los cambios aparecerán aquí según se realicen optimizaciones" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" Margin="0,8,0,0" TextAlignment="Center"/>
+                                <TextBlock Text="Los cambios aparecerán aquí según se realicen optimizaciones" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,8,0,0" TextAlignment="Center"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>

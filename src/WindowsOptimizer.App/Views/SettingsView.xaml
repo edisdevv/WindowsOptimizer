@@ -28,9 +28,9 @@
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Apariencia" Style="{StaticResource TextBlockTitle}"/>
-                    <TextBlock Text="Personaliza el aspecto de la aplicación" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" Margin="0,0,0,16"/>
+                    <TextBlock Text="Personaliza el aspecto de la aplicación" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,0,0,16"/>
 
-                    <Border Style="{StaticResource CardHoverStyle}" Margin="0,0,0,8" Padding="16" Cursor="Hand">
+                    <Border Style="{StaticResource CardHoverStyle}" Margin="0,0,0,8" Padding="16">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -38,18 +38,18 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <Border Grid.Column="0" Width="48" Height="48" CornerRadius="10" Background="{StaticResource AccentBackground}">
+                            <Border Grid.Column="0" Width="48" Height="48" CornerRadius="10" Background="{DynamicResource AccentBackground}">
                                 <Path Data="M12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 Z M12,20 C7.6,20 4,16.4 4,12 C4,7.6 7.6,4 12,4 C16.4,4 20,7.6 20,12 C20,16.4 16.4,20 12,20 Z" 
                                       Stroke="White" StrokeThickness="2" Width="24" Height="24"/>
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0">
                                 <TextBlock Text="Modo oscuro" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
-                                <TextBlock Text="Interfaz oscura (predeterminado)" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}"/>
+                                <TextBlock Text="Interfaz oscura (predeterminado)" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
                             </StackPanel>
 
                             <ToggleButton Grid.Column="2" Style="{StaticResource SwitchStyle}" 
-                                          IsChecked="{Binding IsDarkMode, Mode=TwoWay}"
+                                          IsChecked="{Binding IsDarkMode, Mode=OneWay}"
                                           Command="{Binding ToggleThemeCommand}"/>
                         </Grid>
                     </Border>
@@ -60,7 +60,7 @@
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Comportamiento general" Style="{StaticResource TextBlockTitle}"/>
-                    <TextBlock Text="Configura cómo se comporta la aplicación" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" Margin="0,0,0,16"/>
+                    <TextBlock Text="Configura cómo se comporta la aplicación" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,0,0,16"/>
 
                     <Border Style="{StaticResource CardHoverStyle}" Margin="0,0,0,8" Padding="16">
                         <Grid>
@@ -70,14 +70,14 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <Border Grid.Column="0" Width="48" Height="48" CornerRadius="10" Background="{StaticResource InfoBrush}">
+                            <Border Grid.Column="0" Width="48" Height="48" CornerRadius="10" Background="{DynamicResource InfoBrush}">
                                 <Path Data="M12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 Z M12,20 C7.6,20 4,16.4 4,12 C4,7.6 7.6,4 12,4 C16.4,4 20,7.6 20,12 C20,16.4 16.4,20 12,20 Z M12,6 C13.6,6 15,7.4 15,9 C15,10.6 13.6,12 12,12 C10.4,12 9,10.6 9,9 C9,7.4 10.4,6 12,6 Z M12,8 C13.1,8 14,8.9 14,10 C14,11.1 13.1,12 12,12 C10.9,12 10,11.1 10,10 C10,8.9 10.9,8 12,8 Z M12,14 C8.7,14 6,16.7 6,20 H24 C24,16.7 21.3,14 18,14 C16.5,14 15.2,14.6 14.2,15.6 L12,14 Z" 
                                       Fill="White" Width="24" Height="24"/>
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0">
                                 <TextBlock Text="Iniciar minimizado" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
-                                <TextBlock Text="La aplicación se abre en la bandeja del sistema" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}"/>
+                                <TextBlock Text="La ventana se abre minimizada en la barra de tareas" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
                             </StackPanel>
 
                             <ToggleButton Grid.Column="2" Style="{StaticResource SwitchStyle}" IsChecked="{Binding StartMinimized}"/>
@@ -92,14 +92,14 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <Border Grid.Column="0" Width="48" Height="48" CornerRadius="10" Background="{StaticResource WarningBrush}">
+                            <Border Grid.Column="0" Width="48" Height="48" CornerRadius="10" Background="{DynamicResource WarningBrush}">
                                 <Path Data="M12,2 L2,7 L2,17 L12,22 L22,17 L22,7 L12,2 Z M12,22 L12,14 M7,10 L12,15 L17,10" 
                                       Stroke="White" StrokeThickness="2"  StrokeLineJoin="Round" Width="24" Height="24"/>
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0">
                                 <TextBlock Text="Verificar permisos al inicio" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
-                                <TextBlock Text="Comprueba si la app tiene permisos de administrador al arrancar" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}"/>
+                                <TextBlock Text="Comprueba si la app tiene permisos de administrador al arrancar" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
                             </StackPanel>
 
                             <ToggleButton Grid.Column="2" Style="{StaticResource SwitchStyle}" IsChecked="{Binding CheckAdminOnStartup}"/>
@@ -114,14 +114,14 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <Border Grid.Column="0" Width="48" Height="48" CornerRadius="10" Background="{StaticResource SuccessBrush}">
+                            <Border Grid.Column="0" Width="48" Height="48" CornerRadius="10" Background="{DynamicResource SuccessBrush}">
                                 <Path Data="M12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 Z M12,4 L12,12 L16,16" 
                                       Stroke="White" StrokeThickness="2"  StrokeLineJoin="Round" Width="24" Height="24"/>
                             </Border>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0">
                                 <TextBlock Text="Crear punto de restauración automático" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
-                                <TextBlock Text="Antes de aplicar optimizaciones, crea un punto de restauración" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}"/>
+                                <TextBlock Text="Antes de la optimización rápida o las recomendadas (requiere administrador)" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
                             </StackPanel>
 
                             <ToggleButton Grid.Column="2" Style="{StaticResource SwitchStyle}" IsChecked="{Binding AutoCreateRestorePoint}"/>
@@ -134,19 +134,19 @@
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Utilidades del sistema" Style="{StaticResource TextBlockTitle}"/>
-                    <TextBlock Text="Accesos directos a configuraciones avanzadas de Windows" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" Margin="0,0,0,16"/>
+                    <TextBlock Text="Accesos directos a configuraciones avanzadas de Windows" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,0,0,16"/>
 
-                    <WrapPanel Orientation="Horizontal" ItemWidth="320" ItemHeight="90">
+                    <WrapPanel Orientation="Horizontal" ItemWidth="320">
                         <Button Style="{StaticResource SecondaryButtonStyle}" 
                                 Command="{Binding OpenSystemSettingsCommand}" CommandParameter="ms-settings:privacy"
                                 Padding="20,16" Margin="0,0,12,12" HorizontalContentAlignment="Left">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                     <Path Data="M12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 Z M12,4 C16.4,4 20,7.6 20,12 C20,16.4 16.4,20 12,20 C7.6,20 4,16.4 4,12 C4,7.6 7.6,4 12,4 Z M12,6 C9.2,6 7,8.2 7,11 C7,13.8 9.2,16 12,16 C14.8,16 17,13.8 17,11 C17,8.2 14.8,6 12,6 Z M12,8 C13.6,8 15,9.4 15,11 C15,12.6 13.6,14 12,14 C10.4,14 9,12.6 9,11 C9,9.4 10.4,8 12,8 Z" 
-                                          Stroke="{StaticResource ForegroundPrimary}" StrokeThickness="2" Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                          Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2" Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Privacidad de Windows" Style="{StaticResource TextBlockBody}" FontWeight="Semibold"/>
                                 </StackPanel>
-                                <TextBlock Text="Configuración nativa de privacidad y diagnósticos" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" Margin="30,0,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Text="Configuración nativa de privacidad y diagnósticos" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="30,0,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Button>
 
@@ -156,10 +156,10 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                     <Path Data="M12,4 V8 M12,16 V20 M4,12 H8 M20,12 H24 M7,7 L10,10 M14,14 L17,17 M7,17 L10,14 M14,10 L17,7" 
-                                          Stroke="{StaticResource ForegroundPrimary}" StrokeThickness="2"  Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                          Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Windows Update" Style="{StaticResource TextBlockBody}" FontWeight="Semibold"/>
                                 </StackPanel>
-                                <TextBlock Text="Configuración de actualizaciones y pausas" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" Margin="30,0,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Text="Configuración de actualizaciones y pausas" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="30,0,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Button>
 
@@ -169,10 +169,10 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                     <Path Data="M4,4 L4,20 M20,4 L20,20 M12,4 L12,20" 
-                                          Stroke="{StaticResource ForegroundPrimary}" StrokeThickness="2"  Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                          Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Apps instaladas" Style="{StaticResource TextBlockBody}" FontWeight="Semibold"/>
                                 </StackPanel>
-                                <TextBlock Text="Desinstalar o modificar aplicaciones y características" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" Margin="30,0,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Text="Desinstalar o modificar aplicaciones y características" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="30,0,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Button>
 
@@ -182,10 +182,10 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                     <Path Data="M21,19 V5 C21,3.9 20.1,3 19,3 H5 C3.9,3 3,3.9 3,5 V19 C3,20.1 3.9,21 5,21 H19 C20.1,21 21,20.1 21,19 Z M17,21 V17 H7 V21 H17 Z M7,3 V7 H17 V3 H7 Z" 
-                                          Stroke="{StaticResource ForegroundPrimary}" StrokeThickness="2" Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                          Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2" Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Almacenamiento" Style="{StaticResource TextBlockBody}" FontWeight="Semibold"/>
                                 </StackPanel>
-                                <TextBlock Text="Sensor de almacenamiento y limpieza de disco" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" Margin="30,0,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Text="Sensor de almacenamiento y limpieza de disco" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="30,0,0,0" TextWrapping="Wrap"/>
                             </StackPanel>
                         </Button>
                     </WrapPanel>
@@ -196,7 +196,7 @@
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Permisos de administrador" Style="{StaticResource TextBlockTitle}"/>
-                    <TextBlock Text="Algunas funciones requieren elevación UAC" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" Margin="0,0,0,16"/>
+                    <TextBlock Text="Algunas funciones requieren elevación UAC" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,0,0,16"/>
 
                     <Border Style="{StaticResource CardHoverStyle}" Padding="16">
                         <Grid>
@@ -216,7 +216,7 @@
                                 <TextBlock Text="{Binding IsAdmin, Converter={StaticResource BoolToTextConverter}, ConverterParameter=Ejecutándose como administrador/Ejecutándose como usuario estándar}" 
                                            Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
                                 <TextBlock Text="{Binding IsAdmin, Converter={StaticResource BoolToTextConverter}, ConverterParameter=Todas las funciones disponibles/Algunas funciones requieren elevación}" 
-                                           Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}"/>
+                                           Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
                             </StackPanel>
 
                             <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" 
@@ -238,14 +238,14 @@
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Datos y registros" Style="{StaticResource TextBlockTitle}"/>
-                    <TextBlock Text="Gestiona los datos locales de la aplicación" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" Margin="0,0,0,16"/>
+                    <TextBlock Text="Gestiona los datos locales de la aplicación" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,0,0,16"/>
 
                     <WrapPanel Orientation="Horizontal">
                         <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ViewLogsCommand}"
                                 Padding="16,8" Margin="0,0,12,0">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="M14,2 H6 A2,2 0 0,0 4,4 V20 A2,2 0 0,0 6,22 H18 A2,2 0 0,0 20,20 V8 L14,2 Z M18,20 H6 V4 H13 V9 H18 V20 Z" 
-                                      Stroke="{StaticResource ForegroundPrimary}" StrokeThickness="2" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                      Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Ver historial de cambios" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
@@ -254,7 +254,7 @@
                                 Padding="16,8" Margin="0,0,12,0">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="M22,19 A2,2 0 0,1 20,21 H4 A2,2 0 0,1 2,19 V5 A2,2 0 0,1 4,3 H18 L22,7 V19 Z M18,3 V9 H12" 
-                                      Stroke="{StaticResource ForegroundPrimary}" StrokeThickness="2"  StrokeLineJoin="Round" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                      Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  StrokeLineJoin="Round" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Abrir carpeta de datos" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
@@ -267,13 +267,13 @@
                 <StackPanel>
                     <TextBlock Text="Acerca de" Style="{StaticResource TextBlockTitle}"/>
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                        <Border Width="48" Height="48" CornerRadius="10" Background="{StaticResource AccentBackground}" Margin="0,0,12,0">
+                        <Border Width="48" Height="48" CornerRadius="10" Background="{DynamicResource AccentBackground}" Margin="0,0,12,0">
                             <TextBlock Text="WO" FontWeight="Bold" FontSize="18" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="Windows Optimizer" Style="{StaticResource TextBlockTitle}"/>
-                            <TextBlock Text="{Binding AppVersion}" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}"/>
-                            <TextBlock Text="{Binding FrameworkVersion}" Style="{StaticResource TextBlockCaption}" Foreground="{StaticResource ForegroundTertiary}"/>
+                            <TextBlock Text="{Binding AppVersion}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
+                            <TextBlock Text="{Binding FrameworkVersion}" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundTertiary}"/>
                         </StackPanel>
                     </StackPanel>
 
@@ -291,12 +291,12 @@
             </Border>
 
             <!-- Disclaimer -->
-            <Border Style="{StaticResource CardStyle}" Background="{StaticResource WarningBase}" BorderBrush="{StaticResource WarningBase}" BorderThickness="1">
+            <Border Style="{StaticResource CardStyle}" Background="{DynamicResource WarningBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal" Margin="4">
                     <Path Data="M12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 Z M12,20 C7.6,20 4,16.4 4,12 C4,7.6 7.6,4 12,4 C16.4,4 20,7.6 20,12 C20,16.4 16.4,20 12,20 Z M12,6 C13.6,6 15,7.4 15,9 C15,10.6 13.6,12 12,12 C10.4,12 9,10.6 9,9 C9,7.4 10.4,6 12,6 Z M12,8 C13.1,8 14,8.9 14,10 C14,11.1 13.1,12 12,12 C10.9,12 10,11.1 10,10 C10,8.9 10.9,8 12,8 Z M12,14 C8.7,14 6,16.7 6,20 H24 C24,16.7 21.3,14 18,14 C16.5,14 15.2,14.6 14.2,15.6 L12,14 Z" 
-                          Fill="{StaticResource NeutralBlack}" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Top"/>
+                          Fill="{DynamicResource BrushBlack}" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Top"/>
                     <StackPanel>
-                        <TextBlock Text="Descargo de responsabilidad" Style="{StaticResource TextBlockTitle}" FontSize="14" Foreground="{StaticResource NeutralBlack}"/>
+                        <TextBlock Text="Descargo de responsabilidad" Style="{StaticResource TextBlockTitle}" FontSize="14" Foreground="{DynamicResource BrushBlack}"/>
                         <TextBlock Text="Esta aplicación modifica configuraciones del sistema Windows. Úsala bajo tu propia responsabilidad. Siempre crea un punto de restauración antes de aplicar cambios. El autor no se hace responsable de daños al sistema, pérdida de datos o inestabilidad causados por el uso de esta herramienta. Windows Optimizer no recopila datos personales, no muestra publicidad y no requiere conexión a Internet." 
                                    Style="{StaticResource TextBlockBodySmall}" Foreground="#CC000000" TextWrapping="Wrap" MaxWidth="800"/>
                     </StackPanel>

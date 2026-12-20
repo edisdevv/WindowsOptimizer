@@ -39,6 +39,8 @@ public partial class RestoreViewModel : ViewModelBase
     [ObservableProperty]
     private int _logLimit = 100;
 
+    public int[] LogLimits { get; } = { 50, 100, 200, 500, 1000 };
+
     public RestoreViewModel(
         IBackupManager backupManager,
         IRestorePointManager restorePointManager,
@@ -88,7 +90,7 @@ public partial class RestoreViewModel : ViewModelBase
 
     private async Task LoadRestorePointsAsync()
     {
-        var points = await _restorePointManager.ListRestorePointsAsync();
+        var points = await Task.Run(() => _restorePointManager.ListRestorePointsAsync());
         RestorePoints.Clear();
         foreach (var p in points)
         {
@@ -161,7 +163,7 @@ public partial class RestoreViewModel : ViewModelBase
         SetBusy(true, "Restaurando copia de seguridad...");
         try
         {
-            var result = await _backupManager.RestoreBackupAsync(backup.Id);
+            var result = await Task.Run(() => _backupManager.RestoreBackupAsync(backup.Id));
             
             if (result.Success)
             {
@@ -314,7 +316,7 @@ public partial class RestoreViewModel : ViewModelBase
         SetBusy(true, "Creando punto de restauración...");
         try
         {
-            var result = await _restorePointManager.CreateRestorePointAsync(description);
+            var result = await Task.Run(() => _restorePointManager.CreateRestorePointAsync(description));
             
             if (result.Success)
             {
@@ -322,16 +324,15 @@ public partial class RestoreViewModel : ViewModelBase
                     Id: Guid.NewGuid().ToString("N")[..12],
                     Timestamp: DateTime.UtcNow,
                     Type: ChangeType.RestorePointCreated,
-                    TargetName: result.SequenceNumber,
+                    TargetName: "Punto de restauración",
                     TargetType: "RestorePoint",
                     PreviousValue: "",
                     NewValue: description,
                     WasSuccessful: true));
 
                 await _dialog.ShowInfoAsync("Éxito", 
-                    $"Punto de restauración creado:\n" +
-                    $"Secuencia: {result.SequenceNumber}\n" +
-                    $"Fecha: {result.CreationTime:yyyy-MM-dd HH:mm}");
+                    "Windows aceptó la creación del punto de restauración.\n" +
+                    "(Windows puede omitirlo si ya creó otro en las últimas 24 horas.)");
                 
                 await LoadRestorePointsAsync();
             }

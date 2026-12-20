@@ -18,13 +18,4 @@ public partial class MainWindow : Window
             await vm.InitializeAsync();
         }
     }
-
-    private void Window_Loaded(object sender, RoutedEventArgs e)
-    {
-        // Ensure theme is applied
-        if (DataContext is MainViewModel mainVm)
-        {
-            // Theme is applied via ThemeService
-        }
-    }
 }

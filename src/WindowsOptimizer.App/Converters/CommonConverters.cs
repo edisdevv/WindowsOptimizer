@@ -93,6 +93,12 @@ public class ServiceStatusToTextConverter : IValueConverter
     {
         if (value is ServiceStatus status)
         {
+            var running = status == ServiceStatus.Running;
+            if (parameter as string == "Icon")
+                return Geometry.Parse(running ? "M3,3 H13 V13 H3 Z" : "M4,2 L14,8 L4,14 Z");
+            if (parameter as string == "Toggle")
+                return running ? "Detener servicio" : "Iniciar servicio";
+
             return status switch
             {
                 ServiceStatus.Running => "En ejecución",
@@ -144,6 +150,15 @@ public class ServiceCategoryToTextConverter : IValueConverter
     {
         if (value is ServiceOptimizationCategory category)
         {
+            if (parameter as string == "Initial")
+                return category switch
+                {
+                    ServiceOptimizationCategory.SafeToDisable => "S",
+                    ServiceOptimizationCategory.Optional => "O",
+                    ServiceOptimizationCategory.NotRecommended => "N",
+                    _ => "C"
+                };
+
             return category switch
             {
                 ServiceOptimizationCategory.SafeToDisable => "Seguro de desactivar",
@@ -435,4 +450,14 @@ public class ChangeTypeToBrushConverter : IValueConverter
     {
         throw new NotSupportedException();
     }
+}
+
+/// <summary>Visible only when the bound count is zero (empty states).</summary>
+public class EmptyCountToVisibilityConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        => value is int count && count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        => throw new NotSupportedException();
 }

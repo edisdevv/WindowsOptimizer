@@ -24,7 +24,7 @@
     <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
         <StackPanel>
             <!-- Header -->
-            <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+            <WrapPanel Margin="0,0,0,24">
                 <StackPanel>
                     <TextBlock Text="Administrador de Servicios" Style="{StaticResource TextBlockDisplay}"/>
                     <TextBlock Text="Visualiza y gestiona servicios de Windows de forma segura" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
@@ -34,12 +34,12 @@
                             Padding="16,8" Margin="0,0,12,0">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="M12,4 V8 M12,16 V20 M4,12 H8 M20,12 H24 M7,7 L10,10 M14,14 L17,17 M7,17 L10,14 M14,10 L17,7" 
-                                  Stroke="{StaticResource ForegroundPrimary}" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                  Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Actualizar" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding BackupSelectedCommand}"
-                            Padding="16,8" IsEnabled="{Binding FilteredServices.Count, Converter={StaticResource BoolToVisConverter}, ConverterParameter=Invert}">
+                            Padding="16,8" CommandParameter="{Binding SelectedItems, ElementName=ServiceList}">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="M21,19 V5 C21,3.9 20.1,3 19,3 H5 C3.9,3 3,3.9 3,5 V19 C3,20.1 3.9,21 5,21 H19 C20.1,21 21,20.1 21,19 Z M17,21 V17 H7 V21 H17 Z M7,3 V7 H17 V3 H7 Z" 
                                   Stroke="White" StrokeThickness="2" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
@@ -47,7 +47,7 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
-            </StackPanel>
+            </WrapPanel>
 
             <!-- Stats Summary -->
             <Grid Margin="0,0,0,16">
@@ -60,9 +60,9 @@
 
                 <Border Grid.Column="0" Style="{StaticResource CardStyle}">
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="12" Height="12" CornerRadius="6" Background="{StaticResource CategorySafeBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <Border Width="12" Height="12" CornerRadius="6" Background="{DynamicResource CategorySafeBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Seguros" Style="{StaticResource TextBlockCaption}" Foreground="{StaticResource ForegroundSecondary}"/>
+                            <TextBlock Text="Seguros" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundSecondary}"/>
                             <TextBlock Text="{Binding SafeCount}" Style="{StaticResource TextBlockTitle}" FontSize="20"/>
                         </StackPanel>
                     </StackPanel>
@@ -70,9 +70,9 @@
 
                 <Border Grid.Column="1" Style="{StaticResource CardStyle}" Margin="12,0,0,0">
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="12" Height="12" CornerRadius="6" Background="{StaticResource CategoryOptionalBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <Border Width="12" Height="12" CornerRadius="6" Background="{DynamicResource CategoryOptionalBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Opcionales" Style="{StaticResource TextBlockCaption}" Foreground="{StaticResource ForegroundSecondary}"/>
+                            <TextBlock Text="Opcionales" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundSecondary}"/>
                             <TextBlock Text="{Binding OptionalCount}" Style="{StaticResource TextBlockTitle}" FontSize="20"/>
                         </StackPanel>
                     </StackPanel>
@@ -80,9 +80,9 @@
 
                 <Border Grid.Column="2" Style="{StaticResource CardStyle}" Margin="12,0,0,0">
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="12" Height="12" CornerRadius="6" Background="{StaticResource CategoryNotRecommendedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <Border Width="12" Height="12" CornerRadius="6" Background="{DynamicResource CategoryNotRecommendedBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="No recomendados" Style="{StaticResource TextBlockCaption}" Foreground="{StaticResource ForegroundSecondary}"/>
+                            <TextBlock Text="No recomendados" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundSecondary}"/>
                             <TextBlock Text="{Binding NotRecommendedCount}" Style="{StaticResource TextBlockTitle}" FontSize="20"/>
                         </StackPanel>
                     </StackPanel>
@@ -90,9 +90,9 @@
 
                 <Border Grid.Column="3" Style="{StaticResource CardStyle}" Margin="12,0,0,0">
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="12" Height="12" CornerRadius="6" Background="{StaticResource CategoryCriticalBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <Border Width="12" Height="12" CornerRadius="6" Background="{DynamicResource CategoryCriticalBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Críticos" Style="{StaticResource TextBlockCaption}" Foreground="{StaticResource ForegroundSecondary}"/>
+                            <TextBlock Text="Críticos" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundSecondary}"/>
                             <TextBlock Text="{Binding CriticalCount}" Style="{StaticResource TextBlockTitle}" FontSize="20"/>
                         </StackPanel>
                     </StackPanel>
@@ -108,16 +108,11 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <ComboBox Grid.Column="0" Style="{StaticResource ModernComboBoxStyle}" 
-                              ItemsSource="{Binding FilterOptions}" 
-                              SelectedItem="{Binding CurrentFilter}"
-                              Width="160" Margin="0,0,12,0">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding}"/>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
+                    <ComboBox Grid.Column="0" Style="{StaticResource ModernComboBoxStyle}"
+                              ItemsSource="{Binding FilterOptions}"
+                              SelectedValuePath="Value"
+                              SelectedValue="{Binding CurrentFilter}"
+                              Width="180" Margin="0,0,12,0"/>
 
                     <TextBox Grid.Column="1" Style="{StaticResource ModernTextBoxStyle}"
                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
@@ -137,35 +132,31 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <Path Grid.Column="0" Data="M11,4 A7,7 0 1,1 11,18 A7,7 0 1,1 11,4 Z M11,2 A9,9 0 1,0 11,20 A9,9 0 1,0 11,2 Z" 
-                                              Stroke="{StaticResource ForegroundTertiary}" StrokeThickness="1.5" Width="18" Height="18" Margin="12,0,8,0" VerticalAlignment="Center"/>
+                                              Stroke="{DynamicResource ForegroundTertiary}" StrokeThickness="1.5" Width="18" Height="18" Margin="12,0,8,0" VerticalAlignment="Center"/>
                                         <ScrollViewer x:Name="PART_ContentHost" Grid.Column="1" 
                                                       Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"
                                                       Margin="0,0,8,0" Padding="0,6"/>
                                         <Button Grid.Column="2" x:Name="ClearButton" Style="{StaticResource SubtleButtonStyle}" 
-                                                Width="28" Height="28" Padding="0" Visibility="Collapsed"
-                                                Command="{Binding ClearSearchCommand}">
-                                            <Path Data="M18,6 L6,18 M6,6 L18,18" Stroke="{StaticResource ForegroundTertiary}" StrokeThickness="2"  Width="14" Height="14"/>
+                                                Width="28" Height="28" MinHeight="28" Padding="0"
+                                                Command="{Binding DataContext.ClearSearchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                            <Path Data="M18,6 L6,18 M6,6 L18,18" Stroke="{DynamicResource ForegroundTertiary}" StrokeThickness="2"  Width="14" Height="14"/>
                                         </Button>
                                     </Grid>
                                 </Border>
                                 <ControlTemplate.Triggers>
-                                    <Trigger Property="IsFocused" Value="True">
-                                        <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource BorderFocus}"/>
-                                        <Setter TargetName="Border" Property="BorderThickness" Value="2"/>
+                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                        <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource BorderFocus}"/>
                                     </Trigger>
-                                    <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="">
+                                    <Trigger Property="Text" Value="">
                                         <Setter TargetName="ClearButton" Property="Visibility" Value="Collapsed"/>
-                                    </DataTrigger>
-                                    <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
-                                        <Setter TargetName="ClearButton" Property="Visibility" Value="Collapsed"/>
-                                    </DataTrigger>
+                                    </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
                         </TextBox.Template>
                     </TextBox>
 
                     <TextBlock Grid.Column="2" Style="{StaticResource TextBlockBodySmall}" 
-                               Foreground="{StaticResource ForegroundTertiary}"
+                               Foreground="{DynamicResource ForegroundTertiary}"
                                VerticalAlignment="Center" Margin="12,0,0,0">
                         <Run Text="{Binding FilteredServices.Count}"/> de <Run Text="{Binding TotalServices}"/> servicios
                     </TextBlock>
@@ -174,11 +165,11 @@
 
             <!-- Services List -->
             <Border Style="{StaticResource CardStyle}" Padding="0">
-                <ListView ItemsSource="{Binding FilteredServices}" Style="{StaticResource ModernListViewStyle}"
+                <ListView x:Name="ServiceList" ItemsSource="{Binding FilteredServices}" Style="{StaticResource ModernListViewStyle}"
                           SelectionMode="Extended" SelectedItem="{Binding SelectedService}">
                     <ListView.View>
                         <GridView ColumnHeaderContainerStyle="{StaticResource ModernGridViewColumnHeaderStyle}">
-                            <GridViewColumn Header="Servicio" Width="280">
+                            <GridViewColumn Header="Servicio" Width="225">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" Margin="4,2">
@@ -190,15 +181,15 @@
                                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding DisplayName}" Style="{StaticResource TextBlockBody}" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="{Binding Name}" Style="{StaticResource TextBlockCaption}" Foreground="{StaticResource ForegroundTertiary}"/>
+                                                <TextBlock Text="{Binding DisplayName}" ToolTip="{Binding DisplayName}" MaxWidth="165" Style="{StaticResource TextBlockBody}" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundTertiary}"/>
                                             </StackPanel>
                                         </StackPanel>
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
 
-                            <GridViewColumn Header="Estado" Width="130">
+                            <GridViewColumn Header="Estado" Width="110">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,2">
@@ -211,7 +202,7 @@
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
 
-                            <GridViewColumn Header="Tipo inicio" Width="140">
+                            <GridViewColumn Header="Tipo inicio" Width="95">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding CurrentStartupType}" Style="{StaticResource TextBlockBodySmall}" VerticalAlignment="Center" Margin="4,2"/>
@@ -219,7 +210,7 @@
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
 
-                            <GridViewColumn Header="Categoría" Width="150">
+                            <GridViewColumn Header="Categoría" Width="165">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border Background="{Binding Category, Converter={StaticResource CategoryToBrushConverter}}" 
@@ -231,41 +222,37 @@
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
 
-                            <GridViewColumn Header="Recomendación" Width="180">
+                            <GridViewColumn Header="Recomendación" Width="125">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,2">
                                             <TextBlock Text="{Binding Recommendation, Converter={StaticResource RecommendationToTextConverter}}" 
-                                                       Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}"/>
-                                            <Border Background="{StaticResource AccentBackground}" CornerRadius="{StaticResource CornerRadiusFull}" 
-                                                    Padding="4,1" Margin="8,0,0,0" Visibility="{Binding CanBeModified, Converter={StaticResource BoolToVisConverter}}">
-                                                <TextBlock Text="Aplicar" Style="{StaticResource TextBlockCaption}" FontWeight="Medium" Foreground="{StaticResource AccentPrimary}"/>
-                                            </Border>
+                                                       Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
                             </GridViewColumn>
 
-                            <GridViewColumn Header="Acciones" Width="160">
+                            <GridViewColumn Header="Acciones" Width="100">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="4,2">
                                             <Button Style="{StaticResource IconButtonStyle}" 
                                                     Command="{Binding DataContext.ToggleServiceCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
                                                     CommandParameter="{Binding}"
-                                                    ToolTip="{Binding CurrentStatus, Converter={StaticResource StatusToTextConverter}, ConverterParameter=Toggle}"
+                                                    ToolTip="{Binding CurrentStatus, Converter={StaticResource StatusToTextConverter}, ConverterParameter=Toggle}" ToolTipService.ShowOnDisabled="True"
                                                     IsEnabled="{Binding CanBeModified}"
                                                     Width="36" Height="36" MinHeight="36" Padding="0">
                                                 <Path Data="{Binding CurrentStatus, Converter={StaticResource StatusToTextConverter}, ConverterParameter=Icon}" 
-                                                      Stroke="{StaticResource ForegroundPrimary}" StrokeThickness="2"  Width="16" Height="16"/>
+                                                      Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="16" Height="16" Stretch="Uniform"/>
                                             </Button>
                                             <Button Style="{StaticResource IconButtonStyle}" 
                                                     Command="{Binding DataContext.ChangeStartupTypeCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
                                                     CommandParameter="{Binding}"
-                                                    ToolTip="Cambiar tipo de inicio"
+                                                    ToolTip="Cambiar tipo de inicio (requiere administrador)" ToolTipService.ShowOnDisabled="True"
                                                     IsEnabled="{Binding CanBeModified}"
                                                     Width="36" Height="36" MinHeight="36" Padding="0" Margin="8,0,0,0">
-                                                <Path Data="M12,4 L12,20 M4,12 L20,12" Stroke="{StaticResource ForegroundPrimary}" StrokeThickness="2"  Width="16" Height="16"/>
+                                                <Path Data="M12,4 L12,20 M4,12 L20,12" Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="16" Height="16" Stretch="Uniform"/>
                                             </Button>
                                         </StackPanel>
                                     </DataTemplate>
@@ -277,18 +264,18 @@
             </Border>
 
             <!-- Empty State -->
-            <Border Style="{StaticResource CardStyle}" Visibility="{Binding FilteredServices.Count, Converter={StaticResource BoolToVisConverter}}"
+            <Border Style="{StaticResource CardStyle}" Visibility="{Binding FilteredServices.Count, Converter={StaticResource EmptyCountToVisibilityConverter}}"
                     HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,48,0,0" Padding="48">
                 <StackPanel>
                     <Path Data="M12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 Z M12,4 C16.4,4 20,7.6 20,12 C20,16.4 16.4,20 12,20 C7.6,20 4,16.4 4,12 C4,7.6 7.6,4 12,4 Z" 
-                          Stroke="{StaticResource ForegroundTertiary}" StrokeThickness="1.5" Width="64" Height="64" Margin="0,0,0,16"/>
+                          Stroke="{DynamicResource ForegroundTertiary}" StrokeThickness="1.5" Width="64" Height="64" Margin="0,0,0,16"/>
                     <TextBlock Text="No se encontraron servicios" Style="{StaticResource TextBlockTitle}"/>
-                    <TextBlock Text="Intenta cambiar el filtro o la búsqueda" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}" Margin="0,8,0,0" TextAlignment="Center"/>
+                    <TextBlock Text="Intenta cambiar el filtro o la búsqueda" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,8,0,0" TextAlignment="Center"/>
                 </StackPanel>
             </Border>
 
             <!-- Selected Service Details -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0" Visibility="{Binding SelectedService, Converter={StaticResource BoolToVisConverter}}">
+            <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0" Visibility="{Binding SelectedService, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}">
                 <StackPanel>
                     <TextBlock Text="Detalles del servicio" Style="{StaticResource TextBlockTitle}"/>
                     <Grid Margin="0,12,0,0">
@@ -303,20 +290,20 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Nombre:" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}"/>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Nombre:" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
                         <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedService.Name}" Style="{StaticResource TextBlockBody}" FontFamily="{StaticResource FontFamilyMonospace}" Margin="12,0,0,8"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Descripción:" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Descripción:" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
                         <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedService.Description}" Style="{StaticResource TextBlockBody}" TextWrapping="Wrap" Margin="12,0,0,8"/>
 
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Recomendación:" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Recomendación:" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
                         <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,8">
                             <TextBlock Text="{Binding SelectedService.RecommendationReason}" Style="{StaticResource TextBlockBodySmall}" TextWrapping="Wrap" MaxWidth="500"/>
                         </StackPanel>
 
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Advertencia:" Style="{StaticResource TextBlockBodySmall}" Foreground="{StaticResource ForegroundSecondary}"
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Advertencia:" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"
                                    Visibility="{Binding SelectedService.IsCritical, Converter={StaticResource BoolToVisConverter}}"/>
-                        <Border Grid.Row="3" Grid.Column="1" Background="{StaticResource ErrorBase}" CornerRadius="6" Padding="10" Margin="12,0,0,0"
+                        <Border Grid.Row="3" Grid.Column="1" Background="{DynamicResource ErrorBrush}" CornerRadius="6" Padding="10" Margin="12,0,0,0"
                                 Visibility="{Binding SelectedService.IsCritical, Converter={StaticResource BoolToVisConverter}}">
                             <TextBlock Text="⚠ Este es un servicio CRÍTICO del sistema. Modificarlo puede causar inestabilidad." 
                                        Style="{StaticResource TextBlockBodySmall}" Foreground="White" TextWrapping="Wrap"/>

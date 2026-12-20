@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
 using System.IO;
-using System.Windows;
 using WindowsOptimizer.App.Properties;
 using WindowsOptimizer.App.Services;
 using WindowsOptimizer.Core.Infrastructure;
@@ -18,8 +17,7 @@ public partial class SettingsViewModel : ViewModelBase
     private readonly IAdminRightsChecker _adminChecker;
     private readonly ILogger<SettingsViewModel> _logger;
 
-    [ObservableProperty]
-    private bool _isDarkMode;
+    public bool IsDarkMode => _theme.IsDarkMode;
 
     [ObservableProperty]
     private bool _startMinimized;
@@ -50,7 +48,7 @@ public partial class SettingsViewModel : ViewModelBase
         _adminChecker = adminChecker;
         _logger = logger;
 
-        IsDarkMode = _theme.IsDarkMode;
+        _theme.ThemeChanged += () => OnPropertyChanged(nameof(IsDarkMode));
         FrameworkVersion = $".NET {Environment.Version.Major}.{Environment.Version.Minor}";
         IsAdmin = _adminChecker.IsRunningAsAdmin();
 
@@ -61,7 +59,6 @@ public partial class SettingsViewModel : ViewModelBase
     private void ToggleTheme()
     {
         _theme.ToggleTheme();
-        IsDarkMode = _theme.IsDarkMode;
     }
 
     [RelayCommand]
@@ -85,8 +82,7 @@ public partial class SettingsViewModel : ViewModelBase
 
             if (result)
             {
-                await _adminChecker.RequestAdminRightsAsync();
-                Application.Current.Shutdown();
+                await App.RestartAsAdminAsync(_adminChecker);
             }
         }
     }
@@ -170,14 +166,13 @@ public partial class SettingsViewModel : ViewModelBase
             Properties.Settings.Default.Reset();
             Properties.Settings.Default.Save();
             
-            IsDarkMode = true;
             StartMinimized = false;
             CheckAdminOnStartup = true;
             AutoCreateRestorePoint = false;
             
             _theme.SetDarkMode(true);
             
-            await _dialog.ShowInfoAsync("Completado", "Configuración restablecida. Reinicia la app para aplicar todos los cambios.");
+            await _dialog.ShowInfoAsync("Completado", "Configuración restablecida.");
         }
         catch (Exception ex)
         {

@@ -47,6 +47,15 @@ public partial class ServicesViewModel : ViewModelBase
     [ObservableProperty]
     private int _criticalCount;
 
+    public IReadOnlyList<ServiceFilterOption> FilterOptions { get; } = new ServiceFilterOption[]
+    {
+        new(ServiceCategoryFilter.All, "Todos"),
+        new(ServiceCategoryFilter.Safe, "Seguros"),
+        new(ServiceCategoryFilter.Optional, "Opcionales"),
+        new(ServiceCategoryFilter.NotRecommended, "No recomendados"),
+        new(ServiceCategoryFilter.Critical, "Críticos")
+    };
+
     public ServicesViewModel(
         IServiceManager serviceManager,
         IBackupManager backupManager,
@@ -156,11 +165,11 @@ public partial class ServicesViewModel : ViewModelBase
             ServiceOperationResult result;
             if (item.CurrentStatus == ServiceStatus.Running)
             {
-                result = await _serviceManager.StopServiceAsync(item.Name);
+                result = await Task.Run(() => _serviceManager.StopServiceAsync(item.Name));
             }
             else
             {
-                result = await _serviceManager.StartServiceAsync(item.Name);
+                result = await Task.Run(() => _serviceManager.StartServiceAsync(item.Name));
             }
 
             if (result.Success)
@@ -283,12 +292,12 @@ public partial class ServicesViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task BackupSelectedAsync()
+    private async Task BackupSelectedAsync(System.Collections.IList? items)
     {
-        var selected = FilteredServices.Where(s => s.IsSelected).Select(s => s.Name).ToList();
+        var selected = items?.Cast<ServiceViewItem>().Where(s => !s.IsCritical).Select(s => s.Name).ToList() ?? new();
         if (selected.Count == 0)
         {
-            await _dialog.ShowWarningAsync("Sin selección", "Selecciona al menos un servicio para crear copia de seguridad.");
+            await _dialog.ShowWarningAsync("Sin selección", "Selecciona en la lista al menos un servicio no crítico para crear la copia de seguridad.");
             return;
         }
 
@@ -302,7 +311,7 @@ public partial class ServicesViewModel : ViewModelBase
         SetBusy(true, "Creando copia de seguridad...");
         try
         {
-            var backup = await _backupManager.CreateServicesBackupAsync(description);
+            var backup = await _backupManager.CreateServicesBackupAsync(description, selected);
             await _dialog.ShowInfoAsync("Éxito", 
                 $"Copia de seguridad creada: {backup.Id}\n" +
                 $"{backup.ItemsCount} servicios guardados");
@@ -345,6 +354,11 @@ public enum ServiceCategoryFilter
     Critical
 }
 
+public sealed record ServiceFilterOption(ServiceCategoryFilter Value, string Label)
+{
+    public override string ToString() => Label;
+}
+
 public partial class ServiceViewItem : ObservableObject
 {
     public ServiceViewItem(ServiceInfo info)
@@ -371,7 +385,4 @@ public partial class ServiceViewItem : ObservableObject
     public string RecommendationReason { get; }
     public bool IsCritical { get; }
     public bool CanBeModified { get; }
-
-    [ObservableProperty]
-    private bool _isSelected;
 }

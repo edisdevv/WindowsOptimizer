@@ -12,20 +12,19 @@
         Height="800" Width="1200"
         MinHeight="700" MinWidth="1000"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource BackgroundPrimary}"
-        Foreground="{StaticResource ForegroundPrimary}"
+        Background="{DynamicResource BackgroundPrimary}"
+        Foreground="{DynamicResource ForegroundPrimary}"
         FontFamily="{StaticResource FontFamilyDefault}"
-        FontSize="{StaticResource FontSizeBody}"
-        Loaded="Window_Loaded">
+        FontSize="{StaticResource FontSizeBody}">
 
     <Window.Resources>
         <Style x:Key="NavButtonStyle" TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
             <Setter Property="Height" Value="44"/>
-            <Setter Property="Margin" Value="8,4"/>
+            <Setter Property="Margin" Value="16,4"/>
             <Setter Property="Padding" Value="12,0"/>
             <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
             <Setter Property="FontWeight" Value="{StaticResource FontWeightMedium}"/>
-            <Setter Property="Foreground" Value="{StaticResource ForegroundPrimary}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimary}"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
@@ -41,67 +40,62 @@
                                 CornerRadius="{StaticResource CornerRadiusSmall}"
                                 Padding="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="True">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <ContentPresenter Grid.Column="0" 
-                                                  VerticalAlignment="Center"
-                                                  Margin="0,0,12,0"/>
-                                <ContentPresenter Grid.Column="1" 
-                                                  VerticalAlignment="Center"
-                                                  HorizontalAlignment="Left"
-                                                  Content="{TemplateBinding Content}"/>
-                            </Grid>
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="{StaticResource BackgroundHover}"/>
+                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource BackgroundHover}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="{StaticResource SelectionBackground}"/>
-                                <Setter Property="Foreground" Value="{StaticResource AccentPrimary}"/>
+                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource SelectionBackground}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentPrimary}"/>
                                 <Setter Property="FontWeight" Value="{StaticResource FontWeightSemibold}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground" Value="{StaticResource ForegroundTertiary}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ForegroundTertiary}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style x:Key="ThemeButtonStyle" TargetType="RadioButton" BasedOn="{StaticResource NavButtonStyle}">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}"/>
+            <Setter Property="FontWeight" Value="{StaticResource FontWeightMedium}"/>
+        </Style>
     </Window.Resources>
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="SidebarColumn" Width="260"/>
+            <ColumnDefinition Width="260"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <!-- Sidebar -->
         <Border Grid.Column="0" 
-                Background="{StaticResource BackgroundSecondary}"
-                BorderBrush="{StaticResource BorderPrimary}"
+                Background="{DynamicResource BackgroundSecondary}"
+                BorderBrush="{DynamicResource BorderPrimary}"
                 BorderThickness="0,0,1,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- App Header -->
-                <Border Grid.Row="0" Padding="16,16,16,8" BorderBrush="{StaticResource BorderPrimary}" BorderThickness="0,0,0,1">
+                <Border Grid.Row="0" Padding="16,16,16,8" BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,0,0,1">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         
-                        <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource AccentPrimary}">
+                        <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource AccentPrimary}">
                             <TextBlock Text="WO" FontWeight="Bold" FontSize="14" Foreground="White" 
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -110,25 +104,14 @@
                             <TextBlock Text="Windows Optimizer" Style="{StaticResource TextBlockTitle}" FontSize="16"/>
                             <TextBlock Text="v1.0.0" Style="{StaticResource TextBlockCaption}"/>
                         </StackPanel>
-
-                        <Button Grid.Column="2" Style="{StaticResource IconButtonStyle}" 
-                                Command="{Binding TogglePaneCommand}"
-                                ToolTip="Alternar menú"
-                                ToolTipService.Placement="Right">
-                            <Path Data="M3,6 H21 M3,12 H21 M3,18 H21" 
-                                  Stroke="{StaticResource ForegroundPrimary}" 
-                                  StrokeThickness="2" 
-                                  
-                                  Width="20" Height="16"/>
-                        </Button>
                     </Grid>
                 </Border>
 
                 <!-- Navigation -->
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="8,12">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,12">
                     <StackPanel>
                         <TextBlock Text="NAVEGACIÓN" Style="{StaticResource TextBlockCaption}" 
-                                   Margin="12,0,0,8" Foreground="{StaticResource ForegroundTertiary}"/>
+                                   Margin="28,0,0,8" Foreground="{DynamicResource ForegroundTertiary}"/>
 
                         <RadioButton Style="{StaticResource NavButtonStyle}"
                                       Command="{Binding NavigateCommand}"
@@ -205,39 +188,54 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- Footer -->
-                <Border Grid.Row="2" Padding="16" BorderBrush="{StaticResource BorderPrimary}" BorderThickness="0,1,0,0">
+                <!-- Theme selector -->
+                <Border Grid.Row="2" Padding="0,12,0,8" BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,1,0,0">
                     <StackPanel>
-                        <Button Style="{StaticResource SubtleButtonStyle}" 
-                                Command="{Binding ToggleThemeCommand}"
-                                HorizontalAlignment="Stretch">
+                        <TextBlock Text="APARIENCIA" Style="{StaticResource TextBlockCaption}" Margin="28,0,0,4"/>
+
+                        <RadioButton Style="{StaticResource ThemeButtonStyle}" GroupName="Theme"
+                                     Command="{Binding SetDarkThemeCommand}"
+                                     IsChecked="{Binding IsDarkMode, Mode=OneWay}">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="M12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 Z M12,20 C7.6,20 4,16.4 4,12 C4,7.6 7.6,4 12,4 C16.4,4 20,7.6 20,12 C20,16.4 16.4,20 12,20 Z" 
-                                      Stroke="{StaticResource ForegroundSecondary}" StrokeThickness="2" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding ThemeService.IsDarkMode, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert, FallbackValue='Modo claro'}" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding ThemeService.IsDarkMode, Converter={StaticResource BoolToVisibilityConverter}, FallbackValue='Modo oscuro'}" VerticalAlignment="Center"/>
+                                <Path Data="M20,14 A8,8 0 1 1 10,4 A6,6 0 0 0 20,14 Z"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      StrokeThickness="2" Stretch="Uniform" Width="16" Height="16" Margin="2,0,14,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Modo oscuro" VerticalAlignment="Center"/>
                             </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource SubtleButtonStyle}" 
-                                Command="{Binding ExitCommand}"
-                                HorizontalAlignment="Stretch" Margin="0,8,0,0">
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource ThemeButtonStyle}" GroupName="Theme"
+                                     Command="{Binding SetLightThemeCommand}"
+                                     IsChecked="{Binding IsLightMode, Mode=OneWay}">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="M18,6 L6,18 M6,6 L18,18" 
-                                      Stroke="{StaticResource ForegroundSecondary}" StrokeThickness="2"  Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Salir" VerticalAlignment="Center"/>
+                                <Path Data="M8,12 A4,4 0 1 1 16,12 A4,4 0 1 1 8,12 Z M12,2 V5 M12,19 V22 M2,12 H5 M19,12 H22 M5,5 L7,7 M17,17 L19,19 M19,5 L17,7 M7,17 L5,19"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      StrokeThickness="2" Stretch="Uniform" Width="16" Height="16" Margin="2,0,14,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Modo claro" VerticalAlignment="Center"/>
                             </StackPanel>
-                        </Button>
+                        </RadioButton>
                     </StackPanel>
+                </Border>
+
+                <!-- Footer -->
+                <Border Grid.Row="3" Padding="0,8" BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,1,0,0">
+                    <Button Style="{StaticResource SubtleButtonStyle}" Command="{Binding ExitCommand}"
+                            Height="44" Margin="16,0" Padding="12,0" HorizontalContentAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M18,6 L6,18 M6,6 L18,18" Stroke="{DynamicResource ForegroundSecondary}" StrokeThickness="2"
+                                  Stretch="Uniform" Width="16" Height="16" Margin="2,0,14,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Salir" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                 </Border>
             </Grid>
         </Border>
 
         <!-- Main Content -->
-        <Border Grid.Column="1" Background="{StaticResource BackgroundPrimary}">
+        <Border Grid.Column="1" Background="{DynamicResource BackgroundPrimary}">
             <ContentControl x:Name="MainContent" 
                             Content="{Binding CurrentPage, Converter={StaticResource PageContentConverter}}"
                             Style="{StaticResource PageTransitionStyle}"/>
         </Border>
     </Grid>
 </Window>
-

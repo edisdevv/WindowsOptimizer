@@ -36,7 +36,7 @@ public sealed class RestorePointManager : IRestorePointManager
             using var outParams = classObj.InvokeMethod("CreateRestorePoint", inParams, null);
             
             var returnValue = Convert.ToUInt32(outParams["ReturnValue"]);
-            var sequenceNumber = outParams["SequenceNumber"]?.ToString() ?? "";
+            var sequenceNumber = "";
             
             if (returnValue == 0)
             {
@@ -67,10 +67,10 @@ public sealed class RestorePointManager : IRestorePointManager
             using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
                 @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore");
             
-            var disableSR = key?.GetValue("DisableSR") as int? ?? 1;
-            var rpsDisabled = key?.GetValue("RPSessionInterval") == null;
-            
-            return disableSR == 0;
+            var disableSR = key?.GetValue("DisableSR") as int? ?? 0;
+            var sessionInterval = key?.GetValue("RPSessionInterval") as int? ?? 0;
+
+            return disableSR == 0 && sessionInterval > 0;
         }
         catch
         {
@@ -97,8 +97,9 @@ public sealed class RestorePointManager : IRestorePointManager
                 var desc = obj["Description"]?.ToString() ?? "";
                 var time = obj["CreationTime"]?.ToString() ?? "";
                 
-                if (DateTime.TryParse(time, out var dt))
+                if (!string.IsNullOrEmpty(time))
                 {
+                    var dt = ManagementDateTimeConverter.ToDateTime(time);
                     points.Add(new RestorePointInfo(true, seq, desc, dt, RestorePointStatus.Created));
                 }
             }

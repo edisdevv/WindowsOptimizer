@@ -1,19 +1,39 @@
 namespace WindowsOptimizer.App.Services;
 
 using Microsoft.Extensions.Logging;
+using System.Runtime.InteropServices;
 using System.Windows;
-using WindowsOptimizer.App.Properties;
+using System.Windows.Interop;
 
 public sealed class ThemeService : IThemeService
 {
+    private const string LightThemeSource = "Styles/Brushes.Light.xaml";
+
     private readonly ILogger<ThemeService> _logger;
     private bool _isDarkMode = true;
+    private ResourceDictionary? _lightTheme;
 
     public ThemeService(ILogger<ThemeService> logger)
     {
         _logger = logger;
-        LoadTheme();
+
+        try
+        {
+            _isDarkMode = Properties.Settings.Default.IsDarkMode;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not read theme preference");
+        }
+
+        // The title bar is drawn by Windows, so every new window has to be told the theme
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
+            new RoutedEventHandler((s, _) => ApplyTitleBar((Window)s)));
+
+        ApplyTheme();
     }
+
+    public event Action? ThemeChanged;
 
     public bool IsDarkMode => _isDarkMode;
 
@@ -24,29 +44,15 @@ public sealed class ThemeService : IThemeService
         _isDarkMode = dark;
         ApplyTheme();
         SaveTheme();
-    }
-
-    private void LoadTheme()
-    {
-        try
-        {
-            var settings = Properties.Settings.Default;
-            _isDarkMode = settings.IsDarkMode;
-        }
-        catch
-        {
-            _isDarkMode = true;
-        }
-        ApplyTheme();
+        ThemeChanged?.Invoke();
     }
 
     private void SaveTheme()
     {
         try
         {
-            var settings = Properties.Settings.Default;
-            settings.IsDarkMode = _isDarkMode;
-            settings.Save();
+            Properties.Settings.Default.IsDarkMode = _isDarkMode;
+            Properties.Settings.Default.Save();
         }
         catch (Exception ex)
         {
@@ -56,18 +62,42 @@ public sealed class ThemeService : IThemeService
 
     private void ApplyTheme()
     {
-        Application.Current.Dispatcher.Invoke(() =>
+        var dictionaries = Application.Current.Resources.MergedDictionaries;
+
+        if (_isDarkMode && _lightTheme != null)
         {
-            var dict = Application.Current.Resources.MergedDictionaries
-                .FirstOrDefault(d => d.Source?.OriginalString.Contains("Brushes.xaml") == true);
-            
-            if (dict != null)
-            {
-                var brushes = new ResourceDictionary { Source = new Uri("Styles/Brushes.xaml", UriKind.Relative) };
-                var idx = Application.Current.Resources.MergedDictionaries.IndexOf(dict);
-                Application.Current.Resources.MergedDictionaries.RemoveAt(idx);
-                Application.Current.Resources.MergedDictionaries.Insert(idx, brushes);
-            }
-        });
+            dictionaries.Remove(_lightTheme);
+            _lightTheme = null;
+        }
+        else if (!_isDarkMode && _lightTheme == null)
+        {
+            _lightTheme = new ResourceDictionary { Source = new Uri(LightThemeSource, UriKind.Relative) };
+            dictionaries.Add(_lightTheme);
+        }
+
+        foreach (Window window in Application.Current.Windows)
+        {
+            ApplyTitleBar(window);
+        }
     }
+
+    private void ApplyTitleBar(Window window)
+    {
+        var handle = new WindowInteropHelper(window).Handle;
+        if (handle == IntPtr.Zero) return;
+
+        int useDark = _isDarkMode ? 1 : 0;
+        // DWMWA_USE_IMMERSIVE_DARK_MODE; older Windows builds ignore it
+        DwmSetWindowAttribute(handle, 20, ref useDark, sizeof(int));
+
+        // Windows 10 only repaints the title bar on activation changes (WM_NCACTIVATE)
+        SendMessage(handle, 0x0086, window.IsActive ? IntPtr.Zero : new IntPtr(1), IntPtr.Zero);
+        SendMessage(handle, 0x0086, window.IsActive ? new IntPtr(1) : IntPtr.Zero, IntPtr.Zero);
+    }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 }

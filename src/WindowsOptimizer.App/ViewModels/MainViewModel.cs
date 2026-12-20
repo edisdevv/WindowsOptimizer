@@ -20,13 +20,13 @@ public partial class MainViewModel : ViewModelBase
     private NavigationPage _currentPage = NavigationPage.Dashboard;
 
     [ObservableProperty]
-    private bool _isPaneOpen = true;
-
-    [ObservableProperty]
     private string _appVersion = "1.0.0";
 
     [ObservableProperty]
     private SystemInfo? _systemInfo;
+
+    public bool IsDarkMode => _theme.IsDarkMode;
+    public bool IsLightMode => !_theme.IsDarkMode;
 
     public MainViewModel(
         INavigationService navigation,
@@ -42,6 +42,11 @@ public partial class MainViewModel : ViewModelBase
         _logger = logger;
 
         _navigation.Navigated += OnNavigated;
+        _theme.ThemeChanged += () =>
+        {
+            OnPropertyChanged(nameof(IsDarkMode));
+            OnPropertyChanged(nameof(IsLightMode));
+        };
     }
 
     private void OnNavigated(NavigationPage page)
@@ -50,23 +55,13 @@ public partial class MainViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void Navigate(NavigationPage page)
-    {
-        _navigation.NavigateTo(page);
-        IsPaneOpen = false;
-    }
+    private void Navigate(NavigationPage page) => _navigation.NavigateTo(page);
 
     [RelayCommand]
-    private void TogglePane()
-    {
-        IsPaneOpen = !IsPaneOpen;
-    }
+    private void SetDarkTheme() => _theme.SetDarkMode(true);
 
     [RelayCommand]
-    private void ToggleTheme()
-    {
-        _theme.ToggleTheme();
-    }
+    private void SetLightTheme() => _theme.SetDarkMode(false);
 
     [RelayCommand]
     private async Task ExitAsync()
@@ -78,44 +73,20 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
-    private void NavigateToServices() => _navigation.NavigateToServices();
-
-    [RelayCommand]
-    private void NavigateToPrivacy() => _navigation.NavigateToPrivacy();
-
-    [RelayCommand]
-    private void NavigateToRestore() => _navigation.NavigateToRestore();
-
     public async Task InitializeAsync()
     {
-        SetBusy(true, "Cargando información del sistema...");
-        try
-        {
-            // Verificar permisos de administrador al inicio
-            var isAdmin = _adminChecker.IsRunningAsAdmin();
-            if (!isAdmin && _adminChecker.IsUacEnabled())
-            {
-                SetBusy(true, "Se requieren permisos de administrador...");
-                var result = await _dialog.ShowConfirmationAsync(
-                    "Permisos de Administrador requeridos",
-                    "Windows Optimizer necesita permisos de administrador para gestionar servicios y configuraciones del sistema.\n\n" +
-                    "¿Reiniciar la aplicación como Administrador?",
-                    "Reiniciar como Admin", "Continuar sin Admin");
+        if (!Properties.Settings.Default.CheckAdminOnStartup) return;
+        if (_adminChecker.IsRunningAsAdmin() || !_adminChecker.IsUacEnabled()) return;
 
-                if (result)
-                {
-                    await _adminChecker.RequestAdminRightsAsync();
-                    Application.Current.Shutdown();
-                    return;
-                }
-            }
+        var restart = await _dialog.ShowConfirmationAsync(
+            "Permisos de Administrador requeridos",
+            "Windows Optimizer necesita permisos de administrador para gestionar servicios y configuraciones del sistema.\n\n" +
+            "¿Reiniciar la aplicación como Administrador?",
+            "Reiniciar como Admin", "Continuar sin Admin");
 
-            // System info will be loaded by Dashboard
-        }
-        finally
+        if (restart)
         {
-            SetBusy(false);
+            await App.RestartAsAdminAsync(_adminChecker);
         }
     }
 }

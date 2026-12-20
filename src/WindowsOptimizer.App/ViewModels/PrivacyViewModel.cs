@@ -15,6 +15,7 @@ public partial class PrivacyViewModel : ViewModelBase
     private readonly IBackupManager _backupManager;
     private readonly IChangeLogManager _changeLog;
     private readonly IDialogService _dialog;
+    private readonly IRestorePointManager _restorePoints;
     private readonly ILogger<PrivacyViewModel> _logger;
 
     [ObservableProperty]
@@ -52,12 +53,14 @@ public partial class PrivacyViewModel : ViewModelBase
         IBackupManager backupManager,
         IChangeLogManager changeLog,
         IDialogService dialog,
+        IRestorePointManager restorePoints,
         ILogger<PrivacyViewModel> logger) : base(logger)
     {
         _privacyManager = privacyManager;
         _backupManager = backupManager;
         _changeLog = changeLog;
         _dialog = dialog;
+        _restorePoints = restorePoints;
         _logger = logger;
     }
 
@@ -75,12 +78,16 @@ public partial class PrivacyViewModel : ViewModelBase
                 Settings.Add(new PrivacySettingViewItem(s));
             }
 
+            // Clearing the list also clears the combo selection, so remember it
+            var selected = CurrentCategory ?? "Todas";
             Categories.Clear();
             Categories.Add("Todas");
             foreach (var cat in settings.Select(s => s.Category).Distinct().OrderBy(c => c))
             {
                 Categories.Add(cat);
             }
+
+            CurrentCategory = Categories.Contains(selected) ? selected : "Todas";
 
             UpdateCounts();
             ApplyFilter();
@@ -113,7 +120,7 @@ public partial class PrivacyViewModel : ViewModelBase
                 s.Category.ToLowerInvariant().Contains(search));
         }
 
-        if (CurrentCategory != "Todas")
+        if (CurrentCategory is not (null or "Todas"))
         {
             query = query.Where(s => s.Category == CurrentCategory);
         }
@@ -135,6 +142,19 @@ public partial class PrivacyViewModel : ViewModelBase
     private async Task ToggleSettingAsync(PrivacySettingViewItem? item)
     {
         if (item == null) return;
+
+        try
+        {
+            await ChangeSettingAsync(item);
+        }
+        finally
+        {
+            item.Refresh();
+        }
+    }
+
+    private async Task ChangeSettingAsync(PrivacySettingViewItem item)
+    {
 
         if (item.Availability != PrivacySettingAvailability.Available && 
             item.Availability != PrivacySettingAvailability.RequiresAdmin)
@@ -214,6 +234,8 @@ public partial class PrivacyViewModel : ViewModelBase
 
         if (!confirm) return;
 
+        if (!await ChangeSafety.EnsureRestorePointAsync(_restorePoints, _dialog)) return;
+
         SetBusy(true, "Aplicando configuraciones recomendadas...");
         try
         {
@@ -221,6 +243,7 @@ public partial class PrivacyViewModel : ViewModelBase
             var success = results.Count(r => r.Success);
             var failed = results.Count(r => !r.Success);
             var requiresRestart = results.Any(r => r.RequiresRestart);
+            await ChangeSafety.LogPrivacyResultsAsync(_changeLog, results);
 
             await _dialog.ShowInfoAsync("Completado", 
                 $"Configuraciones aplicadas: {success}\n" +
@@ -318,7 +341,11 @@ public partial class PrivacySettingViewItem : ObservableObject
     public bool RecommendedValue { get; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(IsRecommended))]
     private bool _currentValue;
+
+    public void Refresh() => OnPropertyChanged(nameof(CurrentValue));
 
     public string AvailabilityText => Availability switch
     {

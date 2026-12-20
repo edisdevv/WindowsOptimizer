@@ -11,7 +11,6 @@ public sealed class SystemInfoProvider : ISystemInfoProvider
     private readonly ILogger<SystemInfoProvider> _logger;
     private readonly IAdminRightsChecker _adminChecker;
     private SystemInfo? _cachedSystemInfo;
-    private OptimizationSummary? _cachedOptimizationSummary;
 
     public SystemInfoProvider(ILogger<SystemInfoProvider> logger, IAdminRightsChecker adminChecker)
     {
@@ -57,8 +56,6 @@ public sealed class SystemInfoProvider : ISystemInfoProvider
 
     public async Task<OptimizationSummary> GetOptimizationSummaryAsync(CancellationToken ct = default)
     {
-        if (_cachedOptimizationSummary != null) return _cachedOptimizationSummary;
-
         try
         {
             var serviceManager = new ServiceManager(
@@ -72,7 +69,7 @@ public sealed class SystemInfoProvider : ISystemInfoProvider
                 && s.Category == ServiceOptimizationCategory.SafeToDisable);
             var criticalProtected = services.Count(s => s.IsCritical && s.CurrentStartupType != ServiceStartupType.Disabled);
 
-            _cachedOptimizationSummary = new OptimizationSummary(
+            var summary = new OptimizationSummary(
                 TotalServicesAnalyzed: totalAnalyzed,
                 ServicesOptimized: optimized,
                 PrivacySettingsApplied: 0,
@@ -80,7 +77,7 @@ public sealed class SystemInfoProvider : ISystemInfoProvider
                 LastOptimizationDate: DateTime.MinValue
             );
 
-            return _cachedOptimizationSummary;
+            return summary;
         }
         catch (Exception ex)
         {
@@ -92,7 +89,6 @@ public sealed class SystemInfoProvider : ISystemInfoProvider
     public void InvalidateCache()
     {
         _cachedSystemInfo = null;
-        _cachedOptimizationSummary = null;
     }
 
     private (WindowsVersion version, string displayName, int buildNumber, WindowsEdition edition) GetWindowsVersionInfo()

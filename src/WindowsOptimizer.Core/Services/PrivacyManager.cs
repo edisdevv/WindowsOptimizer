@@ -31,8 +31,19 @@ public sealed class PrivacyManager : IPrivacyManager
             try
             {
                 var availability = await CheckSettingAvailabilityAsync(def.Id, ct);
-                var currentValue = ReadRegistryValue(def);
-                var recommendedValue = GetRecommendedValue(def, sysInfo);
+                bool currentValue;
+                if (IsScheduledTask(def))
+                {
+                    var state = await ReadScheduledTaskAsync(def, ct);
+                    if (state == null) availability = PrivacySettingAvailability.NotSupported;
+                    currentValue = state ?? false;
+                }
+                else
+                {
+                    if (IsService(def) && !KeyExists(def)) availability = PrivacySettingAvailability.NotSupported;
+                    currentValue = ReadRegistryValue(def);
+                }
+                var recommendedValue = GetRecommendedValue(def, currentValue);
                 
                 settings.Add(new PrivacySetting(
                     Id: def.Id,
@@ -120,11 +131,11 @@ public sealed class PrivacyManager : IPrivacyManager
         try
         {
             bool success;
-            if (def.RegistryPath.StartsWith(@"SYSTEM\CurrentControlSet\Services\"))
+            if (IsService(def))
             {
                 success = await SetServiceStartupAsync(def, enabled, ct);
             }
-            else if (def.RegistryPath.StartsWith(@"\"))
+            else if (IsScheduledTask(def))
             {
                 success = await SetScheduledTaskAsync(def, enabled, ct);
             }
@@ -177,67 +188,89 @@ public sealed class PrivacyManager : IPrivacyManager
 
         var sysInfo = await _systemInfo.GetSystemInfoAsync(ct);
         
-        return def.Availability switch
-        {
-            PrivacySettingAvailability.Available => PrivacySettingAvailability.Available,
-            PrivacySettingAvailability.RequiresAdmin => _adminChecker.IsRunningAsAdmin() 
-                ? PrivacySettingAvailability.Available 
-                : PrivacySettingAvailability.RequiresAdmin,
-            PrivacySettingAvailability.RequiresProEdition => sysInfo.Edition >= WindowsEdition.Pro 
-                ? PrivacySettingAvailability.Available 
-                : PrivacySettingAvailability.RequiresProEdition,
-            PrivacySettingAvailability.RequiresEnterpriseEdition => sysInfo.Edition >= WindowsEdition.Enterprise 
-                ? PrivacySettingAvailability.Available 
-                : PrivacySettingAvailability.RequiresEnterpriseEdition,
-            PrivacySettingAvailability.BlockedByPolicy => await IsBlockedByPolicyAsync(def) 
-                ? PrivacySettingAvailability.BlockedByPolicy 
-                : PrivacySettingAvailability.Available,
-            _ => PrivacySettingAvailability.NotSupported
-        };
+        if (def.Availability == PrivacySettingAvailability.RequiresProEdition && sysInfo.Edition < WindowsEdition.Pro)
+            return PrivacySettingAvailability.RequiresProEdition;
+
+        if (def.Availability == PrivacySettingAvailability.RequiresEnterpriseEdition && sysInfo.Edition < WindowsEdition.Enterprise)
+            return PrivacySettingAvailability.RequiresEnterpriseEdition;
+
+        // Anything stored machine-wide needs elevation to be written
+        return def.Scope == PrivacySettingScope.Machine && !_adminChecker.IsRunningAsAdmin()
+            ? PrivacySettingAvailability.RequiresAdmin
+            : PrivacySettingAvailability.Available;
     }
 
-    private bool ReadRegistryValue(PrivacySettingDefinition def)
+    private static bool IsService(PrivacySettingDefinition def)
+        => def.RegistryPath.StartsWith(@"SYSTEM\CurrentControlSet\Services\");
+
+    private static bool IsScheduledTask(PrivacySettingDefinition def) => def.RegistryPath.StartsWith(@"\");
+
+    private static RegistryKey Hive(PrivacySettingDefinition def)
+        => def.Scope == PrivacySettingScope.User ? Registry.CurrentUser : Registry.LocalMachine;
+
+    private static bool KeyExists(PrivacySettingDefinition def)
+    {
+        using var key = Hive(def).OpenSubKey(def.RegistryPath);
+        return key != null;
+    }
+
+    /// <summary>Null when the task does not exist or cannot be queried.</summary>
+    private static async Task<bool?> ReadScheduledTaskAsync(PrivacySettingDefinition def, CancellationToken ct)
     {
         try
         {
-            var (hive, path) = ParseRegistryPath(def.RegistryPath);
-            using var key = hive.OpenSubKey(path, false);
-            if (key == null) return false;
-
-            var value = key.GetValue(def.RegistryValueName);
-            if (value == null) return false;
-
-            var disabledValue = def.RegistryValueWhenDisabled;
-            var enabledValue = def.RegistryValueWhenEnabled;
-
-            if (disabledValue is string ds && enabledValue is string es)
+            using var process = Process.Start(new ProcessStartInfo
             {
-                return !value.ToString()!.Equals(ds, StringComparison.OrdinalIgnoreCase);
-            }
-            if (disabledValue is int di && enabledValue is int ei)
-            {
-                return Convert.ToInt32(value) != di;
-            }
-            if (disabledValue is bool db && enabledValue is bool eb)
-            {
-                return Convert.ToBoolean(value) != db;
-            }
+                FileName = "schtasks.exe",
+                Arguments = $"/Query /TN \"{def.RegistryPath}\" /XML",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            });
+            if (process == null) return null;
 
-            return !value.Equals(disabledValue);
+            var errors = process.StandardError.ReadToEndAsync(ct);
+            var xml = await process.StandardOutput.ReadToEndAsync(ct);
+            await process.WaitForExitAsync(ct);
+            await errors;
+            if (process.ExitCode != 0) return null;
+
+            var settings = System.Xml.Linq.XDocument.Parse(xml.Trim()).Root?
+                .Elements().FirstOrDefault(e => e.Name.LocalName == "Settings");
+            var enabled = settings?.Elements().FirstOrDefault(e => e.Name.LocalName == "Enabled")?.Value;
+            return !string.Equals(enabled, "false", StringComparison.OrdinalIgnoreCase);
         }
-        catch
+        catch (Exception)
         {
-            return false;
+            return null;
         }
+    }
+
+    // A missing value means Windows' default, which is "on" for all these settings
+    private bool ReadRegistryValue(PrivacySettingDefinition def)
+    {
+        using var key = Hive(def).OpenSubKey(def.RegistryPath, false);
+        var value = key?.GetValue(def.RegistryValueName);
+        if (value == null) return true;
+
+        return !string.Equals(value.ToString(), def.RegistryValueWhenDisabled.ToString(), StringComparison.OrdinalIgnoreCase);
     }
 
     private bool WriteRegistryValue(PrivacySettingDefinition def, bool enabled)
     {
         try
         {
-            var (hive, path) = ParseRegistryPath(def.RegistryPath);
-            using var key = hive.OpenSubKey(path, true) ?? hive.CreateSubKey(path);
+            var hive = Hive(def);
+            using var key = hive.OpenSubKey(def.RegistryPath, true) ?? hive.CreateSubKey(def.RegistryPath);
             if (key == null) return false;
+
+            // Turning a policy back on means removing the policy, not forcing a new one
+            if (enabled && def.RegistryPath.StartsWith(@"SOFTWARE\Policies\"))
+            {
+                key.DeleteValue(def.RegistryValueName, throwOnMissingValue: false);
+                return true;
+            }
 
             var value = enabled ? def.RegistryValueWhenEnabled : def.RegistryValueWhenDisabled;
             
@@ -262,14 +295,14 @@ public sealed class PrivacyManager : IPrivacyManager
     private async Task<bool> SetServiceStartupAsync(PrivacySettingDefinition def, bool enabled, CancellationToken ct)
     {
         var serviceName = def.RegistryPath.Split('\\').Last();
-        var startupType = enabled ? ServiceStartupType.Automatic : ServiceStartupType.Disabled;
+        var startupType = Convert.ToInt32(enabled ? def.RegistryValueWhenEnabled : def.RegistryValueWhenDisabled);
         
         using var key = Registry.LocalMachine.OpenSubKey(
             $@"SYSTEM\CurrentControlSet\Services\{serviceName}", true);
         
         if (key == null) return false;
         
-        key.SetValue("Start", (int)startupType, RegistryValueKind.DWord);
+        key.SetValue("Start", startupType, RegistryValueKind.DWord);
         return true;
     }
 
@@ -301,49 +334,17 @@ public sealed class PrivacyManager : IPrivacyManager
         }
     }
 
-    private bool GetRecommendedValue(PrivacySettingDefinition def, SystemInfo sysInfo)
+    // true = the feature stays on
+    private static bool GetRecommendedValue(PrivacySettingDefinition def, bool currentValue)
     {
         return def.Id switch
         {
-            "TelemetryLevel" => sysInfo.Edition >= WindowsEdition.Pro,
-            "DiagTrackService" => true,
-            "Wecsvc" => true,
-            "Dmwappushsvc" => true,
-            "DiagnosticsTrackingService" => true,
-            "UsbCeipTask" => true,
-            "AitAgentTask" => true,
-            "ProgramDataUpdaterTask" => true,
-            "MrtTask" => false,
-            "SmartScreenEnabled" => false,
-            _ => true
+            // Protection features stay on
+            "MrtTask" or "SmartScreenEnabled" => true,
+            // Never changed in bulk: turning these off breaks video calls
+            "LetAppsAccessCamera" or "LetAppsAccessMicrophone" => currentValue,
+            _ => false
         };
     }
 
-    private async Task<bool> IsBlockedByPolicyAsync(PrivacySettingDefinition def)
-    {
-        try
-        {
-            using var key = Registry.LocalMachine.OpenSubKey(
-                @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", false);
-            return key?.GetValue("AllowTelemetry") != null;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    private (RegistryKey hive, string path) ParseRegistryPath(string fullPath)
-    {
-        if (fullPath.StartsWith(@"HKEY_LOCAL_MACHINE\", StringComparison.OrdinalIgnoreCase))
-            return (Registry.LocalMachine, fullPath.Substring(18));
-        if (fullPath.StartsWith(@"HKEY_CURRENT_USER\", StringComparison.OrdinalIgnoreCase))
-            return (Registry.CurrentUser, fullPath.Substring(17));
-        if (fullPath.StartsWith(@"SYSTEM\", StringComparison.OrdinalIgnoreCase))
-            return (Registry.LocalMachine, fullPath);
-        if (fullPath.StartsWith(@"SOFTWARE\", StringComparison.OrdinalIgnoreCase))
-            return (Registry.LocalMachine, fullPath);
-        
-        return (Registry.LocalMachine, fullPath);
-    }
 }

@@ -33,7 +33,7 @@ public interface IPrivacyManager
 
 public interface IBackupManager
 {
-    Task<BackupEntry> CreateServicesBackupAsync(string description, CancellationToken ct = default);
+    Task<BackupEntry> CreateServicesBackupAsync(string description, IReadOnlyCollection<string>? serviceNames = null, CancellationToken ct = default);
     Task<BackupEntry> CreatePrivacyBackupAsync(string description, CancellationToken ct = default);
     Task<BackupEntry> CreateFullBackupAsync(string description, CancellationToken ct = default);
     Task<IReadOnlyList<BackupEntry>> ListBackupsAsync(CancellationToken ct = default);

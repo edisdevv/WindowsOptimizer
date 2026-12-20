@@ -117,7 +117,7 @@
                         <Ellipse x:Name="Spinner"
                                  Width="32"
                                  Height="32"
-                                 Stroke="{StaticResource AccentPrimary}"
+                                 Stroke="{DynamicResource AccentPrimary}"
                                  StrokeThickness="3"
                                  StrokeDashArray="1,2"
                                  StrokeStartLineCap="Round"
@@ -146,10 +146,10 @@
 
     <!-- Tooltip Style -->
     <Style x:Key="ModernToolTipStyle" TargetType="ToolTip">
-        <Setter Property="Background" Value="{StaticResource BackgroundTertiary}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderPrimary}"/>
+        <Setter Property="Background" Value="{DynamicResource BackgroundTertiary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderPrimary}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Foreground" Value="{StaticResource ForegroundPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimary}"/>
         <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}"/>
         <Setter Property="Padding" Value="10,6"/>
         <Setter Property="Placement" Value="Mouse"/>

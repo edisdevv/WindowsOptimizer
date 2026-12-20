@@ -1,6 +1,7 @@
 namespace WindowsOptimizer.Core.Services;
 
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using WindowsOptimizer.Core.Infrastructure;
 using WindowsOptimizer.Core.Models;
@@ -24,11 +25,13 @@ public sealed class BackupManager : IBackupManager
         Directory.CreateDirectory(_backupDirectory);
     }
 
-    public async Task<BackupEntry> CreateServicesBackupAsync(string description, CancellationToken ct = default)
+    public async Task<BackupEntry> CreateServicesBackupAsync(string description, IReadOnlyCollection<string>? serviceNames = null, CancellationToken ct = default)
     {
         var services = await _serviceManager.GetAllServicesAsync(ct);
-        var serviceNames = services.Where(s => s.CanBeModified && !s.IsCritical).Select(s => s.Name).ToList();
-        var originalStates = await _serviceManager.BackupServicesAsync(serviceNames, ct);
+        // Reading state needs no elevation, so do not filter on CanBeModified
+        var names = services.Where(s => !s.IsCritical && (serviceNames == null || serviceNames.Contains(s.Name)))
+            .Select(s => s.Name).ToList();
+        var originalStates = await _serviceManager.BackupServicesAsync(names, ct);
 
         var backupId = Guid.NewGuid().ToString("N")[..12];
         var fileName = $"services_{backupId}.json";
@@ -40,7 +43,8 @@ public sealed class BackupManager : IBackupManager
             Type = BackupType.Services,
             CreatedAt = DateTime.UtcNow,
             Description = description,
-            ServiceStates = originalStates.ToList()
+            ServiceStates = originalStates.ToList(),
+            ItemsCount = originalStates.Count
         };
 
         var json = JsonSerializer.Serialize(backupData, JsonOptions);
@@ -80,7 +84,8 @@ public sealed class BackupManager : IBackupManager
             {
                 Id = s.Id,
                 CurrentValue = s.CurrentValue
-            }).ToList()
+            }).ToList(),
+            ItemsCount = settings.Count
         };
 
         var json = JsonSerializer.Serialize(backupData, JsonOptions);
@@ -104,7 +109,7 @@ public sealed class BackupManager : IBackupManager
 
     public async Task<BackupEntry> CreateFullBackupAsync(string description, CancellationToken ct = default)
     {
-        var servicesBackup = await CreateServicesBackupAsync($"Full: {description}", ct);
+        var servicesBackup = await CreateServicesBackupAsync($"Full: {description}", null, ct);
         var privacyBackup = await CreatePrivacyBackupAsync($"Full: {description}", ct);
 
         var backupId = Guid.NewGuid().ToString("N")[..12];
@@ -118,7 +123,8 @@ public sealed class BackupManager : IBackupManager
             CreatedAt = DateTime.UtcNow,
             Description = description,
             ServicesBackupId = servicesBackup.Id,
-            PrivacyBackupId = privacyBackup.Id
+            PrivacyBackupId = privacyBackup.Id,
+            ItemsCount = servicesBackup.ItemsCount + privacyBackup.ItemsCount
         };
 
         var json = JsonSerializer.Serialize(backupData, JsonOptions);
@@ -202,6 +208,11 @@ public sealed class BackupManager : IBackupManager
                 failed += f;
             }
 
+            if (restored + failed == 0)
+            {
+                return new RestoreOperationResult(false, backupId, 0, 0, "La copia no contiene datos que restaurar");
+            }
+
             return new RestoreOperationResult(
                 failed == 0, backupId, restored, failed,
                 failed == 0 ? "Restauración completada" : $"Restauración parcial: {restored} OK, {failed} fallidos");
@@ -254,12 +265,23 @@ public sealed class BackupManager : IBackupManager
         var backup = await GetBackupAsync(backupId, ct);
         if (backup == null) throw new FileNotFoundException("Backup no encontrado");
 
+        var content = await File.ReadAllTextAsync(backup.FilePath, ct);
+        string? servicesContent = null, privacyContent = null;
+        if (backup.Type == BackupType.Full)
+        {
+            var full = JsonSerializer.Deserialize<FullBackupData>(content, JsonOptions)!;
+            servicesContent = await File.ReadAllTextAsync(PathFor(BackupType.Services, full.ServicesBackupId), ct);
+            privacyContent = await File.ReadAllTextAsync(PathFor(BackupType.Privacy, full.PrivacyBackupId), ct);
+        }
+
         var exportData = new ExportBackupData
         {
             Backup = backup,
             ExportedAt = DateTime.UtcNow,
-            ExportedBy = Environment.UserName,
-            MachineName = Environment.MachineName
+            MachineName = Environment.MachineName,
+            Content = content,
+            ServicesContent = servicesContent,
+            PrivacyContent = privacyContent
         };
 
         var json = JsonSerializer.Serialize(exportData, JsonOptions);
@@ -274,21 +296,45 @@ public sealed class BackupManager : IBackupManager
         var json = await File.ReadAllTextAsync(filePath, ct);
         var exportData = JsonSerializer.Deserialize<ExportBackupData>(json, JsonOptions);
         
-        if (exportData?.Backup == null)
-            throw new InvalidDataException("Archivo de backup inválido");
+        if (exportData?.Backup == null || string.IsNullOrEmpty(exportData.Content))
+            throw new InvalidDataException("Archivo de backup inválido o sin datos");
 
-        var newId = Guid.NewGuid().ToString("N")[..12];
-        var newFileName = $"{exportData.Backup.Type}_{newId}.json";
-        var newFilePath = Path.Combine(_backupDirectory, newFileName);
+        // Ids are always regenerated, so an import never overwrites an existing backup
+        var type = exportData.Backup.Type;
+        var newId = NewId();
+        var content = WithId(exportData.Content, newId);
 
-        var newBackup = exportData.Backup with { Id = newId, FilePath = newFilePath };
-        
-        var backupJson = JsonSerializer.Serialize(newBackup, JsonOptions);
-        await File.WriteAllTextAsync(newFilePath, backupJson, ct);
+        if (type == BackupType.Full)
+        {
+            if (string.IsNullOrEmpty(exportData.ServicesContent) || string.IsNullOrEmpty(exportData.PrivacyContent))
+                throw new InvalidDataException("La copia completa está incompleta");
+
+            var servicesId = NewId();
+            var privacyId = NewId();
+            await File.WriteAllTextAsync(PathFor(BackupType.Services, servicesId), WithId(exportData.ServicesContent, servicesId).ToJsonString(JsonOptions), ct);
+            await File.WriteAllTextAsync(PathFor(BackupType.Privacy, privacyId), WithId(exportData.PrivacyContent, privacyId).ToJsonString(JsonOptions), ct);
+
+            content["servicesBackupId"] = servicesId;
+            content["privacyBackupId"] = privacyId;
+        }
+
+        await File.WriteAllTextAsync(PathFor(type, newId), content.ToJsonString(JsonOptions), ct);
 
         _logger.LogInformation("Imported backup as {NewId} from {FilePath}", newId, filePath);
-        return newBackup;
+        return await GetBackupAsync(newId, ct) ?? throw new InvalidDataException("No se pudo leer la copia importada");
     }
+
+    private static string NewId() => Guid.NewGuid().ToString("N")[..12];
+
+    private static JsonObject WithId(string json, string id)
+    {
+        var node = JsonNode.Parse(json)!.AsObject();
+        node["id"] = id;
+        return node;
+    }
+
+    private string PathFor(BackupType type, string id)
+        => Path.Combine(_backupDirectory, $"{type.ToString().ToLowerInvariant()}_{id}.json");
 
     private async Task<(int restored, int failed)> RestoreServicesAsync(string backupId, CancellationToken ct)
     {
@@ -343,10 +389,17 @@ public sealed class BackupManager : IBackupManager
         var data = JsonSerializer.Deserialize<PrivacyBackupData>(await File.ReadAllTextAsync(filePath, ct), JsonOptions);
         if (data == null) return (0, 0);
 
+        var current = (await _privacyManager.GetAllPrivacySettingsAsync(ct)).ToDictionary(s => s.Id, s => s.CurrentValue);
+
         int restored = 0, failed = 0;
         foreach (var setting in data.Settings)
         {
             ct.ThrowIfCancellationRequested();
+            if (current.TryGetValue(setting.Id, out var value) && value == setting.CurrentValue)
+            {
+                restored++;
+                continue;
+            }
             var result = await _privacyManager.SetPrivacySettingAsync(setting.Id, setting.CurrentValue, ct);
             if (result.Success) restored++; else failed++;
         }
@@ -395,6 +448,8 @@ file record ExportBackupData
 {
     public BackupEntry Backup { get; init; } = null!;
     public DateTime ExportedAt { get; init; }
-    public string ExportedBy { get; init; } = "";
     public string MachineName { get; init; } = "";
+    public string Content { get; init; } = "";
+    public string? ServicesContent { get; init; }
+    public string? PrivacyContent { get; init; }
 }
