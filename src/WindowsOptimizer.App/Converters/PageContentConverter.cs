@@ -26,6 +26,8 @@ public class PageContentConverter : IValueConverter
                 NavigationPage.Services => ((UserControl)new ServicesView(), typeof(ServicesViewModel)),
                 NavigationPage.Privacy => (new PrivacyView(), typeof(PrivacyViewModel)),
                 NavigationPage.Restore => (new RestoreView(), typeof(RestoreViewModel)),
+                NavigationPage.Apps => (new AppsView(), typeof(AppsViewModel)),
+                NavigationPage.Info => (new InfoView(), typeof(InfoViewModel)),
                 NavigationPage.Settings => (new SettingsView(), typeof(SettingsViewModel)),
                 _ => (new DashboardView(), typeof(DashboardViewModel))
             };

@@ -10,11 +10,11 @@ $ErrorActionPreference = "Stop"
 
 $ProjectRoot = "C:\Workspace\WindowsOptimizer"
 $ExePath = Join-Path $ProjectRoot "src\WindowsOptimizer.App\bin\Release\net8.0-windows10.0.18362\win-x64\WindowsOptimizer.exe"
-$ShortcutPath = Join-Path $ProjectRoot "Windows Optimizer.lnk"
+$ShortcutPath = Join-Path $ProjectRoot "LagOS.lnk"
 $WorkingDir = Split-Path $ExePath
 
 Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "  Creando acceso directo Windows Optimizer" -ForegroundColor Cyan
+Write-Host "  Creando acceso directo LagOS" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -34,7 +34,7 @@ $Shortcut = $WshShell.CreateShortcut($ShortcutPath)
 
 $Shortcut.TargetPath = $ExePath
 $Shortcut.WorkingDirectory = $WorkingDir
-$Shortcut.Description = "Windows Optimizer - Administracion de servicios y privacidad"
+$Shortcut.Description = "LagOS - Administracion de servicios y privacidad"
 $Shortcut.IconLocation = "$ExePath,0"
 
 # IMPORTANTE: Para elevación UAC, el .lnk debe tener el bit "runas" en sus propiedades
@@ -62,4 +62,4 @@ Write-Host "Destino:   $ExePath" -ForegroundColor Cyan
 Write-Host "Dir trabajo: $WorkingDir" -ForegroundColor Cyan
 Write-Host "UAC:       Habilitado (pedirá admin al abrir)" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "Prueba: haz doble clic en 'Windows Optimizer.lnk'" -ForegroundColor Yellow
+Write-Host "Prueba: haz doble clic en 'LagOS.lnk'" -ForegroundColor Yellow

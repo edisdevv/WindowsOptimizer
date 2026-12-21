@@ -3,9 +3,9 @@
                     xmlns:system="clr-namespace:System;assembly=mscorlib">
 
     <!-- Corner Radius -->
-    <CornerRadius x:Key="CornerRadiusSmall">4</CornerRadius>
-    <CornerRadius x:Key="CornerRadiusMedium">8</CornerRadius>
-    <CornerRadius x:Key="CornerRadiusLarge">12</CornerRadius>
+    <CornerRadius x:Key="CornerRadiusSmall">6</CornerRadius>
+    <CornerRadius x:Key="CornerRadiusMedium">10</CornerRadius>
+    <CornerRadius x:Key="CornerRadiusLarge">16</CornerRadius>
     <CornerRadius x:Key="CornerRadiusFull">10</CornerRadius>
 
     <!-- Spacing (Doubles for general use) -->
@@ -67,9 +67,9 @@
         <Setter Property="Background" Value="{DynamicResource BackgroundSecondary}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource BorderPrimary}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="{StaticResource CornerRadiusMedium}"/>
+        <Setter Property="CornerRadius" Value="{StaticResource CornerRadiusLarge}"/>
         <Setter Property="Effect" Value="{StaticResource ShadowSmall}"/>
-        <Setter Property="Padding" Value="{StaticResource PaddingL}"/>
+        <Setter Property="Padding" Value="20"/>
     </Style>
 
     <Style x:Key="CardHoverStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">

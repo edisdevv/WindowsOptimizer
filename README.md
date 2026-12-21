@@ -1,4 +1,4 @@
-# Windows Optimizer
+# LagOS
 
 Aplicación de escritorio nativa para Windows 10/11 que permite optimizar el sistema mediante la administración de servicios innecesarios y la reducción de telemetría.
 

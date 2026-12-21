@@ -440,6 +440,7 @@ public class ChangeTypeToBrushConverter : IValueConverter
                 ChangeType.RestorePointCreated => App.Current.FindResource("SuccessBrush"),
                 ChangeType.BackupCreated => App.Current.FindResource("InfoBrush"),
                 ChangeType.BackupRestored => App.Current.FindResource("SuccessBrush"),
+                ChangeType.AppUninstalled => App.Current.FindResource("ErrorBrush"),
                 _ => App.Current.FindResource("ForegroundTertiary")
             };
         }

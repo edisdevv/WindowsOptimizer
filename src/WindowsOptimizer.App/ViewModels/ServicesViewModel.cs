@@ -12,60 +12,61 @@ using WindowsOptimizer.Core.Services;
 public partial class ServicesViewModel : ViewModelBase
 {
     private readonly IServiceManager _serviceManager;
-    private readonly IBackupManager _backupManager;
     private readonly IChangeLogManager _changeLog;
+    private readonly IRestorePointManager _restorePoints;
+    private readonly IAdminRightsChecker _adminChecker;
     private readonly IDialogService _dialog;
     private readonly ILogger<ServicesViewModel> _logger;
 
-    [ObservableProperty]
-    private ObservableCollection<ServiceViewItem> _services = new();
+    private List<ServiceInfo> _candidates = new();
+
+    /// <summary>Services this app disabled and that are still disabled.</summary>
+    public ObservableCollection<DisabledServiceItem> DisabledServices { get; } = new();
 
     [ObservableProperty]
-    private ObservableCollection<ServiceViewItem> _filteredServices = new();
+    [NotifyPropertyChangedFor(nameof(HasCandidates))]
+    private int _candidateCount;
 
     [ObservableProperty]
-    private ServiceViewItem? _selectedService;
+    [NotifyPropertyChangedFor(nameof(HasDisabled), nameof(NoDisabled))]
+    private int _disabledCount;
 
     [ObservableProperty]
-    private ServiceCategoryFilter _currentFilter = ServiceCategoryFilter.All;
+    private bool _isAdmin;
+
+    /// <summary>Top RAM consumers among the disabled services, for the bar chart.</summary>
+    public ObservableCollection<DisabledServiceItem> RamChart { get; } = new();
 
     [ObservableProperty]
-    private string _searchText = "";
+    private string _savedHeadline = "";
 
     [ObservableProperty]
-    private int _totalServices;
+    private string _savedCaption = "";
 
     [ObservableProperty]
-    private int _safeCount;
+    private double _systemRamFraction;
 
     [ObservableProperty]
-    private int _optionalCount;
+    private string _systemRamText = "";
 
-    [ObservableProperty]
-    private int _notRecommendedCount;
+    public bool HasChart => RamChart.Count > 0;
 
-    [ObservableProperty]
-    private int _criticalCount;
-
-    public IReadOnlyList<ServiceFilterOption> FilterOptions { get; } = new ServiceFilterOption[]
-    {
-        new(ServiceCategoryFilter.All, "Todos"),
-        new(ServiceCategoryFilter.Safe, "Seguros"),
-        new(ServiceCategoryFilter.Optional, "Opcionales"),
-        new(ServiceCategoryFilter.NotRecommended, "No recomendados"),
-        new(ServiceCategoryFilter.Critical, "Críticos")
-    };
+    public bool HasCandidates => CandidateCount > 0;
+    public bool HasDisabled => DisabledCount > 0;
+    public bool NoDisabled => DisabledCount == 0;
 
     public ServicesViewModel(
         IServiceManager serviceManager,
-        IBackupManager backupManager,
         IChangeLogManager changeLog,
+        IRestorePointManager restorePoints,
+        IAdminRightsChecker adminChecker,
         IDialogService dialog,
         ILogger<ServicesViewModel> logger) : base(logger)
     {
         _serviceManager = serviceManager;
-        _backupManager = backupManager;
         _changeLog = changeLog;
+        _restorePoints = restorePoints;
+        _adminChecker = adminChecker;
         _dialog = dialog;
         _logger = logger;
     }
@@ -73,27 +74,75 @@ public partial class ServicesViewModel : ViewModelBase
     [RelayCommand]
     public async Task LoadAsync()
     {
-        SetBusy(true, "Cargando servicios...");
+        SetBusy(true, "Analizando servicios...");
         try
         {
-            var services = await _serviceManager.GetAllServicesAsync();
-            Services.Clear();
-            
-            foreach (var svc in services)
+            IsAdmin = _adminChecker.IsRunningAsAdmin();
+            var all = (await _serviceManager.GetAllServicesAsync()).ToList();
+            _candidates = ChangeSafety.UnnecessaryServices(all).OrderBy(s => s.DisplayName).ToList();
+            CandidateCount = _candidates.Count;
+
+            // Show only what we disabled and is still disabled; forget the rest (re-enabled elsewhere, or uninstalled).
+            var records = new List<DisabledServiceRecord>();
+            foreach (var rec in DisabledServicesStore.Load().OrderBy(r => r.DisplayName))
             {
-                Services.Add(new ServiceViewItem(svc));
+                var current = all.FirstOrDefault(s => s.Name.Equals(rec.Name, StringComparison.OrdinalIgnoreCase));
+                if (current == null || current.CurrentStartupType != ServiceStartupType.Disabled)
+                {
+                    DisabledServicesStore.Remove(rec.Name);
+                    continue;
+                }
+                records.Add(rec);
             }
 
-            UpdateCounts();
-            ApplyFilter();
-            
-            TotalServices = Services.Count;
-            _logger.LogInformation("Loaded {Count} services", Services.Count);
+            var maxRam = records.Select(r => r.RamBytes).DefaultIfEmpty(0).Max();
+            DisabledServices.Clear();
+            foreach (var rec in records) DisabledServices.Add(new DisabledServiceItem(rec, maxRam));
+            DisabledCount = DisabledServices.Count;
+
+            RamChart.Clear();
+            foreach (var item in DisabledServices.Where(i => i.Record.RamBytes > 0).OrderByDescending(i => i.Record.RamBytes).Take(6))
+                RamChart.Add(item);
+            OnPropertyChanged(nameof(HasChart));
+
+            var saved = records.Sum(r => r.RamBytes);
+            const string SharedNote = "Algunos servicios comparten proceso con otros de Windows y su RAM no se puede medir por separado.";
+            if (records.Count > 0)
+            {
+                SavedHeadline = saved > 0 ? $"{ServiceMemory.Format(saved)} de RAM liberada" : $"{records.Count} servicios desactivados";
+                SavedCaption = saved > 0
+                    ? $"Memoria que usaban los {records.Count} servicios desactivados. {SharedNote}"
+                    : SharedNote;
+            }
+            else
+            {
+                var running = _candidates.Where(s => s.CurrentStatus == ServiceStatus.Running).Select(s => s.Name).ToList();
+                var estimate = (await Task.Run(() => ServiceMemory.Measure(running))).Values.Sum();
+                if (estimate > 0)
+                {
+                    SavedHeadline = $"≈ {ServiceMemory.Format(estimate)} de RAM por liberar";
+                    SavedCaption = $"Estimación con los servicios innecesarios en ejecución. {SharedNote}";
+                }
+                else if (running.Count > 0)
+                {
+                    SavedHeadline = "La RAM se medirá al desactivar";
+                    SavedCaption = SharedNote;
+                }
+                else
+                {
+                    SavedHeadline = "Sin RAM que liberar por ahora";
+                    SavedCaption = "Los servicios innecesarios no están en ejecución.";
+                }
+            }
+
+            var (used, total) = ServiceMemory.System();
+            SystemRamFraction = total > 0 ? (double)used / total : 0;
+            SystemRamText = total > 0 ? $"RAM del sistema en uso: {ServiceMemory.Format(used)} de {ServiceMemory.Format(total)}" : "";
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error loading services");
-            StatusMessage = "Error al cargar servicios";
+            await _dialog.ShowErrorAsync("Error", $"No se pudieron cargar los servicios: {ex.Message}");
         }
         finally
         {
@@ -102,99 +151,42 @@ public partial class ServicesViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void ApplyFilter()
+    private async Task DisableUnnecessaryAsync()
     {
-        var query = Services.AsEnumerable();
+        if (_candidates.Count == 0) return;
 
-        if (!string.IsNullOrWhiteSpace(SearchText))
-        {
-            var search = SearchText.ToLowerInvariant();
-            query = query.Where(s => 
-                s.DisplayName.ToLowerInvariant().Contains(search) ||
-                s.Name.ToLowerInvariant().Contains(search) ||
-                s.Description.ToLowerInvariant().Contains(search));
-        }
+        if (!await EnsureAdminAsync()) return;
 
-        query = CurrentFilter switch
-        {
-            ServiceCategoryFilter.Safe => query.Where(s => s.Category == ServiceOptimizationCategory.SafeToDisable),
-            ServiceCategoryFilter.Optional => query.Where(s => s.Category == ServiceOptimizationCategory.Optional),
-            ServiceCategoryFilter.NotRecommended => query.Where(s => s.Category == ServiceOptimizationCategory.NotRecommended),
-            ServiceCategoryFilter.Critical => query.Where(s => s.Category == ServiceOptimizationCategory.Critical),
-            _ => query
-        };
-
-        FilteredServices.Clear();
-        foreach (var item in query.OrderBy(s => s.DisplayName))
-        {
-            FilteredServices.Add(item);
-        }
-    }
-
-    [RelayCommand]
-    private void ClearSearch()
-    {
-        SearchText = "";
-    }
-
-    [RelayCommand]
-    private async Task ToggleServiceAsync(ServiceViewItem? item)
-    {
-        if (item == null) return;
-
-        if (!item.CanBeModified)
-        {
-            await _dialog.ShowWarningAsync("No disponible", 
-                $"El servicio '{item.DisplayName}' no puede ser modificado.\n" +
-                (item.IsCritical ? "Es un servicio crítico del sistema." : "Se requieren permisos de administrador."));
-            return;
-        }
-
-        var action = item.CurrentStatus == ServiceStatus.Running ? "detener" : "iniciar";
+        var names = string.Join("\n", _candidates.Select(s => $"• {s.DisplayName}"));
         var confirm = await _dialog.ShowConfirmationAsync(
-            $"Confirmar {action}",
-            $"¿Estás seguro de que quieres {action} el servicio '{item.DisplayName}'?\n\n" +
-            $"Descripción: {item.Description}",
-            action == "iniciar" ? "Iniciar" : "Detener", "Cancelar");
-
+            "Desactivar servicios innecesarios",
+            $"Se desactivarán {_candidates.Count} servicios:\n\n{names}\n\n" +
+            "Podrás volver a activar cada uno desde esta página.",
+            "Desactivar", "Cancelar");
         if (!confirm) return;
+        if (!await ChangeSafety.EnsureRestorePointAsync(_restorePoints, _dialog)) return;
 
-        SetBusy(true, $"{action} servicio {item.DisplayName}...");
+        SetBusy(true, "Desactivando servicios...");
         try
         {
-            ServiceOperationResult result;
-            if (item.CurrentStatus == ServiceStatus.Running)
+            var done = new List<string>();
+            var failed = new List<string>();
+            foreach (var svc in _candidates)
             {
-                result = await Task.Run(() => _serviceManager.StopServiceAsync(item.Name));
-            }
-            else
-            {
-                result = await Task.Run(() => _serviceManager.StartServiceAsync(item.Name));
+                var res = await ChangeSafety.DisableServiceAsync(_serviceManager, svc);
+                (res.Success ? done : failed).Add(res.Success ? svc.DisplayName : $"{svc.DisplayName} ({res.Message})");
+                await LogAsync(ChangeType.ServiceStartupTypeChanged, svc.Name, svc.CurrentStartupType.ToString(),
+                    ServiceStartupType.Disabled.ToString(), res);
             }
 
-            if (result.Success)
-            {
-                await _changeLog.LogChangeAsync(new ChangeLogEntry(
-                    Id: Guid.NewGuid().ToString("N")[..12],
-                    Timestamp: DateTime.UtcNow,
-                    Type: ChangeType.ServiceStatusChanged,
-                    TargetName: item.Name,
-                    TargetType: "Service",
-                    PreviousValue: item.CurrentStatus.ToString(),
-                    NewValue: (item.CurrentStatus == ServiceStatus.Running ? ServiceStatus.Stopped : ServiceStatus.Running).ToString(),
-                    WasSuccessful: true));
-
-                // Reload to get updated status
-                await LoadAsync();
-            }
-            else
-            {
-                await _dialog.ShowErrorAsync("Error", result.Message);
-            }
+            await LoadAsync();
+            var msg = $"Servicios desactivados: {done.Count}";
+            if (failed.Count > 0) msg += $"\n\nNo se pudieron desactivar:\n{string.Join("\n", failed.Select(f => $"• {f}"))}";
+            await _dialog.ShowInfoAsync(failed.Count == 0 ? "Listo" : "Completado con avisos", msg);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error toggling service {Service}", item.Name);
+            _logger.LogError(ex, "Error disabling services");
             await _dialog.ShowErrorAsync("Error", $"Error: {ex.Message}");
         }
         finally
@@ -204,85 +196,30 @@ public partial class ServicesViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task ChangeStartupTypeAsync(ServiceViewItem? item)
+    private async Task EnableServiceAsync(DisabledServiceItem? item)
     {
-        if (item == null) return;
-
-        if (!item.CanBeModified)
-        {
-            await _dialog.ShowWarningAsync("No disponible", 
-                $"El servicio '{item.DisplayName}' no puede ser modificado.");
-            return;
-        }
-
-        var options = new[]
-        {
-            (ServiceStartupType.Automatic, "Automático"),
-            (ServiceStartupType.Manual, "Manual"),
-            (ServiceStartupType.Disabled, "Deshabilitado")
-        };
-
-        var currentType = item.CurrentStartupType;
-        var recommendation = item.Recommendation;
-
-        // For MVP, we'll show a simple dialog to change startup type
-        var message = $"Servicio: {item.DisplayName}\n" +
-                      $"Tipo actual: {currentType}\n" +
-                      $"Recomendación: {recommendation}\n\n" +
-                      $"¿Cambiar tipo de inicio a?";
-
-        // Simple implementation - toggle between current and recommended
-        var targetType = recommendation switch
-        {
-            ServiceRecommendation.Disable => ServiceStartupType.Disabled,
-            ServiceRecommendation.SetToManual => ServiceStartupType.Manual,
-            _ => currentType == ServiceStartupType.Automatic ? ServiceStartupType.Manual : ServiceStartupType.Automatic
-        };
+        if (item == null || !await EnsureAdminAsync()) return;
 
         var confirm = await _dialog.ShowConfirmationAsync(
-            "Cambiar tipo de inicio",
-            $"{message}\n\nNuevo tipo: {targetType}",
-            "Cambiar", "Cancelar");
-
+            "Activar servicio",
+            $"¿Volver a activar '{item.DisplayName}'?\n\nQuedará como estaba antes: inicio {item.OriginalStartupType}.",
+            "Activar", "Cancelar");
         if (!confirm) return;
 
-        SetBusy(true, $"Cambiando tipo de inicio de {item.DisplayName}...");
+        SetBusy(true, $"Activando {item.DisplayName}...");
         try
         {
-            var validation = await _serviceManager.ValidateServiceModificationAsync(item.Name, targetType);
-            if (!validation.Success)
+            var (ok, error) = await RestoreOneAsync(item.Record);
+            if (!ok)
             {
-                await _dialog.ShowWarningAsync("No recomendado", validation.Message);
+                await _dialog.ShowErrorAsync("Error", error);
                 return;
             }
-
-            var result = await _serviceManager.SetStartupTypeAsync(item.Name, targetType);
-            if (result.Success)
-            {
-                await _changeLog.LogChangeAsync(new ChangeLogEntry(
-                    Id: Guid.NewGuid().ToString("N")[..12],
-                    Timestamp: DateTime.UtcNow,
-                    Type: ChangeType.ServiceStartupTypeChanged,
-                    TargetName: item.Name,
-                    TargetType: "Service",
-                    PreviousValue: currentType.ToString(),
-                    NewValue: targetType.ToString(),
-                    WasSuccessful: true));
-
-                await _dialog.ShowInfoAsync("Éxito", 
-                    $"Tipo de inicio cambiado a {targetType}.\n" +
-                    (targetType == ServiceStartupType.Disabled ? "Requiere reinicio para efecto completo." : ""));
-                
-                await LoadAsync();
-            }
-            else
-            {
-                await _dialog.ShowErrorAsync("Error", result.Message);
-            }
+            await LoadAsync();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error changing startup type for {Service}", item.Name);
+            _logger.LogError(ex, "Error enabling {Service}", item.Name);
             await _dialog.ShowErrorAsync("Error", $"Error: {ex.Message}");
         }
         finally
@@ -292,33 +229,33 @@ public partial class ServicesViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task BackupSelectedAsync(System.Collections.IList? items)
+    private async Task RevertAllAsync()
     {
-        var selected = items?.Cast<ServiceViewItem>().Where(s => !s.IsCritical).Select(s => s.Name).ToList() ?? new();
-        if (selected.Count == 0)
-        {
-            await _dialog.ShowWarningAsync("Sin selección", "Selecciona en la lista al menos un servicio no crítico para crear la copia de seguridad.");
-            return;
-        }
+        if (DisabledServices.Count == 0 || !await EnsureAdminAsync()) return;
 
-        var description = await _dialog.ShowInputAsync(
-            "Copiar servicios",
-            $"Crear copia de seguridad de {selected.Count} servicio(s).\nDescripción:",
-            "Copia manual de servicios seleccionados");
+        var confirm = await _dialog.ShowConfirmationAsync(
+            "Revertir cambios",
+            $"Se volverán a activar {DisabledServices.Count} servicios, cada uno con su configuración original.",
+            "Revertir todo", "Cancelar");
+        if (!confirm) return;
 
-        if (string.IsNullOrWhiteSpace(description)) return;
-
-        SetBusy(true, "Creando copia de seguridad...");
+        SetBusy(true, "Revirtiendo cambios...");
         try
         {
-            var backup = await _backupManager.CreateServicesBackupAsync(description, selected);
-            await _dialog.ShowInfoAsync("Éxito", 
-                $"Copia de seguridad creada: {backup.Id}\n" +
-                $"{backup.ItemsCount} servicios guardados");
+            var failed = new List<string>();
+            foreach (var item in DisabledServices.ToList())
+            {
+                var (ok, error) = await RestoreOneAsync(item.Record);
+                if (!ok) failed.Add($"{item.DisplayName} ({error})");
+            }
+
+            await LoadAsync();
+            if (failed.Count > 0)
+                await _dialog.ShowErrorAsync("Algunos servicios no se activaron", string.Join("\n", failed.Select(f => $"• {f}")));
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error creating backup");
+            _logger.LogError(ex, "Error reverting services");
             await _dialog.ShowErrorAsync("Error", $"Error: {ex.Message}");
         }
         finally
@@ -328,61 +265,59 @@ public partial class ServicesViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task RefreshAsync()
+    private Task RefreshAsync() => LoadAsync();
+
+    private async Task<(bool Ok, string Error)> RestoreOneAsync(DisabledServiceRecord rec)
     {
-        await LoadAsync();
+        var original = new ServiceOriginalState(rec.Name, rec.OriginalStartupType, rec.OriginalStatus, rec.DisabledAtUtc);
+        var res = await Task.Run(() => _serviceManager.RestoreServiceAsync(original));
+        await LogAsync(ChangeType.ServiceStartupTypeChanged, rec.Name, ServiceStartupType.Disabled.ToString(),
+            rec.OriginalStartupType.ToString(), res);
+
+        if (res.Success) DisabledServicesStore.Remove(rec.Name);
+        return (res.Success, res.Message);
     }
 
-    private void UpdateCounts()
+    private async Task<bool> EnsureAdminAsync()
     {
-        SafeCount = Services.Count(s => s.Category == ServiceOptimizationCategory.SafeToDisable);
-        OptionalCount = Services.Count(s => s.Category == ServiceOptimizationCategory.Optional);
-        NotRecommendedCount = Services.Count(s => s.Category == ServiceOptimizationCategory.NotRecommended);
-        CriticalCount = Services.Count(s => s.Category == ServiceOptimizationCategory.Critical);
+        if (_adminChecker.IsRunningAsAdmin()) return true;
+
+        var restart = await _dialog.ShowConfirmationAsync(
+            "Permisos de administrador",
+            "Para cambiar servicios la aplicación debe ejecutarse como administrador.\n\n¿Reiniciar como administrador ahora?",
+            "Reiniciar", "Cancelar");
+        if (restart) await App.RestartAsAdminAsync(_adminChecker);
+        return false;
     }
 
-    partial void OnSearchTextChanged(string value) => ApplyFilter();
-    partial void OnCurrentFilterChanged(ServiceCategoryFilter value) => ApplyFilter();
+    private Task LogAsync(ChangeType type, string name, string previous, string next, ServiceOperationResult res) =>
+        _changeLog.LogChangeAsync(new ChangeLogEntry(
+            Id: Guid.NewGuid().ToString("N")[..12],
+            Timestamp: DateTime.UtcNow,
+            Type: type,
+            TargetName: name,
+            TargetType: "Service",
+            PreviousValue: previous,
+            NewValue: next,
+            WasSuccessful: res.Success,
+            ErrorMessage: res.Success ? null : res.Message));
 }
 
-public enum ServiceCategoryFilter
+public sealed class DisabledServiceItem
 {
-    All,
-    Safe,
-    Optional,
-    NotRecommended,
-    Critical
-}
-
-public sealed record ServiceFilterOption(ServiceCategoryFilter Value, string Label)
-{
-    public override string ToString() => Label;
-}
-
-public partial class ServiceViewItem : ObservableObject
-{
-    public ServiceViewItem(ServiceInfo info)
+    public DisabledServiceItem(DisabledServiceRecord record, long maxRamBytes)
     {
-        Name = info.Name;
-        DisplayName = info.DisplayName;
-        Description = info.Description;
-        CurrentStatus = info.CurrentStatus;
-        CurrentStartupType = info.CurrentStartupType;
-        Category = info.Category;
-        Recommendation = info.Recommendation;
-        RecommendationReason = info.RecommendationReason;
-        IsCritical = info.IsCritical;
-        CanBeModified = info.CanBeModified;
+        Record = record;
+        RamFraction = maxRamBytes > 0 ? (double)record.RamBytes / maxRamBytes : 0;
     }
 
-    public string Name { get; }
-    public string DisplayName { get; }
-    public string Description { get; }
-    public ServiceStatus CurrentStatus { get; }
-    public ServiceStartupType CurrentStartupType { get; }
-    public ServiceOptimizationCategory Category { get; }
-    public ServiceRecommendation Recommendation { get; }
-    public string RecommendationReason { get; }
-    public bool IsCritical { get; }
-    public bool CanBeModified { get; }
+    public double RamFraction { get; }
+    public string RamText => Record.RamBytes > 0 ? ServiceMemory.Format(Record.RamBytes) : "—";
+
+    public DisabledServiceRecord Record { get; }
+    public string Name => Record.Name;
+    public string DisplayName => Record.DisplayName;
+    public string Description => string.IsNullOrWhiteSpace(Record.Description) ? "Sin descripción" : Record.Description;
+    public ServiceStartupType OriginalStartupType => Record.OriginalStartupType;
+    public string DisabledAt => Record.DisabledAtUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
 }

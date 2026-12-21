@@ -49,6 +49,9 @@ public interface IRestorePointManager
     Task<RestorePointInfo> CreateRestorePointAsync(string description, CancellationToken ct = default);
     Task<bool> IsSystemRestoreEnabledAsync(CancellationToken ct = default);
     Task<IReadOnlyList<RestorePointInfo>> ListRestorePointsAsync(CancellationToken ct = default);
+
+    /// <summary>Schedules a System Restore to the given point. Windows restarts the PC to apply it.</summary>
+    Task<(bool Success, string Message)> RestoreToPointAsync(string sequenceNumber, CancellationToken ct = default);
 }
 
 public interface IChangeLogManager

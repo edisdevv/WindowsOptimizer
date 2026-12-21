@@ -2,11 +2,11 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-[assembly: AssemblyTitle("Windows Optimizer Core")]
-[assembly: AssemblyDescription("Biblioteca central de Windows Optimizer - Servicios de administración de Windows")]
+[assembly: AssemblyTitle("LagOS Core")]
+[assembly: AssemblyDescription("Biblioteca central de LagOS - Servicios de administración de Windows")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Windows Optimizer")]
-[assembly: AssemblyProduct("Windows Optimizer Core")]
+[assembly: AssemblyCompany("LagOS")]
+[assembly: AssemblyProduct("LagOS Core")]
 [assembly: AssemblyCopyright("Copyright © 2024")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]

@@ -84,8 +84,8 @@
 
     <Style x:Key="TextBlockDisplay" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource FontFamilyDefault}"/>
-        <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}"/>
-        <Setter Property="FontWeight" Value="{StaticResource FontWeightLight}"/>
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTitleLarge}"/>
+        <Setter Property="FontWeight" Value="{StaticResource FontWeightSemibold}"/>
         <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimary}"/>
         <Setter Property="LineHeight" Value="{StaticResource LineHeightTight}"/>
     </Style>

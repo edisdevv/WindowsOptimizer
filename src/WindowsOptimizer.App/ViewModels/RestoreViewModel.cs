@@ -246,7 +246,7 @@ public partial class RestoreViewModel : ViewModelBase
         var dialog = new SaveFileDialog
         {
             Title = "Exportar copia de seguridad",
-            Filter = "Windows Optimizer Backup (*.wobackup)|*.wobackup|JSON (*.json)|*.json",
+            Filter = "LagOS Backup (*.wobackup)|*.wobackup|JSON (*.json)|*.json",
             FileName = $"WindowsOptimizer_{backup.Type}_{backup.Id}.wobackup"
         };
 
@@ -276,7 +276,7 @@ public partial class RestoreViewModel : ViewModelBase
         var dialog = new OpenFileDialog
         {
             Title = "Importar copia de seguridad",
-            Filter = "Windows Optimizer Backup (*.wobackup)|*.wobackup|JSON (*.json)|*.json"
+            Filter = "LagOS Backup (*.wobackup)|*.wobackup|JSON (*.json)|*.json"
         };
 
         if (dialog.ShowDialog() == true)
@@ -304,12 +304,66 @@ public partial class RestoreViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private async Task RestoreToLatestAsync()
+    {
+        var latest = RestorePoints.OrderByDescending(p => p.CreationTime).FirstOrDefault();
+        if (latest == null)
+        {
+            await _dialog.ShowWarningAsync("Sin puntos de restauración", "Aún no hay ningún punto al que volver. Crea uno primero.");
+            return;
+        }
+        await RestoreToPointAsync(latest);
+    }
+
+    [RelayCommand]
+    private async Task RestoreToPointAsync(RestorePointInfo? point)
+    {
+        if (point == null) return;
+
+        var confirm = await _dialog.ShowConfirmationAsync(
+            "Volver a un punto de restauración",
+            $"Vas a volver el sistema a:\n\n• {point.Description}\n• {point.CreationTime:dd/MM/yyyy HH:mm}\n\n" +
+            "Se desharán los cambios hechos en Windows, programas y controladores después de esa fecha " +
+            "(tus documentos no se tocan).\n\nWindows se REINICIARÁ para completarlo. Guarda tu trabajo antes de continuar.",
+            "Restaurar y reiniciar", "Cancelar");
+        if (!confirm) return;
+
+        SetBusy(true, "Programando restauración...");
+        try
+        {
+            var (ok, message) = await Task.Run(() => _restorePointManager.RestoreToPointAsync(point.SequenceNumber));
+            await _changeLog.LogChangeAsync(new ChangeLogEntry(
+                Id: Guid.NewGuid().ToString("N")[..12],
+                Timestamp: DateTime.UtcNow,
+                Type: ChangeType.BackupRestored,
+                TargetName: point.Description,
+                TargetType: "RestorePoint",
+                PreviousValue: "",
+                NewValue: $"Seq {point.SequenceNumber}",
+                WasSuccessful: ok,
+                ErrorMessage: ok ? null : message));
+
+            if (ok) await _dialog.ShowInfoAsync("Restauración programada", message);
+            else await _dialog.ShowErrorAsync("No se pudo restaurar", message);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error restoring to point");
+            await _dialog.ShowErrorAsync("Error", $"Error: {ex.Message}");
+        }
+        finally
+        {
+            SetBusy(false);
+        }
+    }
+
+    [RelayCommand]
     private async Task CreateRestorePointAsync()
     {
         var description = await _dialog.ShowInputAsync(
             "Crear punto de restauración",
             "Descripción para el punto de restauración:",
-            $"Windows Optimizer - {DateTime.Now:yyyy-MM-dd HH:mm}");
+            $"LagOS - {DateTime.Now:yyyy-MM-dd HH:mm}");
 
         if (string.IsNullOrWhiteSpace(description)) return;
 

@@ -11,13 +11,40 @@ internal static class ChangeSafety
     {
         if (!Properties.Settings.Default.AutoCreateRestorePoint) return true;
 
-        var point = await Task.Run(() => restorePoints.CreateRestorePointAsync("Windows Optimizer - Antes de optimizar"));
+        var point = await Task.Run(() => restorePoints.CreateRestorePointAsync("LagOS - Antes de optimizar"));
         if (point.Success) return true;
 
         return await dialog.ShowConfirmationAsync(
             "Punto de restauración no creado",
             $"{point.ErrorMessage}\n\n¿Continuar sin punto de restauración?",
             "Continuar", "Cancelar");
+    }
+
+    /// <summary>Services the app considers unnecessary: safe to disable, not critical, not already disabled.</summary>
+    public static IEnumerable<ServiceInfo> UnnecessaryServices(IEnumerable<ServiceInfo> all) =>
+        all.Where(s => s.Category == ServiceOptimizationCategory.SafeToDisable
+                       && !s.IsCritical
+                       && s.CurrentStartupType != ServiceStartupType.Disabled);
+
+    /// <summary>Disables a service, stops it if running, and remembers its original state for later re-enabling.</summary>
+    public static async Task<ServiceOperationResult> DisableServiceAsync(IServiceManager services, ServiceInfo svc)
+    {
+        // Measure before stopping, otherwise there is nothing left to measure.
+        var ram = svc.CurrentStatus == ServiceStatus.Running
+            ? (await Task.Run(() => ServiceMemory.Measure(new[] { svc.Name }))).GetValueOrDefault(svc.Name)
+            : 0;
+
+        var result = await Task.Run(() => services.SetStartupTypeAsync(svc.Name, ServiceStartupType.Disabled));
+        if (!result.Success) return result;
+
+        DisabledServicesStore.Add(new DisabledServiceRecord(
+            svc.Name, svc.DisplayName, svc.Description, svc.CurrentStartupType, svc.CurrentStatus, DateTime.UtcNow, ram));
+
+        // Best effort: if it can't stop now, the Disabled setting still applies at next boot.
+        if (svc.CurrentStatus == ServiceStatus.Running)
+            await Task.Run(() => services.StopServiceAsync(svc.Name));
+
+        return result;
     }
 
     public static async Task LogPrivacyResultsAsync(IChangeLogManager changeLog, IEnumerable<PrivacyOperationResult> results)

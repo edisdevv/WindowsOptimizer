@@ -1,9 +1,9 @@
 @echo off
 chcp 65001 >nul
-title Windows Optimizer - Build Only
+title LagOS - Build Only
 
 echo ========================================
-echo  Windows Optimizer - Compilacion Release
+echo  LagOS - Compilacion Release
 echo ========================================
 echo.
 

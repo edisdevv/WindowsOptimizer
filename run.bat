@@ -1,9 +1,9 @@
 @echo off
 chcp 65001 >nul
-title Windows Optimizer - Build & Run
+title LagOS - Build & Run
 
 echo ========================================
-echo  Windows Optimizer - Compilador y Ejecutor
+echo  LagOS - Compilador y Ejecutor
 echo ========================================
 echo.
 
@@ -27,7 +27,7 @@ if errorlevel 1 (
 )
 
 echo.
-echo [3/3] Ejecutando Windows Optimizer...
+echo [3/3] Ejecutando LagOS...
 echo.
 
 :: Ejecutar directamente desde bin/Release
@@ -41,5 +41,5 @@ if exist "src\WindowsOptimizer.App\bin\Release\net8.0-windows10.0.18362\win-x64\
 )
 
 echo.
-echo Windows Optimizer iniciado.
+echo LagOS iniciado.
 pause

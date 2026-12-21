@@ -64,5 +64,6 @@ public enum ChangeType
     PrivacySettingChanged,
     RestorePointCreated,
     BackupCreated,
-    BackupRestored
+    BackupRestored,
+    AppUninstalled
 }

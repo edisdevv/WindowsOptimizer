@@ -28,7 +28,7 @@
                 <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RefreshCommand}"
                         Padding="16,8" Margin="16,0,0,0" VerticalAlignment="Bottom">
                     <StackPanel Orientation="Horizontal">
-                        <Path Data="M12,4 V8 M12,16 V20 M4,12 H8 M20,12 H24 M7,7 L10,10 M14,14 L17,17 M7,17 L10,14 M14,10 L17,7" 
+                        <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M20,12 A8,8 0 1 1 17.7,6.3 M20,4 V8.5 H15.5" 
                               Stroke="White" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
                         <TextBlock Text="Actualizar" VerticalAlignment="Center"/>
                     </StackPanel>
@@ -45,7 +45,7 @@
                                 <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CreateFullBackupCommand}"
                                         Padding="16,8" Margin="0,0,12,0">
                                     <StackPanel Orientation="Horizontal">
-                                        <Path Data="M21,19 V5 C21,3.9 20.1,3 19,3 H5 C3.9,3 3,3.9 3,5 V19 C3,20.1 3.9,21 5,21 H19 C20.1,21 21,20.1 21,19 Z M17,21 V17 H7 V21 H17 Z M7,3 V7 H17 V3 H7 Z" 
+                                        <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M21,19 V5 C21,3.9 20.1,3 19,3 H5 C3.9,3 3,3.9 3,5 V19 C3,20.1 3.9,21 5,21 H19 C20.1,21 21,20.1 21,19 Z M17,21 V17 H7 V21 H17 Z M7,3 V7 H17 V3 H7 Z" 
                                               Stroke="White" StrokeThickness="2" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                         <TextBlock Text="Crear copia completa" VerticalAlignment="Center"/>
                                     </StackPanel>
@@ -53,13 +53,13 @@
                                 <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ImportBackupCommand}"
                                         Padding="16,8" Margin="0,0,12,0">
                                     <StackPanel Orientation="Horizontal">
-                                        <Path Data="M21,15 V19 C21,20.1 20.1,21 19,21 H5 C3.9,21 3,20.1 3,19 V15 M17,3 L21,7 L13,15 M5,15 L9,19 L1,11" 
-                                              Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  StrokeLineJoin="Round" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M21,15 V19 C21,20.1 20.1,21 19,21 H5 C3.9,21 3,20.1 3,19 V15 M17,3 L21,7 L13,15 M5,15 L9,19 L1,11" 
+                                              Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                         <TextBlock Text="Importar" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                                 <TextBlock Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundTertiary}" VerticalAlignment="Center" Margin="16,0,0,0">
-                                    <Run Text="{Binding Backups.Count}"/> copia(s) de seguridad
+                                    <Run Text="{Binding Backups.Count, Mode=OneWay}"/> copia(s) de seguridad
                                 </TextBlock>
                             </StackPanel>
                         </Border>
@@ -129,20 +129,20 @@
                                                                 Command="{Binding DataContext.RestoreBackupCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
                                                                 CommandParameter="{Binding}"
                                                                 ToolTip="Restaurar" Width="36" Height="36" MinHeight="36" Padding="0">
-                                                            <Path Data="M4,12 A8,8 0 1 0 7,5.7 M7,1 V6 H12" Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="16" Height="16" Stretch="Uniform"/>
+                                                            <Path VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M4,12 A8,8 0 1 0 7,5.7 M7,1 V6 H12" Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="16" Height="16" Stretch="Uniform"/>
                                                         </Button>
                                                         <Button Style="{StaticResource IconButtonStyle}" 
                                                                 Command="{Binding DataContext.ExportBackupCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
                                                                 CommandParameter="{Binding}"
                                                                 ToolTip="Exportar" Width="36" Height="36" MinHeight="36" Padding="0" Margin="8,0,0,0">
-                                                            <Path Data="M21,15 V19 C21,20.1 20.1,21 19,21 H5 C3.9,21 3,20.1 3,19 V15 M17,3 L21,7 L13,15 M5,15 L9,19 L1,11" 
-                                                                  Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  StrokeLineJoin="Round" Width="16" Height="16" Stretch="Uniform"/>
+                                                            <Path VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M21,15 V19 C21,20.1 20.1,21 19,21 H5 C3.9,21 3,20.1 3,19 V15 M17,3 L21,7 L13,15 M5,15 L9,19 L1,11" 
+                                                                  Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="16" Height="16" Stretch="Uniform"/>
                                                         </Button>
                                                         <Button Style="{StaticResource IconButtonStyle}" 
                                                                 Command="{Binding DataContext.DeleteBackupCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
                                                                 CommandParameter="{Binding}"
                                                                 ToolTip="Eliminar" Width="36" Height="36" MinHeight="36" Padding="0" Margin="8,0,0,0">
-                                                            <Path Data="M18,6 L6,18 M6,6 L18,18" Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="16" Height="16" Stretch="Uniform"/>
+                                                            <Path VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M18,6 L6,18 M6,6 L18,18" Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="16" Height="16" Stretch="Uniform"/>
                                                         </Button>
                                                     </StackPanel>
                                                 </DataTemplate>
@@ -157,7 +157,7 @@
                         <Border Style="{StaticResource CardStyle}" Visibility="{Binding Backups.Count, Converter={StaticResource EmptyCountToVisibilityConverter}}"
                                 HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,48,0,0" Padding="48">
                             <StackPanel>
-                                <Path Data="M21,19 V5 C21,3.9 20.1,3 19,3 H5 C3.9,3 3,3.9 3,5 V19 C3,20.1 3.9,21 5,21 H19 C20.1,21 21,20.1 21,19 Z M17,21 V17 H7 V21 H17 Z M7,3 V7 H17 V3 H7 Z" 
+                                <Path VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M21,19 V5 C21,3.9 20.1,3 19,3 H5 C3.9,3 3,3.9 3,5 V19 C3,20.1 3.9,21 5,21 H19 C20.1,21 21,20.1 21,19 Z M17,21 V17 H7 V21 H17 Z M7,3 V7 H17 V3 H7 Z" 
                                       Stroke="{DynamicResource ForegroundTertiary}" StrokeThickness="1.5" Width="64" Height="64" Margin="0,0,0,16"/>
                                 <TextBlock Text="No hay copias de seguridad" Style="{StaticResource TextBlockTitle}"/>
                                 <TextBlock Text="Crea una copia completa o importa una existente" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,8,0,0" TextAlignment="Center"/>
@@ -174,9 +174,19 @@
                                 <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding CreateRestorePointCommand}"
                                         Padding="16,8" Margin="0,0,12,0" IsEnabled="{Binding IsSystemRestoreEnabled}">
                                     <StackPanel Orientation="Horizontal">
-                                        <Path Data="M12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 Z M12,4 L12,12 L16,16" 
-                                              Stroke="White" StrokeThickness="2"  StrokeLineJoin="Round" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 Z M12,4 L12,12 L16,16" 
+                                              Stroke="White" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                         <TextBlock Text="Crear punto restauración" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RestoreToLatestCommand}"
+                                        Padding="16,8" Margin="0,0,12,0" IsEnabled="{Binding IsSystemRestoreEnabled}"
+                                        ToolTip="Vuelve el sistema al punto de restauración más reciente" ToolTipService.ShowOnDisabled="True">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform"
+                                              Data="M4,12 A8,8 0 1 0 7,5.7 M7,1.5 V6 H11.5 M12,8 V12 L15,14"
+                                              Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Volver al último punto" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                                 <Border Background="{Binding IsSystemRestoreEnabled, Converter={StaticResource BoolToBrushConverter}, ConverterParameter=Success}" 
@@ -230,6 +240,17 @@
                                                 </DataTemplate>
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
+
+                                        <GridViewColumn Header="Acciones" Width="170">
+                                            <GridViewColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource SecondaryButtonStyle}" Padding="12,4" MinHeight="32" Margin="4,2"
+                                                            Content="Volver a este punto"
+                                                            Command="{Binding DataContext.RestoreToPointCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"/>
+                                                </DataTemplate>
+                                            </GridViewColumn.CellTemplate>
+                                        </GridViewColumn>
                                     </GridView>
                                 </ListView.View>
                             </ListView>
@@ -239,7 +260,7 @@
                         <Border Style="{StaticResource CardStyle}" Visibility="{Binding RestorePoints.Count, Converter={StaticResource EmptyCountToVisibilityConverter}}"
                                 HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,48,0,0" Padding="48">
                             <StackPanel>
-                                <Path Data="M12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 Z M12,4 L12,12 L16,16" 
+                                <Path VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 Z M12,4 L12,12 L16,16" 
                                       Stroke="{DynamicResource ForegroundTertiary}" StrokeThickness="1.5" Width="64" Height="64" Margin="0,0,0,16"/>
                                 <TextBlock Text="No hay puntos de restauración" Style="{StaticResource TextBlockTitle}"/>
                                 <TextBlock Text="Crea uno manualmente o verifica que la protección del sistema esté activada" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,8,0,0" TextAlignment="Center"/>
@@ -261,7 +282,7 @@
                                 <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshLogsCommand}"
                                         Padding="16,8" Margin="0,0,12,0">
                                     <StackPanel Orientation="Horizontal">
-                                        <Path Data="M12,4 V8 M12,16 V20 M4,12 H8 M20,12 H24 M7,7 L10,10 M14,14 L17,17 M7,17 L10,14 M14,10 L17,7" 
+                                        <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M20,12 A8,8 0 1 1 17.7,6.3 M20,4 V8.5 H15.5" 
                                               Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                         <TextBlock Text="Actualizar" VerticalAlignment="Center"/>
                                     </StackPanel>
@@ -269,7 +290,7 @@
                                 <Button Style="{StaticResource DangerButtonStyle}" Command="{Binding ClearLogsCommand}"
                                         Padding="16,8">
                                     <StackPanel Orientation="Horizontal">
-                                        <Path Data="M18,6 L6,18 M6,6 L18,18" 
+                                        <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M18,6 L6,18 M6,6 L18,18" 
                                               Stroke="White" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                         <TextBlock Text="Limpiar historial" VerticalAlignment="Center"/>
                                     </StackPanel>
@@ -358,7 +379,7 @@
                         <Border Style="{StaticResource CardStyle}" Visibility="{Binding ChangeLogEntries.Count, Converter={StaticResource EmptyCountToVisibilityConverter}}"
                                 HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,48,0,0" Padding="48">
                             <StackPanel>
-                                <Path Data="M14,2 H6 A2,2 0 0,0 4,4 V20 A2,2 0 0,0 6,22 H18 A2,2 0 0,0 20,20 V8 L14,2 Z M18,20 H6 V4 H13 V9 H18 V20 Z" 
+                                <Path VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M14,2 H6 A2,2 0 0,0 4,4 V20 A2,2 0 0,0 6,22 H18 A2,2 0 0,0 20,20 V8 L14,2 Z M18,20 H6 V4 H13 V9 H18 V20 Z" 
                                       Stroke="{DynamicResource ForegroundTertiary}" StrokeThickness="1.5" Width="64" Height="64" Margin="0,0,0,16"/>
                                 <TextBlock Text="No hay historial de cambios" Style="{StaticResource TextBlockTitle}"/>
                                 <TextBlock Text="Los cambios aparecerán aquí según se realicen optimizaciones" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,8,0,0" TextAlignment="Center"/>

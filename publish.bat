@@ -1,9 +1,9 @@
 @echo off
 chcp 65001 >nul
-title Windows Optimizer - Publicar Single-File
+title LagOS - Publicar Single-File
 
 echo ========================================
-echo  Windows Optimizer - Publicar Standalone
+echo  LagOS - Publicar Standalone
 echo ========================================
 echo.
 

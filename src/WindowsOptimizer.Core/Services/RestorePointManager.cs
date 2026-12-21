@@ -112,6 +112,41 @@ public sealed class RestorePointManager : IRestorePointManager
         return points.OrderByDescending(p => p.CreationTime).ToList();
     }
 
+    public async Task<(bool Success, string Message)> RestoreToPointAsync(string sequenceNumber, CancellationToken ct = default)
+    {
+        if (!uint.TryParse(sequenceNumber, out var seq))
+            return (false, "Número de secuencia no válido");
+
+        try
+        {
+            var scope = new ManagementScope(@"root\default");
+            scope.Connect();
+
+            using var classObj = new ManagementClass(scope, new ManagementPath("SystemRestore"), null);
+            using var inParams = classObj.GetMethodParameters("Restore");
+            inParams["SequenceNumber"] = seq;
+
+            using var outParams = classObj.InvokeMethod("Restore", inParams, null);
+            var code = Convert.ToUInt32(outParams["ReturnValue"]);
+
+            if (code == 0)
+            {
+                _logger.LogInformation("System restore to point {Seq} scheduled", seq);
+                return (true, "Restauración programada. Windows se reiniciará para completarla.");
+            }
+            return (false, GetErrorMessage(code));
+        }
+        catch (ManagementException ex) when (ex.ErrorCode == ManagementStatus.AccessDenied)
+        {
+            return (false, "Acceso denegado (requiere administrador)");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error restoring to point {Seq}", seq);
+            return (false, ex.Message);
+        }
+    }
+
     private static string GetErrorMessage(uint code)
     {
         return code switch

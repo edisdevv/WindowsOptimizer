@@ -55,6 +55,8 @@ public partial class App : Application
                 services.AddTransient<ServicesViewModel>();
                 services.AddTransient<PrivacyViewModel>();
                 services.AddTransient<RestoreViewModel>();
+                services.AddTransient<AppsViewModel>();
+                services.AddTransient<InfoViewModel>();
                 services.AddTransient<SettingsViewModel>();
 
                 services.AddTransient<MainWindow>();
@@ -62,6 +64,8 @@ public partial class App : Application
                 services.AddTransient<ServicesView>();
                 services.AddTransient<PrivacyView>();
                 services.AddTransient<RestoreView>();
+                services.AddTransient<AppsView>();
+                services.AddTransient<InfoView>();
                 services.AddTransient<SettingsView>();
             })
             .Build();
@@ -147,7 +151,7 @@ public partial class App : Application
     {
         e.Handled = true;
         Services?.GetService<ILogger<App>>()?.LogError(e.Exception, "Unhandled UI exception");
-        MessageBox.Show($"No se pudo completar la acción:\n\n{e.Exception.Message}", "Windows Optimizer",
+        MessageBox.Show($"No se pudo completar la acción:\n\n{e.Exception.Message}", "LagOS",
             MessageBoxButton.OK, MessageBoxImage.Error);
     }
 

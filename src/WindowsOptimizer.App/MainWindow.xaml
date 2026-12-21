@@ -8,7 +8,7 @@
         xmlns:views="clr-namespace:WindowsOptimizer.App.Views"
         xmlns:vm="clr-namespace:WindowsOptimizer.App.ViewModels"
         mc:Ignorable="d"
-        Title="Windows Optimizer" 
+        Title="LagOS" 
         Height="800" Width="1200"
         MinHeight="700" MinWidth="1000"
         WindowStartupLocation="CenterScreen"
@@ -37,10 +37,15 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="{StaticResource CornerRadiusSmall}"
+                                CornerRadius="{StaticResource CornerRadiusMedium}"
                                 Padding="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="True">
-                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            <Grid>
+                                <Border x:Name="Indicator" Width="3" Height="18" CornerRadius="2" Margin="-9,0,0,0"
+                                        HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed"
+                                        Background="{DynamicResource AccentPrimary}"/>
+                                <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -48,6 +53,7 @@
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="Border" Property="Background" Value="{DynamicResource SelectionBackground}"/>
+                                <Setter TargetName="Indicator" Property="Visibility" Value="Visible"/>
                                 <Setter Property="Foreground" Value="{DynamicResource AccentPrimary}"/>
                                 <Setter Property="FontWeight" Value="{StaticResource FontWeightSemibold}"/>
                             </Trigger>
@@ -95,13 +101,19 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         
-                        <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource AccentPrimary}">
-                            <TextBlock Text="WO" FontWeight="Bold" FontSize="14" Foreground="White" 
+                        <Border Width="36" Height="36" CornerRadius="10">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#3AA0FF" Offset="0"/>
+                                    <GradientStop Color="#0057D8" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <TextBlock Text="LG" FontWeight="Bold" FontSize="14" Foreground="White" 
                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         
                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Windows Optimizer" Style="{StaticResource TextBlockTitle}" FontSize="16"/>
+                            <TextBlock Text="LagOS" Style="{StaticResource TextBlockTitle}" FontSize="16"/>
                             <TextBlock Text="v1.0.0" Style="{StaticResource TextBlockCaption}"/>
                         </StackPanel>
                     </Grid>
@@ -119,7 +131,7 @@
                                       IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Dashboard}, Mode=OneWay}">
                             <RadioButton.Content>
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="M3,9 L9,15 L15,3" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" 
+                                    <Path Data="M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" 
                                           StrokeThickness="2" StrokeLineJoin="Round" Width="20" Height="20" Margin="0,0,12,0"
                                           VerticalAlignment="Center"/>
                                     <TextBlock Text="Dashboard" VerticalAlignment="Center"/>
@@ -133,7 +145,7 @@
                                      IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Services}, Mode=OneWay}">
                             <RadioButton.Content>
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="M4,4 L4,20 M20,4 L20,20 M12,4 L12,20" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" 
+                                    <Path Data="M4,5 H20 V10 H4 Z M4,14 H20 V19 H4 Z M7.5,7.5 H7.6 M7.5,16.5 H7.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" 
                                           StrokeThickness="2"  Width="20" Height="20" Margin="0,0,12,0"
                                           VerticalAlignment="Center"/>
                                     <TextBlock Text="Servicios" VerticalAlignment="Center"/>
@@ -147,7 +159,7 @@
                                      IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Privacy}, Mode=OneWay}">
                             <RadioButton.Content>
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="M12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 Z M12,4 C16.4,4 20,7.6 20,12 C20,16.4 16.4,20 12,20 C7.6,20 4,16.4 4,12 C4,7.6 7.6,4 12,4 Z M12,6 C9.2,6 7,8.2 7,11 C7,13.8 9.2,16 12,16 C14.8,16 17,13.8 17,11 C17,8.2 14.8,6 12,6 Z M12,8 C13.6,8 15,9.4 15,11 C15,12.6 13.6,14 12,14 C10.4,14 9,12.6 9,11 C9,9.4 10.4,8 12,8 Z" 
+                                    <Path Data="M12,3 L20,6 V12 C20,16.5 16.5,19.8 12,21 C7.5,19.8 4,16.5 4,12 V6 Z M9,12 L11,14 L15,10" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" 
                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" 
                                           StrokeThickness="2" Width="20" Height="20" Margin="0,0,12,0"
                                           VerticalAlignment="Center"/>
@@ -162,7 +174,7 @@
                                      IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Restore}, Mode=OneWay}">
                             <RadioButton.Content>
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="M12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 Z M12,4 L12,12 L16,16" 
+                                    <Path Data="M4,12 A8,8 0 1 0 7,5.7 M7,1.5 V6 H11.5 M12,8 V12 L15,14" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" 
                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" 
                                           StrokeThickness="2"  StrokeLineJoin="Round" Width="20" Height="20" Margin="0,0,12,0"
                                           VerticalAlignment="Center"/>
@@ -173,11 +185,39 @@
 
                         <RadioButton Style="{StaticResource NavButtonStyle}"
                                      Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static services:NavigationPage.Apps}"
+                                     IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Apps}, Mode=OneWay}">
+                            <RadioButton.Content>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M4,7 H20 M9,7 V4 H15 V7 M6,7 L7,20 H17 L18,7 M10,11 V16 M14,11 V16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                          StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Stretch="Uniform" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Aplicaciones" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource NavButtonStyle}"
+                                     Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static services:NavigationPage.Info}"
+                                     IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Info}, Mode=OneWay}">
+                            <RadioButton.Content>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M3,12 H7 L10,5 L14,19 L17,12 H21" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                          StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Stretch="Uniform" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Información" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource NavButtonStyle}"
+                                     Command="{Binding NavigateCommand}"
                                      CommandParameter="{x:Static services:NavigationPage.Settings}"
                                      IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Settings}, Mode=OneWay}">
                             <RadioButton.Content>
                                 <StackPanel Orientation="Horizontal">
-                                    <Path Data="M12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 Z M12,6 L12,12 L16,14" 
+                                    <Path Data="M4,7 H9 M13,7 H20 M4,17 H11 M15,17 H20 M9,7 A2,2 0 1 0 13,7 A2,2 0 1 0 9,7 Z M11,17 A2,2 0 1 0 15,17 A2,2 0 1 0 11,17 Z" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stretch="Uniform" 
                                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" 
                                           StrokeThickness="2"  StrokeLineJoin="Round" Width="20" Height="20" Margin="0,0,12,0"
                                           VerticalAlignment="Center"/>
@@ -197,7 +237,7 @@
                                      Command="{Binding SetDarkThemeCommand}"
                                      IsChecked="{Binding IsDarkMode, Mode=OneWay}">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="M20,14 A8,8 0 1 1 10,4 A6,6 0 0 0 20,14 Z"
+                                <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M20,14 A8,8 0 1 1 10,4 A6,6 0 0 0 20,14 Z"
                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
                                       StrokeThickness="2" Stretch="Uniform" Width="16" Height="16" Margin="2,0,14,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Modo oscuro" VerticalAlignment="Center"/>
@@ -208,7 +248,7 @@
                                      Command="{Binding SetLightThemeCommand}"
                                      IsChecked="{Binding IsLightMode, Mode=OneWay}">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="M8,12 A4,4 0 1 1 16,12 A4,4 0 1 1 8,12 Z M12,2 V5 M12,19 V22 M2,12 H5 M19,12 H22 M5,5 L7,7 M17,17 L19,19 M19,5 L17,7 M7,17 L5,19"
+                                <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M8,12 A4,4 0 1 1 16,12 A4,4 0 1 1 8,12 Z M12,2 V5 M12,19 V22 M2,12 H5 M19,12 H22 M5,5 L7,7 M17,17 L19,19 M19,5 L17,7 M7,17 L5,19"
                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
                                       StrokeThickness="2" Stretch="Uniform" Width="16" Height="16" Margin="2,0,14,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Modo claro" VerticalAlignment="Center"/>
@@ -222,7 +262,7 @@
                     <Button Style="{StaticResource SubtleButtonStyle}" Command="{Binding ExitCommand}"
                             Height="44" Margin="16,0" Padding="12,0" HorizontalContentAlignment="Left">
                         <StackPanel Orientation="Horizontal">
-                            <Path Data="M18,6 L6,18 M6,6 L18,18" Stroke="{DynamicResource ForegroundSecondary}" StrokeThickness="2"
+                            <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M18,6 L6,18 M6,6 L18,18" Stroke="{DynamicResource ForegroundSecondary}" StrokeThickness="2"
                                   Stretch="Uniform" Width="16" Height="16" Margin="2,0,14,0" VerticalAlignment="Center"/>
                             <TextBlock Text="Salir" VerticalAlignment="Center"/>
                         </StackPanel>

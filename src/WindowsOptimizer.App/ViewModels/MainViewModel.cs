@@ -66,7 +66,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private async Task ExitAsync()
     {
-        var result = await _dialog.ShowConfirmationAsync("Salir", "¿Estás seguro de que quieres salir de Windows Optimizer?");
+        var result = await _dialog.ShowConfirmationAsync("Salir", "¿Estás seguro de que quieres salir de LagOS?");
         if (result)
         {
             Application.Current.Shutdown();
@@ -80,7 +80,7 @@ public partial class MainViewModel : ViewModelBase
 
         var restart = await _dialog.ShowConfirmationAsync(
             "Permisos de Administrador requeridos",
-            "Windows Optimizer necesita permisos de administrador para gestionar servicios y configuraciones del sistema.\n\n" +
+            "LagOS necesita permisos de administrador para gestionar servicios y configuraciones del sistema.\n\n" +
             "¿Reiniciar la aplicación como Administrador?",
             "Reiniciar como Admin", "Continuar sin Admin");
 

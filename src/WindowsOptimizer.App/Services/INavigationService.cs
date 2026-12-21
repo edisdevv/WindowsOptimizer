@@ -6,6 +6,8 @@ public enum NavigationPage
     Services,
     Privacy,
     Restore,
+    Apps,
+    Info,
     Settings
 }
 

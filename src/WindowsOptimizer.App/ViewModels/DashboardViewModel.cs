@@ -125,15 +125,12 @@ public partial class DashboardViewModel : ViewModelBase
         try
         {
             var services = await _serviceManager.GetAllServicesAsync();
-            var safeServices = services.Where(s => s.Category == ServiceOptimizationCategory.SafeToDisable 
-                && s.CanBeModified 
-                && !s.IsCritical 
-                && s.CurrentStartupType != ServiceStartupType.Disabled);
+            var safeServices = ChangeSafety.UnnecessaryServices(services).Where(s => s.CanBeModified).ToList();
 
             int success = 0, failed = 0;
             foreach (var svc in safeServices)
             {
-                var res = await _serviceManager.SetStartupTypeAsync(svc.Name, ServiceStartupType.Disabled);
+                var res = await ChangeSafety.DisableServiceAsync(_serviceManager, svc);
                 if (res.Success) success++; else failed++;
 
                 await _changeLog.LogChangeAsync(new ChangeLogEntry(
@@ -180,7 +177,7 @@ public partial class DashboardViewModel : ViewModelBase
         if (!confirm) return;
 
         SetBusy(true, "Creando punto de restauración...");
-        var result = await Task.Run(() => _restorePoints.CreateRestorePointAsync("Windows Optimizer - Punto de restauración manual"));
+        var result = await Task.Run(() => _restorePoints.CreateRestorePointAsync("LagOS - Punto de restauración manual"));
         SetBusy(false);
 
         if (result.Success)
