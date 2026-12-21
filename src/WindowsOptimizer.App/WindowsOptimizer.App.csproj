@@ -7,6 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     
     <AssemblyName>LagOS</AssemblyName>
     <RootNamespace>WindowsOptimizer.App</RootNamespace>

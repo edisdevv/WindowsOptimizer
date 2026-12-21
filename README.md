@@ -104,6 +104,7 @@ WindowsOptimizer/
 - **Programador**: tareas automáticas de caché y punto de restauración con el Programador de tareas de Windows (`LagOS.exe --auto cache`)
 - **Herramientas**: aviso de reinicio con botón "Reiniciar el equipo"
 - El ejecutable ahora se llama `LagOS.exe`
+- LagOS siempre se abre como administrador (Windows muestra el aviso de UAC al iniciarla)
 - Corrección: servicios con la clave del registro protegida (por ejemplo TrkWks) ya se pueden desactivar y reactivar
 
 ## Compilación

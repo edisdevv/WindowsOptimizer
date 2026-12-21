@@ -84,28 +84,6 @@
                         </Grid>
                     </Border>
 
-                    <Border Style="{StaticResource CardHoverStyle}" Margin="0,0,0,8" Padding="16">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Border Grid.Column="0" Width="48" Height="48" CornerRadius="10" Background="{DynamicResource WarningBrush}">
-                                <Path VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M12,2 L2,7 L2,17 L12,22 L22,17 L22,7 L12,2 Z M12,22 L12,14 M7,10 L12,15 L17,10" 
-                                      Stroke="White" StrokeThickness="2"  Width="24" Height="24"/>
-                            </Border>
-
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0">
-                                <TextBlock Text="Verificar permisos al inicio" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
-                                <TextBlock Text="Comprueba si la app tiene permisos de administrador al arrancar" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
-                            </StackPanel>
-
-                            <ToggleButton Grid.Column="2" Style="{StaticResource SwitchStyle}" IsChecked="{Binding CheckAdminOnStartup}"/>
-                        </Grid>
-                    </Border>
-
                     <Border Style="{StaticResource CardHoverStyle}" Padding="16">
                         <Grid>
                             <Grid.ColumnDefinitions>
