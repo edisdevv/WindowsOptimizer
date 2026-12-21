@@ -164,9 +164,10 @@ public sealed class ServiceManager : IServiceManager
             return new ServiceOperationResult(true, serviceName, 
                 $"Tipo de inicio cambiado a {startupType}. Requiere reinicio para efecto completo.");
         }
-        catch (UnauthorizedAccessException)
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException)
         {
-            return new ServiceOperationResult(false, serviceName, "Acceso denegado. Ejecute como administrador.");
+            // Some services (e.g. TrkWks) have a protected registry key; the Service Control Manager still accepts the change.
+            return await SetStartupTypeWithScAsync(serviceName, startupType);
         }
         catch (Exception ex)
         {
@@ -370,6 +371,24 @@ public sealed class ServiceManager : IServiceManager
         }
 
         return new ServiceOperationResult(true, serviceName, "Validación exitosa");
+    }
+
+    private static async Task<ServiceOperationResult> SetStartupTypeWithScAsync(string serviceName, ServiceStartupType startupType)
+    {
+        var mode = startupType switch
+        {
+            ServiceStartupType.Automatic => "auto",
+            ServiceStartupType.Manual => "demand",
+            ServiceStartupType.Disabled => "disabled",
+            _ => "delayed-auto"
+        };
+        using var proc = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("sc.exe", $"config \"{serviceName}\" start= {mode}")
+        { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true })!;
+        var output = (await proc.StandardOutput.ReadToEndAsync()).Trim();
+        await proc.WaitForExitAsync();
+        return proc.ExitCode == 0
+            ? new ServiceOperationResult(true, serviceName, $"Tipo de inicio cambiado a {startupType}. Requiere reinicio para efecto completo.")
+            : new ServiceOperationResult(false, serviceName, $"Windows no permite cambiar este servicio (sc.exe código {proc.ExitCode}): {output}");
     }
 
     private ServiceStartupType GetStartupType(string serviceName)

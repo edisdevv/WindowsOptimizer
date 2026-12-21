@@ -106,7 +106,7 @@
                         
                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="LagOS" Style="{StaticResource TextBlockTitle}" FontSize="16"/>
-                            <TextBlock Text="v1.0.0" Style="{StaticResource TextBlockCaption}"/>
+                            <TextBlock Text="v1.1.0" Style="{StaticResource TextBlockCaption}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -127,6 +127,20 @@
                                           StrokeThickness="2" StrokeLineJoin="Round" Width="20" Height="20" Margin="0,0,12,0"
                                           VerticalAlignment="Center"/>
                                     <TextBlock Text="Dashboard" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource NavButtonStyle}"
+                                     Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static services:NavigationPage.Profiles}"
+                                     IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Profiles}, Mode=OneWay}">
+                            <RadioButton.Content>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M12,12 A4,4 0 1 0 12,4 A4,4 0 1 0 12,12 Z M4,20 C4,16 8,14 12,14 C16,14 20,16 20,20" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                          StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Stretch="Uniform" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Perfiles" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton.Content>
                         </RadioButton>
@@ -227,6 +241,20 @@
                                           StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                           Stretch="Uniform" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Programas" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource NavButtonStyle}"
+                                     Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static services:NavigationPage.Scheduler}"
+                                     IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Scheduler}, Mode=OneWay}">
+                            <RadioButton.Content>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M12,21 A9,9 0 1 0 12,3 A9,9 0 1 0 12,21 Z M12,7 V12 L15.5,14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                          StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Stretch="Uniform" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Programador" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton.Content>
                         </RadioButton>

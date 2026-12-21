@@ -1,0 +1,65 @@
+<UserControl x:Class="WindowsOptimizer.App.Views.SchedulerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:WindowsOptimizer.App.Converters"
+             Background="Transparent">
+
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisConverter"/>
+
+        <DataTemplate x:Key="JobTemplate">
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{Binding Def.Title}" Style="{StaticResource TextBlockTitle}"/>
+                    <TextBlock Text="{Binding Def.Description}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,8" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource TextBlockBody}" Foreground="{DynamicResource AccentPrimary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                    <StackPanel Orientation="Horizontal">
+                        <ComboBox Style="{StaticResource ModernComboBoxStyle}" Width="180" VerticalAlignment="Center"
+                                  ItemsSource="{Binding DataContext.Frequencies, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                  SelectedItem="{Binding Frequency, Mode=TwoWay}"/>
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Width="80" Margin="8,0,0,0" VerticalAlignment="Center"
+                                 Text="{Binding Time, UpdateSourceTrigger=PropertyChanged}" ToolTip="Hora (HH:mm)"/>
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Padding="20,10" Margin="8,0,0,0" Content="Programar"
+                                Command="{Binding DataContext.ScheduleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="20,10" Margin="8,0,0,0" Content="Quitar"
+                                Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
+        <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
+            <DockPanel Margin="0,0,0,16" LastChildFill="False">
+                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}" Padding="16,10" Content="Actualizar" Command="{Binding RefreshCommand}" VerticalAlignment="Top"/>
+                <StackPanel>
+                    <TextBlock Text="Programador" Style="{StaticResource TextBlockDisplay}"/>
+                    <TextBlock Text="Tareas de mantenimiento que se ejecutan solas, aunque LagOS esté cerrada" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </DockPanel>
+
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextBlockBody}" Margin="0,0,0,12"
+                       Foreground="{DynamicResource AccentPrimary}"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisConverter}}"/>
+
+            <ItemsControl ItemsSource="{Binding Jobs}" ItemTemplate="{StaticResource JobTemplate}"/>
+
+            <TextBlock Style="{StaticResource TextBlockCaption}" TextWrapping="Wrap" Foreground="{DynamicResource ForegroundTertiary}"
+                       Text="Usan el Programador de tareas de Windows (carpeta LagOS) y se ejecutan con tu sesión iniciada. Si el equipo estaba apagado a la hora indicada, la tarea corre al volver a encenderlo. Requiere administrador para programar o quitar. Cada ejecución queda en el historial de cambios."/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

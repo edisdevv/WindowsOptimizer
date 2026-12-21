@@ -40,7 +40,7 @@ public sealed class AdminRightsChecker : IAdminRightsChecker
 
         try
         {
-            var exePath = Environment.ProcessPath ?? "WindowsOptimizer.exe";
+            var exePath = Environment.ProcessPath ?? "LagOS.exe";
             var psi = new ProcessStartInfo
             {
                 FileName = exePath,

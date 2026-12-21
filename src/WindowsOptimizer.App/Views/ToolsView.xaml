@@ -53,6 +53,17 @@
             </StackPanel>
 
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <DockPanel LastChildFill="True">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}" Padding="20,10" VerticalAlignment="Center"
+                            Content="Reiniciar el equipo" Command="{Binding RestartPcCommand}"/>
+                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                        <TextBlock Text="Reinicio necesario" Style="{StaticResource TextBlockTitle}"/>
+                        <TextBlock Text="Para que las herramientas funcionen y los cambios se apliquen del todo, hay que reiniciar el equipo." Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Ajustes" Style="{StaticResource TextBlockTitle}"/>
                     <TextBlock Text="Se aplican al instante y se revierten con el mismo interruptor." Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,8" TextWrapping="Wrap"/>

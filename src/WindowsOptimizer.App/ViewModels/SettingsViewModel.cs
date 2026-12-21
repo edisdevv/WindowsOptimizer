@@ -29,7 +29,7 @@ public partial class SettingsViewModel : ViewModelBase
     private bool _autoCreateRestorePoint;
 
     [ObservableProperty]
-    private string _appVersion = "1.0.0";
+    private string _appVersion = "1.1.0";
 
     [ObservableProperty]
     private string _frameworkVersion;

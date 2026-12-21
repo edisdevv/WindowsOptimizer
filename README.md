@@ -10,8 +10,10 @@ Aplicación de escritorio nativa para Windows 10/11 que permite optimizar el sis
 - **Restauración**: Copias de seguridad, puntos de restauración del sistema (con opción de volver a uno) e historial de cambios
 - **Almacenamiento**: Desinstalador de programas que borra también sus restos y muestra el espacio liberado, y limpieza de caché
 - **Información**: CPU, GPU, RAM y disco en tiempo real
+- **Perfiles**: Gaming y Trabajo. Desactivan servicios y aplican ajustes con PowerShell y comandos CLI (plan de energía, prioridad de juegos, tareas de telemetría…), con botón Revertir y los comandos a la vista
 - **Herramientas**: Ajustes de Windows reversibles, reparaciones (SFC, DISM, red) y accesos a paneles clásicos
 - **Programas**: Instalación de programas populares con winget
+- **Programador**: Tareas automáticas (borrar caché, crear punto de restauración) cada día, cada lunes o domingo, o al iniciar sesión, con el Programador de tareas de Windows. También se pueden lanzar a mano con `LagOS.exe --auto cache` o `--auto restorepoint`
 - **Seguridad**: Detección de admin, confirmaciones, validación de servicios críticos, rollback automático
 
 ## Capturas
@@ -96,6 +98,14 @@ WindowsOptimizer/
 - La Release ya incluye .NET (no hace falta instalarlo). Para compilar desde el código: SDK de .NET 8
 - Permisos de administrador para funciones de optimización
 
+## Novedades de la v1.1.0
+
+- **Perfiles** Gaming y Trabajo: servicios y ajustes con PowerShell y comandos CLI, con botón Revertir
+- **Programador**: tareas automáticas de caché y punto de restauración con el Programador de tareas de Windows (`LagOS.exe --auto cache`)
+- **Herramientas**: aviso de reinicio con botón "Reiniciar el equipo"
+- El ejecutable ahora se llama `LagOS.exe`
+- Corrección: servicios con la clave del registro protegida (por ejemplo TrkWks) ya se pueden desactivar y reactivar
+
 ## Compilación
 
 ```bash
@@ -127,7 +137,7 @@ Los datos se almacenan en `%LOCALAPPDATA%\WindowsOptimizer\`:
 - ✅ Lista de servicios críticos protegidos (RPC, Defender, Update, Audio, Red, etc.)
 - ✅ Validación antes de modificar cualquier servicio
 - ✅ Rollback completo desde copias de seguridad
-- ✅ Sin telemetría propia ni conexiones de red. Los únicos comandos externos son los de Herramientas (SFC, DISM, netsh, winget), que tú lanzas y ves en una consola
+- ✅ Sin telemetría propia ni conexiones de red. Los únicos comandos externos son los de Herramientas (SFC, DISM, netsh, winget), que tú lanzas y ves en una consola, los de Perfiles (PowerShell, reg, powercfg), que puedes leer en la propia sección antes de aplicarlos, y las tareas que tú programas en el Programador (carpeta LagOS del Programador de tareas de Windows)
 
 ## Categorías de Servicios
 
@@ -163,10 +173,10 @@ Los datos se almacenan en `%LOCALAPPDATA%\WindowsOptimizer\`:
 
 ### Próximas versiones
 - [ ] Optimizador de inicio (Task Manager startup)
-- [ ] Perfiles de optimización (Gaming, Trabajo, Mínimo)
-- [ ] Programador de tareas automático
+- [x] Perfiles de optimización (Gaming, Trabajo)
+- [x] Programador de tareas automático
 - [ ] Exportar/importar perfiles
-- [ ] Línea de comandos (CLI)
+- [ ] Línea de comandos (CLI) completa (ya existe `LagOS.exe --auto cache|restorepoint`)
 - [ ] Tests unitarios e integración
 
 ## Licencia

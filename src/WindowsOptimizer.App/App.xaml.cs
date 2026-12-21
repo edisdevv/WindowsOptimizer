@@ -25,6 +25,14 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        // "LagOS.exe --auto <job>": run a scheduled job with no window and no single-instance lock, then exit
+        var auto = Array.IndexOf(e.Args, "--auto");
+        if (auto >= 0 && auto + 1 < e.Args.Length)
+        {
+            _ = RunScheduledJobAsync(e.Args[auto + 1]);
+            return;
+        }
+
         if (!TryAcquireSingleInstance())
         {
             // Another instance is running: focus it and end this process
@@ -52,6 +60,7 @@ public partial class App : Application
 
                 services.AddTransient<MainViewModel>();
                 services.AddTransient<DashboardViewModel>();
+                services.AddTransient<ProfilesViewModel>();
                 services.AddTransient<ServicesViewModel>();
                 services.AddTransient<PrivacyViewModel>();
                 services.AddTransient<RestoreViewModel>();
@@ -59,10 +68,12 @@ public partial class App : Application
                 services.AddTransient<InfoViewModel>();
                 services.AddTransient<ToolsViewModel>();
                 services.AddTransient<ProgramsViewModel>();
+                services.AddTransient<SchedulerViewModel>();
                 services.AddTransient<SettingsViewModel>();
 
                 services.AddTransient<MainWindow>();
                 services.AddTransient<DashboardView>();
+                services.AddTransient<ProfilesView>();
                 services.AddTransient<ServicesView>();
                 services.AddTransient<PrivacyView>();
                 services.AddTransient<RestoreView>();
@@ -70,6 +81,7 @@ public partial class App : Application
                 services.AddTransient<InfoView>();
                 services.AddTransient<ToolsView>();
                 services.AddTransient<ProgramsView>();
+                services.AddTransient<SchedulerView>();
                 services.AddTransient<SettingsView>();
             })
             .Build();
@@ -85,6 +97,12 @@ public partial class App : Application
         mainWindow.Show();
 
         base.OnStartup(e);
+    }
+
+    private async Task RunScheduledJobAsync(string job)
+    {
+        var code = await ScheduledJobs.RunAsync(job);
+        Shutdown(code);
     }
 
     protected override void OnExit(ExitEventArgs e)

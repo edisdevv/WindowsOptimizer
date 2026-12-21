@@ -32,7 +32,7 @@ echo  COMPILACION EXITOSA
 echo ========================================
 echo.
 echo El ejecutable esta en:
-echo   src\WindowsOptimizer.App\bin\Release\net8.0-windows10.0.18362\win-x64\WindowsOptimizer.exe
+echo   src\WindowsOptimizer.App\bin\Release\net8.0-windows10.0.18362\win-x64\LagOS.exe
 echo.
 echo Para crear acceso directo en la carpeta del proyecto, ejecuta:
 echo   powershell -ExecutionPolicy Bypass -File CreateShortcut.ps1

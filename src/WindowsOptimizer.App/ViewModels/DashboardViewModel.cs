@@ -138,17 +138,8 @@ public partial class DashboardViewModel : ViewModelBase
                 else
                 {
                     var all = await _serviceManager.GetAllServicesAsync();
-                    int done = 0, failed = 0;
-                    foreach (var svc in ChangeSafety.UnnecessaryServices(all).Where(s => s.CanBeModified).ToList())
-                    {
-                        var res = await ChangeSafety.DisableServiceAsync(_serviceManager, svc);
-                        if (res.Success) done++; else failed++;
-                        await _changeLog.LogChangeAsync(new ChangeLogEntry(
-                            Id: Guid.NewGuid().ToString("N")[..12], Timestamp: DateTime.UtcNow,
-                            Type: ChangeType.ServiceStartupTypeChanged, TargetName: svc.Name, TargetType: "Service",
-                            PreviousValue: svc.CurrentStartupType.ToString(), NewValue: ServiceStartupType.Disabled.ToString(),
-                            WasSuccessful: res.Success, ErrorMessage: res.Success ? null : res.Message));
-                    }
+                    var (done, failed) = await ChangeSafety.DisableServicesAsync(_serviceManager, _changeLog,
+                        ChangeSafety.UnnecessaryServices(all).Where(s => s.CanBeModified));
                     report.Add($"Servicios desactivados: {done}" + (failed > 0 ? $" ({failed} fallaron)" : ""));
                 }
             }

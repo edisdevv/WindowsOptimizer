@@ -8,7 +8,7 @@
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     
-    <AssemblyName>WindowsOptimizer</AssemblyName>
+    <AssemblyName>LagOS</AssemblyName>
     <RootNamespace>WindowsOptimizer.App</RootNamespace>
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>false</SelfContained>

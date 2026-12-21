@@ -31,10 +31,10 @@ echo [3/3] Ejecutando LagOS...
 echo.
 
 :: Ejecutar directamente desde bin/Release
-if exist "src\WindowsOptimizer.App\bin\Release\net8.0-windows10.0.18362\win-x64\WindowsOptimizer.exe" (
-    start "" "src\WindowsOptimizer.App\bin\Release\net8.0-windows10.0.18362\win-x64\WindowsOptimizer.exe"
-) else if exist "src\WindowsOptimizer.App\bin\Release\net8.0-windows10.0.18362\WindowsOptimizer.exe" (
-    start "" "src\WindowsOptimizer.App\bin\Release\net8.0-windows10.0.18362\WindowsOptimizer.exe"
+if exist "src\WindowsOptimizer.App\bin\Release\net8.0-windows10.0.18362\win-x64\LagOS.exe" (
+    start "" "src\WindowsOptimizer.App\bin\Release\net8.0-windows10.0.18362\win-x64\LagOS.exe"
+) else if exist "src\WindowsOptimizer.App\bin\Release\net8.0-windows10.0.18362\LagOS.exe" (
+    start "" "src\WindowsOptimizer.App\bin\Release\net8.0-windows10.0.18362\LagOS.exe"
 ) else (
     echo No se encuentra el ejecutable. Intentando con dotnet run...
     dotnet run --project src\WindowsOptimizer.App\WindowsOptimizer.App.csproj -c Release --no-build

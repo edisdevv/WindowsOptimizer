@@ -65,5 +65,7 @@ public enum ChangeType
     RestorePointCreated,
     BackupCreated,
     BackupRestored,
-    AppUninstalled
+    AppUninstalled,
+    ProfileApplied,
+    ScheduledTaskRun
 }

@@ -1,0 +1,77 @@
+<UserControl x:Class="WindowsOptimizer.App.Views.ProfilesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:WindowsOptimizer.App.Converters"
+             Background="Transparent">
+
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisConverter"/>
+
+        <DataTemplate x:Key="StepTemplate">
+            <Border BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,1,0,0" Padding="0,10">
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
+                    <TextBlock Text="{Binding Description}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    <TextBlock Text="{Binding ApplyText}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"
+                               Foreground="{DynamicResource ForegroundTertiary}"
+                               Visibility="{Binding DataContext.ShowCommands, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisConverter}}"/>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ProfileTemplate">
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource TextBlockTitle}"/>
+                    <TextBlock Text="{Binding Tagline}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,12" TextWrapping="Wrap"/>
+
+                    <TextBlock Text="Servicios que desactiva" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundTertiary}"/>
+                    <TextBlock Text="{Binding ServicesText}" Style="{StaticResource TextBlockBodySmall}" TextWrapping="Wrap" Margin="0,2,0,12"/>
+
+                    <TextBlock Text="Ajustes (PowerShell y CLI)" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundTertiary}" Margin="0,0,0,4"/>
+                    <ItemsControl ItemsSource="{Binding Steps}" ItemTemplate="{StaticResource StepTemplate}"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Padding="20,10" Content="Aplicar perfil"
+                                Command="{Binding DataContext.ApplyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="20,10" Margin="8,0,0,0" Content="Revertir"
+                                Command="{Binding DataContext.RevertCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
+        <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
+            <StackPanel Margin="0,0,0,16">
+                <TextBlock Text="Perfiles" Style="{StaticResource TextBlockDisplay}"/>
+                <TextBlock Text="Un clic para optimizar el equipo según el uso que le das" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextBlockBody}" Margin="0,0,0,12"
+                       Foreground="{DynamicResource AccentPrimary}"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisConverter}}"/>
+
+            <CheckBox Style="{StaticResource ModernCheckBoxStyle}" Content="Mostrar los comandos de cada ajuste"
+                      IsChecked="{Binding ShowCommands}" Margin="0,0,0,16"/>
+
+            <ItemsControl ItemsSource="{Binding Profiles}" ItemTemplate="{StaticResource ProfileTemplate}"/>
+
+            <TextBlock Style="{StaticResource TextBlockCaption}" TextWrapping="Wrap" Foreground="{DynamicResource ForegroundTertiary}"
+                       Text="Requiere administrador. Revertir devuelve los ajustes al valor por defecto de Windows, y los servicios a como estaban. También puedes reactivar servicios desde la sección Servicios."/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

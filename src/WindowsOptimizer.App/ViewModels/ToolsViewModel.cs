@@ -121,6 +121,23 @@ public partial class ToolsViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private async Task RestartPcAsync()
+    {
+        var ok = await _dialog.ShowConfirmationAsync("Reiniciar el equipo",
+            "Windows se reiniciará en unos segundos para aplicar los cambios.\n\nGuarda tu trabajo y cierra tus programas antes de continuar.", "Reiniciar ahora", "Cancelar");
+        if (!ok) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 5") { CreateNoWindow = true, UseShellExecute = false });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Restart failed");
+            await _dialog.ShowErrorAsync("No se pudo reiniciar", ex.Message);
+        }
+    }
+
+    [RelayCommand]
     private async Task RunActionAsync(ToolAction? action)
     {
         if (action == null) return;

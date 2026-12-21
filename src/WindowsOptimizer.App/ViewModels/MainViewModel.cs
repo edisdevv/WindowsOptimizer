@@ -20,7 +20,7 @@ public partial class MainViewModel : ViewModelBase
     private NavigationPage _currentPage = NavigationPage.Dashboard;
 
     [ObservableProperty]
-    private string _appVersion = "1.0.0";
+    private string _appVersion = "1.1.0";
 
     [ObservableProperty]
     private SystemInfo? _systemInfo;

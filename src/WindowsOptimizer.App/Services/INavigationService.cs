@@ -3,6 +3,7 @@ namespace WindowsOptimizer.App.Services;
 public enum NavigationPage
 {
     Dashboard,
+    Profiles,
     Services,
     Privacy,
     Restore,
@@ -10,6 +11,7 @@ public enum NavigationPage
     Info,
     Tools,
     Programs,
+    Scheduler,
     Settings
 }
 

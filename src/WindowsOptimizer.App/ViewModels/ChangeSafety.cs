@@ -47,6 +47,23 @@ internal static class ChangeSafety
         return result;
     }
 
+    /// <summary>Disables each service (remembering its original state) and logs every result.</summary>
+    public static async Task<(int Done, int Failed)> DisableServicesAsync(IServiceManager services, IChangeLogManager changeLog, IEnumerable<ServiceInfo> targets)
+    {
+        int done = 0, failed = 0;
+        foreach (var svc in targets.ToList())
+        {
+            var res = await DisableServiceAsync(services, svc);
+            if (res.Success) done++; else failed++;
+            await changeLog.LogChangeAsync(new ChangeLogEntry(
+                Id: Guid.NewGuid().ToString("N")[..12], Timestamp: DateTime.UtcNow,
+                Type: ChangeType.ServiceStartupTypeChanged, TargetName: svc.Name, TargetType: "Service",
+                PreviousValue: svc.CurrentStartupType.ToString(), NewValue: ServiceStartupType.Disabled.ToString(),
+                WasSuccessful: res.Success, ErrorMessage: res.Success ? null : res.Message));
+        }
+        return (done, failed);
+    }
+
     public static async Task LogPrivacyResultsAsync(IChangeLogManager changeLog, IEnumerable<PrivacyOperationResult> results)
     {
         foreach (var r in results)
