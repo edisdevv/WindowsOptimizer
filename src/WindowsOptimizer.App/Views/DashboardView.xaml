@@ -12,22 +12,20 @@
     <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
         <StackPanel>
             <!-- Header -->
-            <WrapPanel Margin="0,0,0,24">
-                <StackPanel>
-                    <TextBlock Text="Dashboard" Style="{StaticResource TextBlockDisplay}"/>
-                    <TextBlock Text="Resumen del estado de optimización del sistema" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
-                </StackPanel>
-                <Button Style="{StaticResource PrimaryButtonStyle}" 
-                        Command="{Binding RefreshCommand}"
-                        Margin="16,0,0,0" Padding="20,10"
-                        VerticalAlignment="Bottom">
+            <DockPanel Margin="0,0,0,24" LastChildFill="True">
+                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PrimaryButtonStyle}" 
+                        Command="{Binding RefreshCommand}" Padding="20,10">
                     <StackPanel Orientation="Horizontal">
                         <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M20,12 A8,8 0 1 1 17.7,6.3 M20,4 V8.5 H15.5" 
                               Stroke="White" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
                         <TextBlock Text="Actualizar" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-            </WrapPanel>
+                <StackPanel>
+                    <TextBlock Text="Dashboard" Style="{StaticResource TextBlockDisplay}"/>
+                    <TextBlock Text="Resumen del estado de optimización del sistema" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </DockPanel>
 
             <!-- System Info Cards -->
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
@@ -118,6 +116,40 @@
                     </StackPanel>
                 </Border>
             </Grid>
+
+            <!-- Optimization shortcuts -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Atajo de optimización" Style="{StaticResource TextBlockTitle}"/>
+                    <TextBlock Text="Aplica las optimizaciones recomendadas con un clic" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,16"/>
+                    <WrapPanel>
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding FullOptimizeCommand}" Width="170" Height="170" Margin="0,0,16,0" Padding="12">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Data="M13,2 L4,14 H11 L10,22 L19,10 H12 Z" Stroke="White" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Stretch="Uniform" Width="34" Height="34" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Optimización completa" Foreground="White" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,4"/>
+                            <TextBlock Text="Servicios, privacidad y caché" Foreground="#CCFFFFFF" FontSize="11" TextAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OptimizeServicesCommand}" Width="170" Height="170" Margin="0,0,16,0" Padding="12">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Data="M4,5 H20 V10 H4 Z M4,14 H20 V19 H4 Z M7,7.5 H7.01 M7,16.5 H7.01" Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Stretch="Uniform" Width="34" Height="34" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Optimización de servicios" Foreground="{DynamicResource ForegroundPrimary}" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,4"/>
+                            <TextBlock Text="Solo servicios innecesarios" Foreground="{DynamicResource ForegroundSecondary}" FontSize="11" TextAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OptimizePrivacyCommand}" Width="170" Height="170" Margin="0,0,16,0" Padding="12">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Path Data="M12,3 L20,6 V12 C20,16.5 16.5,20 12,21 C7.5,20 4,16.5 4,12 V6 Z M9,12 L11,14 L15,10" Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Stretch="Uniform" Width="34" Height="34" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Optimización de privacidad" Foreground="{DynamicResource ForegroundPrimary}" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,10,0,4"/>
+                            <TextBlock Text="Solo opciones de privacidad innecesarias" Foreground="{DynamicResource ForegroundSecondary}" FontSize="11" TextAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Button>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
 
             <!-- Recent Changes Preview -->
             <Border Style="{StaticResource CardStyle}">

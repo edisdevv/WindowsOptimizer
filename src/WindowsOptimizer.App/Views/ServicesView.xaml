@@ -33,15 +33,15 @@
     <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
         <StackPanel>
             <!-- Header -->
-            <WrapPanel Margin="0,0,0,24">
+            <DockPanel Margin="0,0,0,24" LastChildFill="True">
+                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshCommand}"
+                        Padding="16,8" Content="Actualizar"/>
                 <StackPanel>
                     <TextBlock Text="Servicios" Style="{StaticResource TextBlockDisplay}"/>
                     <TextBlock Text="Desactiva los servicios innecesarios y vuelve a activarlos cuando quieras"
                                Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
                 </StackPanel>
-                <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshCommand}"
-                        Padding="16,8" Margin="16,0,0,0" VerticalAlignment="Center" Content="Actualizar"/>
-            </WrapPanel>
+            </DockPanel>
 
             <!-- RAM saved -->
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">

@@ -110,57 +110,69 @@ public partial class DashboardViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task QuickOptimizeAsync()
-    {
-        var result = await _dialog.ShowConfirmationAsync(
-            "Optimización Rápida",
-            "¿Aplicar optimizaciones recomendadas automáticamente?\n\n" +
-            "Esto desactivará servicios seguros y aplicará configuraciones de privacidad recomendadas.",
-            "Aplicar", "Cancelar");
+    private Task FullOptimizeAsync() => RunShortcutAsync("Optimización completa",
+        "• Desactivar los servicios innecesarios\n• Desactivar las opciones de privacidad innecesarias\n• Borrar la caché del equipo",
+        services: true, privacy: true, cache: true);
 
-        if (!result) return;
+    [RelayCommand]
+    private Task OptimizeServicesAsync() => RunShortcutAsync("Optimización de servicios",
+        "• Desactivar los servicios innecesarios", services: true, privacy: false, cache: false);
+
+    [RelayCommand]
+    private Task OptimizePrivacyAsync() => RunShortcutAsync("Optimización de privacidad",
+        "• Desactivar las opciones de privacidad innecesarias", services: false, privacy: true, cache: false);
+
+    private async Task RunShortcutAsync(string title, string what, bool services, bool privacy, bool cache)
+    {
+        var ok = await _dialog.ShowConfirmationAsync(title, $"Se hará lo siguiente:\n\n{what}\n\nPodrás revertir servicios y privacidad desde sus secciones.", "Aplicar", "Cancelar");
+        if (!ok) return;
         if (!await ChangeSafety.EnsureRestorePointAsync(_restorePoints, _dialog)) return;
 
-        SetBusy(true, "Aplicando optimizaciones rápidas...");
+        SetBusy(true, $"{title}...");
+        var report = new List<string>();
         try
         {
-            var services = await _serviceManager.GetAllServicesAsync();
-            var safeServices = ChangeSafety.UnnecessaryServices(services).Where(s => s.CanBeModified).ToList();
-
-            int success = 0, failed = 0;
-            foreach (var svc in safeServices)
+            if (services)
             {
-                var res = await ChangeSafety.DisableServiceAsync(_serviceManager, svc);
-                if (res.Success) success++; else failed++;
-
-                await _changeLog.LogChangeAsync(new ChangeLogEntry(
-                    Id: Guid.NewGuid().ToString("N")[..12],
-                    Timestamp: DateTime.UtcNow,
-                    Type: ChangeType.ServiceStartupTypeChanged,
-                    TargetName: svc.Name,
-                    TargetType: "Service",
-                    PreviousValue: svc.CurrentStartupType.ToString(),
-                    NewValue: ServiceStartupType.Disabled.ToString(),
-                    WasSuccessful: res.Success,
-                    ErrorMessage: res.Success ? null : res.Message));
+                if (!IsAdmin) report.Add("Servicios: omitido, requiere administrador.");
+                else
+                {
+                    var all = await _serviceManager.GetAllServicesAsync();
+                    int done = 0, failed = 0;
+                    foreach (var svc in ChangeSafety.UnnecessaryServices(all).Where(s => s.CanBeModified).ToList())
+                    {
+                        var res = await ChangeSafety.DisableServiceAsync(_serviceManager, svc);
+                        if (res.Success) done++; else failed++;
+                        await _changeLog.LogChangeAsync(new ChangeLogEntry(
+                            Id: Guid.NewGuid().ToString("N")[..12], Timestamp: DateTime.UtcNow,
+                            Type: ChangeType.ServiceStartupTypeChanged, TargetName: svc.Name, TargetType: "Service",
+                            PreviousValue: svc.CurrentStartupType.ToString(), NewValue: ServiceStartupType.Disabled.ToString(),
+                            WasSuccessful: res.Success, ErrorMessage: res.Success ? null : res.Message));
+                    }
+                    report.Add($"Servicios desactivados: {done}" + (failed > 0 ? $" ({failed} fallaron)" : ""));
+                }
             }
 
-            var privacyResults = await _privacyManager.ApplyRecommendedPrivacySettingsAsync();
-            var privacySuccess = privacyResults.Count(r => r.Success);
-            await ChangeSafety.LogPrivacyResultsAsync(_changeLog, privacyResults);
+            if (privacy)
+            {
+                var results = await _privacyManager.ApplyRecommendedPrivacySettingsAsync();
+                await ChangeSafety.LogPrivacyResultsAsync(_changeLog, results);
+                var good = results.Count(r => r.Success);
+                report.Add($"Privacidad: {good} aplicadas" + (results.Count > good ? $", {results.Count - good} fallidas" : ""));
+            }
 
-            await _dialog.ShowInfoAsync(
-                "Optimización Completada",
-                $"Servicios optimizados: {success}\n" +
-                $"Servicios fallidos: {failed}\n" +
-                $"Configuraciones de privacidad: {privacySuccess} aplicadas, {privacyResults.Count - privacySuccess} fallidas" +
-                (IsAdmin ? "" : "\n\nSin permisos de administrador no se modifican los servicios."));
+            if (cache)
+            {
+                SetBusy(true, "Borrando caché...");
+                report.Add($"Caché borrada: {AppSize.Format(await CacheCleaner.CleanAsync())} liberados.");
+            }
 
+            await _dialog.ShowInfoAsync($"{title} completada", string.Join("\n", report));
             await LoadAsync();
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error in quick optimize");
+            _logger.LogError(ex, "Error in {Title}", title);
             await _dialog.ShowErrorAsync("Error", $"Error durante la optimización: {ex.Message}");
         }
         finally

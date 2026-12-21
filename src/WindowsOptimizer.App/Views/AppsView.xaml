@@ -10,19 +10,22 @@
     <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
         <StackPanel>
             <!-- Header -->
-            <WrapPanel Margin="0,0,0,24">
+            <DockPanel Margin="0,0,0,24" LastChildFill="True">
+                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshCommand}"
+                        Padding="16,8" Content="Actualizar"/>
                 <StackPanel>
-                    <TextBlock Text="Aplicaciones" Style="{StaticResource TextBlockDisplay}"/>
+                    <TextBlock Text="Almacenamiento" Style="{StaticResource TextBlockDisplay}"/>
                     <TextBlock Text="Desinstala programas y elimina también sus archivos y restos"
                                Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
                 </StackPanel>
-                <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshCommand}"
-                        Padding="16,8" Margin="16,0,0,0" VerticalAlignment="Center" Content="Actualizar"/>
-            </WrapPanel>
+            </DockPanel>
 
             <!-- Freed space -->
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
-                <StackPanel Orientation="Horizontal">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Padding="16,8" VerticalAlignment="Center"
+                            Content="Borrar caché" Command="{Binding ClearCacheCommand}"/>
+                    <StackPanel Orientation="Horizontal">
                     <Border Width="48" Height="48" CornerRadius="12" Background="{DynamicResource SuccessBrush}" Margin="0,0,16,0">
                         <Path Data="M4,7 H20 M9,7 V4 H15 V7 M6,7 L7,20 H17 L18,7 M10,11 V16 M14,11 V16"
                               Stroke="White" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
@@ -36,6 +39,7 @@
                                    Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,0"/>
                     </StackPanel>
                 </StackPanel>
+                </DockPanel>
             </Border>
 
             <!-- Toolbar -->

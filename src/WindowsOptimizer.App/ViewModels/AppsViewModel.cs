@@ -19,6 +19,26 @@ public partial class AppsViewModel : ViewModelBase
 
     public ObservableCollection<InstalledAppItem> FilteredApps { get; } = new();
 
+    [RelayCommand]
+    private async Task ClearCacheAsync()
+    {
+        var ok = await _dialog.ShowConfirmationAsync("Borrar caché",
+            "Se borrarán archivos temporales, caché de Internet y de miniaturas, y informes de errores. Los archivos en uso se conservan.",
+            "Borrar", "Cancelar");
+        if (!ok) return;
+
+        SetBusy(true, "Borrando caché...");
+        try
+        {
+            var freed = await CacheCleaner.CleanAsync();
+            _sessionFreed += freed;
+            FreedText = AppSize.Format(_sessionFreed);
+            FreedCaption = $"Última: caché — {AppSize.Format(freed)}";
+            await _dialog.ShowInfoAsync("Caché borrada", $"Espacio liberado: {AppSize.Format(freed)}");
+        }
+        finally { SetBusy(false); }
+    }
+
     [ObservableProperty]
     private string _searchText = "";
 

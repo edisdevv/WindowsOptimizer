@@ -20,20 +20,22 @@
     <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
         <StackPanel>
             <!-- Header -->
-            <WrapPanel Margin="0,0,0,24">
+            <StackPanel Margin="0,0,0,24">
+                <DockPanel LastChildFill="True">
+            <Button DockPanel.Dock="Right" VerticalAlignment="Top" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshCommand}"
+                    Padding="16,8">
+                <StackPanel Orientation="Horizontal">
+                    <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M20,12 A8,8 0 1 1 17.7,6.3 M20,4 V8.5 H15.5" 
+                          Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Actualizar" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
                 <StackPanel>
                     <TextBlock Text="Privacidad y Telemetría" Style="{StaticResource TextBlockDisplay}"/>
-                    <TextBlock Text="Controla qué datos comparte Windows con Microsoft y terceros" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,16"/>
+                    <TextBlock Text="Controla qué datos comparte Windows con Microsoft y terceros" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="16,8,0,0">
-                    <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshCommand}"
-                            Padding="16,8" Margin="0,0,12,0">
-                        <StackPanel Orientation="Horizontal">
-                            <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M20,12 A8,8 0 1 1 17.7,6.3 M20,4 V8.5 H15.5" 
-                                  Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Actualizar" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
+                </DockPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                     <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ApplyRecommendedCommand}"
                             Padding="16,8" Margin="0,0,12,0">
                         <StackPanel Orientation="Horizontal">
@@ -51,7 +53,7 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
-            </WrapPanel>
+            </StackPanel>
 
             <!-- Stats Summary -->
             <Grid Margin="0,0,0,16">

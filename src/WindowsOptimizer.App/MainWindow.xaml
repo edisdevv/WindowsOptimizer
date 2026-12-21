@@ -9,6 +9,7 @@
         xmlns:vm="clr-namespace:WindowsOptimizer.App.ViewModels"
         mc:Ignorable="d"
         Title="LagOS" 
+        Icon="/Assets/app.ico"
         Height="800" Width="1200"
         MinHeight="700" MinWidth="1000"
         WindowStartupLocation="CenterScreen"
@@ -101,16 +102,7 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         
-                        <Border Width="36" Height="36" CornerRadius="10">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#3AA0FF" Offset="0"/>
-                                    <GradientStop Color="#0057D8" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <TextBlock Text="LG" FontWeight="Bold" FontSize="14" Foreground="White" 
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Image Source="/Assets/logo.png" Width="40" Height="40" RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Center"/>
                         
                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="LagOS" Style="{StaticResource TextBlockTitle}" FontSize="16"/>
@@ -192,7 +184,7 @@
                                     <Path Data="M4,7 H20 M9,7 V4 H15 V7 M6,7 L7,20 H17 L18,7 M10,11 V16 M14,11 V16" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
                                           StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                           Stretch="Uniform" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Aplicaciones" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Almacenamiento" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton.Content>
                         </RadioButton>

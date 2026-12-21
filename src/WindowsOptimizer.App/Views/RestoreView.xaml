@@ -20,20 +20,20 @@
     <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
         <StackPanel>
             <!-- Header -->
-            <WrapPanel Margin="0,0,0,24">
-                <StackPanel>
-                    <TextBlock Text="Restaurar y Historial" Style="{StaticResource TextBlockDisplay}"/>
-                    <TextBlock Text="Gestiona copias de seguridad, puntos de restauración y historial de cambios" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
-                </StackPanel>
-                <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RefreshCommand}"
-                        Padding="16,8" Margin="16,0,0,0" VerticalAlignment="Bottom">
+            <DockPanel Margin="0,0,0,24" LastChildFill="True">
+                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RefreshCommand}"
+                        Padding="16,8">
                     <StackPanel Orientation="Horizontal">
                         <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M20,12 A8,8 0 1 1 17.7,6.3 M20,4 V8.5 H15.5" 
                               Stroke="White" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
                         <TextBlock Text="Actualizar" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-            </WrapPanel>
+                <StackPanel>
+                    <TextBlock Text="Restaurar y Historial" Style="{StaticResource TextBlockDisplay}"/>
+                    <TextBlock Text="Gestiona copias de seguridad, puntos de restauración y historial de cambios" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </DockPanel>
 
             <!-- Tabs -->
             <TabControl Style="{StaticResource ModernTabControlStyle}" Margin="0,0,0,16">
