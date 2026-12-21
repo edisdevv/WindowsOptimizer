@@ -128,6 +128,7 @@
                                 </TextBlock.Style>
                             </TextBlock>
                             <TextBlock Text="Se necesitan permisos de administrador para aplicar cambios."
+                                       TextWrapping="Wrap"
                                        Margin="0,6,0,0"
                                        Foreground="{DynamicResource WarningBrush}">
                                 <TextBlock.Style>
@@ -142,9 +143,15 @@
                                 </TextBlock.Style>
                             </TextBlock>
                         </StackPanel>
-                        <Button Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}" Padding="20,10"
-                                Content="Desactivar seleccionados"
-                                Command="{Binding DisableUnnecessaryCommand}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Padding="16,10" Margin="0,0,8,0"
+                                    Content="Seleccionar todos" Command="{Binding SelectAllCommand}"/>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Padding="16,10" Margin="0,0,8,0"
+                                    Content="Deseleccionar todos" Command="{Binding SelectNoneCommand}"/>
+                            <Button Style="{StaticResource PrimaryButtonStyle}" Padding="20,10"
+                                    Content="Desactivar seleccionados"
+                                    Command="{Binding DisableUnnecessaryCommand}"/>
+                        </StackPanel>
                     </Grid>
 
                     <ItemsControl ItemsSource="{Binding Candidates}" Margin="0,12,0,0">

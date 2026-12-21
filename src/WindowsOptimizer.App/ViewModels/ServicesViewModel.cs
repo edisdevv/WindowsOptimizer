@@ -108,6 +108,12 @@ public partial class ServicesViewModel : ViewModelBase
 
     private bool CanDisable() => SelectedCount > 0;
 
+    [RelayCommand]
+    private void SelectAll() { foreach (var c in Candidates) c.IsSelected = true; }
+
+    [RelayCommand]
+    private void SelectNone() { foreach (var c in Candidates) c.IsSelected = false; }
+
     private void UpdateSelected() => SelectedCount = Candidates.Count(c => c.IsSelected);
 
     [RelayCommand]
