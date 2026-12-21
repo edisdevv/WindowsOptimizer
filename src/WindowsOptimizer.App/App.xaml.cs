@@ -57,6 +57,7 @@ public partial class App : Application
                 services.AddTransient<RestoreViewModel>();
                 services.AddTransient<AppsViewModel>();
                 services.AddTransient<InfoViewModel>();
+                services.AddTransient<ToolsViewModel>();
                 services.AddTransient<SettingsViewModel>();
 
                 services.AddTransient<MainWindow>();
@@ -66,6 +67,7 @@ public partial class App : Application
                 services.AddTransient<RestoreView>();
                 services.AddTransient<AppsView>();
                 services.AddTransient<InfoView>();
+                services.AddTransient<ToolsView>();
                 services.AddTransient<SettingsView>();
             })
             .Build();

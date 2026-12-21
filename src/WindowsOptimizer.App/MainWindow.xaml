@@ -205,6 +205,20 @@
 
                         <RadioButton Style="{StaticResource NavButtonStyle}"
                                      Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static services:NavigationPage.Tools}"
+                                     IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Tools}, Mode=OneWay}">
+                            <RadioButton.Content>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M14.7,6.3 A4,4 0 0 0 20,11.5 L10,21.5 A2.1,2.1 0 0 1 6.5,18 L16.5,8 A4,4 0 0 1 14.7,6.3 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                          StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Stretch="Uniform" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Herramientas" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource NavButtonStyle}"
+                                     Command="{Binding NavigateCommand}"
                                      CommandParameter="{x:Static services:NavigationPage.Settings}"
                                      IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Settings}, Mode=OneWay}">
                             <RadioButton.Content>

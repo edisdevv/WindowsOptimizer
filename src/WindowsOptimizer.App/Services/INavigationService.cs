@@ -8,6 +8,7 @@ public enum NavigationPage
     Restore,
     Apps,
     Info,
+    Tools,
     Settings
 }
 

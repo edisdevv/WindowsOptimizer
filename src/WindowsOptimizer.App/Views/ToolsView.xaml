@@ -1,0 +1,99 @@
+<UserControl x:Class="WindowsOptimizer.App.Views.ToolsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="TweakTemplate">
+            <Border BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,1,0,0" Padding="0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
+                        <TextBlock Text="{Binding Description}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding Note}" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundTertiary}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <ToggleButton Grid.Column="1" Style="{StaticResource SwitchStyle}" VerticalAlignment="Center"
+                                  IsChecked="{Binding IsOn, Mode=OneWay}"
+                                  Command="{Binding DataContext.ToggleTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                  CommandParameter="{Binding}"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ActionTemplate">
+            <Border BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,1,0,0" Padding="0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
+                        <TextBlock Text="{Binding Description}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Padding="16,8" VerticalAlignment="Center"
+                            Content="{Binding Button}"
+                            Command="{Binding DataContext.RunActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
+        <StackPanel>
+            <StackPanel Margin="0,0,0,24">
+                <TextBlock Text="Herramientas" Style="{StaticResource TextBlockDisplay}"/>
+                <TextBlock Text="Ajustes de Windows, reparaciones, paneles clásicos e instalación de programas"
+                           Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Ajustes" Style="{StaticResource TextBlockTitle}"/>
+                    <TextBlock Text="Se aplican al instante y se revierten con el mismo interruptor." Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,8" TextWrapping="Wrap"/>
+                    <ItemsControl ItemsSource="{Binding Tweaks}" ItemTemplate="{StaticResource TweakTemplate}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Reparaciones" Style="{StaticResource TextBlockTitle}"/>
+                    <TextBlock Text="Abren una consola con permisos de administrador para que veas el resultado." Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,8" TextWrapping="Wrap"/>
+                    <ItemsControl ItemsSource="{Binding Repairs}" ItemTemplate="{StaticResource ActionTemplate}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Paneles clásicos" Style="{StaticResource TextBlockTitle}"/>
+                    <TextBlock Text="Accesos directos a las herramientas de siempre de Windows." Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,8" TextWrapping="Wrap"/>
+                    <ItemsControl ItemsSource="{Binding Panels}" ItemTemplate="{StaticResource ActionTemplate}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Instalar programas" Style="{StaticResource TextBlockTitle}"/>
+                    <TextBlock Text="Usa winget (el gestor de paquetes de Microsoft); verás la instalación en una consola." Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,8" TextWrapping="Wrap"/>
+                    <TextBlock Text="No se encontró winget en este equipo. Instálalo desde Microsoft Store (App Installer) para usar esta sección."
+                               Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,0,0,8">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBodySmall}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasWinget}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <ItemsControl IsEnabled="{Binding HasWinget}" ItemsSource="{Binding Installs}" ItemTemplate="{StaticResource ActionTemplate}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
