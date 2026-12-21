@@ -30,9 +30,9 @@ echo.
 echo [3/3] Publicando single-file...
 dotnet publish src\WindowsOptimizer.App\WindowsOptimizer.App.csproj ^
   -c Release -r win-x64 ^
-  --self-contained false ^
+  --self-contained true ^
   -p:PublishSingleFile=true ^
-  -p:PublishReadyToRun=true ^
+  -p:EnableCompressionInSingleFile=true ^
   -p:IncludeNativeLibrariesForSelfExtract=true ^
   -o .\publish
 

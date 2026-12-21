@@ -93,7 +93,7 @@ WindowsOptimizer/
 ## Requisitos
 
 - Windows 10 (1809+) o Windows 11
-- .NET 8 Runtime (o self-contained)
+- La Release ya incluye .NET (no hace falta instalarlo). Para compilar desde el código: SDK de .NET 8
 - Permisos de administrador para funciones de optimización
 
 ## Compilación
@@ -109,7 +109,7 @@ dotnet build WindowsOptimizer.sln --configuration Debug
 dotnet build WindowsOptimizer.sln --configuration Release
 
 # Publicar single-file
-dotnet publish src/WindowsOptimizer.App/WindowsOptimizer.App.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true
+dotnet publish src/WindowsOptimizer.App/WindowsOptimizer.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true
 ```
 
 ## Estructura de Datos
