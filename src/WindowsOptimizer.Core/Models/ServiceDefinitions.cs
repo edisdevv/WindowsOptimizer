@@ -436,6 +436,198 @@ public static class KnownServices
             ServiceRecommendation.SetToManual,
             "Servicio legacy, reemplazado por SecurityHealthService en Windows 11."
         ),
+        new(
+            "Spooler",
+            "Print Spooler",
+            "Gestiona la cola de impresión. Sin él no se puede imprimir ni exportar a impresoras.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No tienes impresora ni imprimes (incluye PDF de impresora virtual)."
+        ),
+        new(
+            "PrintNotify",
+            "Printer Extensions and Notifications",
+            "Avisos y extensiones de impresoras (tinta, papel, errores).",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas impresoras o no necesitas sus avisos."
+        ),
+        new(
+            "stisvc",
+            "Windows Image Acquisition (WIA)",
+            "Acceso a escáneres y cámaras digitales.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas escáneres ni cámaras conectadas por cable."
+        ),
+        new(
+            "vmms",
+            "Hyper-V Virtual Machine Management",
+            "Gestiona las máquinas virtuales de Hyper-V.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas máquinas virtuales de Hyper-V."
+        ),
+        new(
+            "vmcompute",
+            "Hyper-V Host Compute Service",
+            "Ejecuta contenedores y VMs ligeras. También lo usan WSL2, Docker y Windows Sandbox.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas Hyper-V, WSL2, Docker ni Windows Sandbox."
+        ),
+        new(
+            "HvHost",
+            "HV Host Service",
+            "Proporciona la interfaz de Hyper-V al hipervisor.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas Hyper-V."
+        ),
+        new(
+            "vmicheartbeat",
+            "Hyper-V Heartbeat Service",
+            "Supervisa el estado de una máquina virtual invitada.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No ejecutas Windows dentro de Hyper-V."
+        ),
+        new(
+            "vmickvpexchange",
+            "Hyper-V Data Exchange Service",
+            "Intercambia datos entre el host y las máquinas virtuales.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas máquinas virtuales de Hyper-V."
+        ),
+        new(
+            "vmicrdv",
+            "Hyper-V Remote Desktop Virtualization Service",
+            "Conexión de escritorio remoto a máquinas virtuales Hyper-V.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas máquinas virtuales de Hyper-V."
+        ),
+        new(
+            "vmicshutdown",
+            "Hyper-V Guest Shutdown Service",
+            "Apaga máquinas virtuales Hyper-V desde el host.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas máquinas virtuales de Hyper-V."
+        ),
+        new(
+            "vmictimesync",
+            "Hyper-V Time Synchronization Service",
+            "Sincroniza la hora entre el host y las máquinas virtuales.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas máquinas virtuales de Hyper-V."
+        ),
+        new(
+            "vmicvmsession",
+            "Hyper-V PowerShell Direct Service",
+            "Ejecuta comandos PowerShell dentro de máquinas virtuales.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas máquinas virtuales de Hyper-V."
+        ),
+        new(
+            "vmicvss",
+            "Hyper-V Volume Shadow Copy Requestor",
+            "Copias de seguridad de máquinas virtuales Hyper-V.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas máquinas virtuales de Hyper-V."
+        ),
+        new(
+            "vmicguestinterface",
+            "Hyper-V Guest Service Interface",
+            "Copia archivos entre el host y las máquinas virtuales.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas máquinas virtuales de Hyper-V."
+        ),
+        new(
+            "WalletService",
+            "Wallet Service",
+            "Cartera de Windows usada por algunas apps de pago.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas la Cartera de Windows."
+        ),
+        new(
+            "PhoneSvc",
+            "Phone Service",
+            "Gestiona el estado de telefonía del dispositivo.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "El equipo no tiene módem ni telefonía."
+        ),
+        new(
+            "icssvc",
+            "Windows Mobile Hotspot Service",
+            "Comparte tu conexión de Internet como punto de acceso Wi-Fi.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No compartes Internet desde este PC."
+        ),
+        new(
+            "WebClient",
+            "WebClient",
+            "Acceso a archivos en servidores WebDAV.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas carpetas de red WebDAV."
+        ),
+        new(
+            "SSDPSRV",
+            "SSDP Discovery",
+            "Descubre dispositivos de red UPnP (TV, consolas, routers).",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No necesitas descubrir dispositivos UPnP en la red."
+        ),
+        new(
+            "upnphost",
+            "UPnP Device Host",
+            "Aloja dispositivos UPnP en este equipo.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No compartes dispositivos UPnP desde este PC."
+        ),
+        new(
+            "TrkWks",
+            "Distributed Link Tracking Client",
+            "Mantiene accesos directos válidos al mover archivos entre equipos de red.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No mueves archivos entre PCs con accesos directos en red."
+        ),
+        new(
+            "SCardSvr",
+            "Smart Card",
+            "Lectores de tarjetas inteligentes.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas tarjetas inteligentes ni lector de DNI."
+        ),
+        new(
+            "CscService",
+            "Offline Files",
+            "Archivos sin conexión de carpetas de red.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas archivos sin conexión de carpetas de red."
+        ),
+        new(
+            "AJRouter",
+            "AllJoyn Router Service",
+            "Enruta mensajes de dispositivos AllJoyn (IoT).",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas dispositivos domóticos AllJoyn."
+        ),
     };
 
     public static ServiceDefinition? GetDefinition(string serviceName)

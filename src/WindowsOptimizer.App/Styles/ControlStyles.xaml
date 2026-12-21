@@ -209,19 +209,20 @@
                                 Width="20"
                                 Height="20"
                                 CornerRadius="{StaticResource CornerRadiusSmall}"
-                                Background="{TemplateBinding IsChecked, Converter={StaticResource BoolToBackgroundConverter}}"
-                                BorderBrush="{TemplateBinding IsChecked, Converter={StaticResource BoolToBorderConverter}}"
+                                Background="Transparent"
+                                BorderBrush="{DynamicResource BorderPrimary}"
                                 BorderThickness="2"
                                 VerticalAlignment="Center">
                             <Path x:Name="CheckMark"
                                   Data="M0,10 L6,16 L14,4"
+                                  Stretch="Uniform"
                                   Stroke="{DynamicResource BrushWhite}"
                                   StrokeThickness="2.5"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"
                                   StrokeLineJoin="Round"
-                                  Visibility="{TemplateBinding IsChecked, Converter={StaticResource BoolToVisibilityConverter}}"
-                                  Margin="2"/>
+                                  Visibility="Collapsed"
+                                  Margin="3"/>
                         </Border>
                         <ContentPresenter Grid.Column="1"
                                           VerticalAlignment="Center"
@@ -229,6 +230,11 @@
                                           RecognizesAccessKey="True"/>
                     </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="CheckBoxBorder" Property="Background" Value="{DynamicResource AccentPrimary}"/>
+                            <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
+                            <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                        </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
                         </Trigger>

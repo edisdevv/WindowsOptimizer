@@ -9,6 +9,8 @@ public partial class ServicesView : UserControl
     {
         InitializeComponent();
         Loaded += ServicesView_Loaded;
+        Loaded += (_, _) => (DataContext as ServicesViewModel)?.StartRam();
+        Unloaded += (_, _) => (DataContext as ServicesViewModel)?.StopRam();
     }
 
     private async void ServicesView_Loaded(object sender, System.Windows.RoutedEventArgs e)

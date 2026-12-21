@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
+using System.Windows.Threading;
 using WindowsOptimizer.App.Services;
 using WindowsOptimizer.Core.Infrastructure;
 using WindowsOptimizer.Core.Models;
@@ -19,6 +20,24 @@ public partial class ServicesViewModel : ViewModelBase
     private readonly ILogger<ServicesViewModel> _logger;
 
     private List<ServiceInfo> _candidates = new();
+    private readonly DispatcherTimer _ramTimer = new() { Interval = TimeSpan.FromSeconds(1.5) };
+    private readonly List<double> _ramHist = new();
+
+    /// <summary>Optional services the user can pick one by one.</summary>
+    public ObservableCollection<CandidateItem> Candidates { get; } = new();
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(DisableUnnecessaryCommand))]
+    private int _selectedCount;
+
+    [ObservableProperty]
+    private double _ramPercent;
+
+    [ObservableProperty]
+    private string _ramLabel = "…";
+
+    [ObservableProperty]
+    private IReadOnlyList<double> _ramHistory = Array.Empty<double>();
 
     /// <summary>Services this app disabled and that are still disabled.</summary>
     public ObservableCollection<DisabledServiceItem> DisabledServices { get; } = new();
@@ -69,7 +88,27 @@ public partial class ServicesViewModel : ViewModelBase
         _adminChecker = adminChecker;
         _dialog = dialog;
         _logger = logger;
+        _ramTimer.Tick += (_, _) => ReadRam();
     }
+
+    /// <summary>Called when the page is shown/hidden so RAM is only polled while visible.</summary>
+    public void StartRam() { ReadRam(); _ramTimer.Start(); }
+    public void StopRam() => _ramTimer.Stop();
+
+    private void ReadRam()
+    {
+        var (used, total) = ServiceMemory.System();
+        if (total <= 0) return;
+        RamPercent = (double)used / total * 100;
+        RamLabel = $"{RamPercent:0}%";
+        _ramHist.Add(RamPercent);
+        if (_ramHist.Count > Controls.Sparkline.Capacity) _ramHist.RemoveAt(0);
+        RamHistory = _ramHist.ToList();
+    }
+
+    private bool CanDisable() => SelectedCount > 0;
+
+    private void UpdateSelected() => SelectedCount = Candidates.Count(c => c.IsSelected);
 
     [RelayCommand]
     public async Task LoadAsync()
@@ -79,8 +118,17 @@ public partial class ServicesViewModel : ViewModelBase
         {
             IsAdmin = _adminChecker.IsRunningAsAdmin();
             var all = (await _serviceManager.GetAllServicesAsync()).ToList();
-            _candidates = ChangeSafety.UnnecessaryServices(all).OrderBy(s => s.DisplayName).ToList();
+            // Only catalogued services (unknown ones default to "Optional" and must not be offered blindly).
+            _candidates = all.Where(s => KnownServices.GetDefinition(s.Name) is { } d
+                                         && d.Category is ServiceOptimizationCategory.SafeToDisable or ServiceOptimizationCategory.Optional
+                                         && !s.IsCritical && s.CurrentStartupType != ServiceStartupType.Disabled)
+                             .OrderBy(s => s.Category).ThenBy(s => s.DisplayName).ToList();
             CandidateCount = _candidates.Count;
+            Candidates.Clear();
+            // Pre-check the safe ones; the merely optional ones are the user's call.
+            foreach (var c in _candidates)
+                Candidates.Add(new CandidateItem(c, c.Category == ServiceOptimizationCategory.SafeToDisable, UpdateSelected));
+            UpdateSelected();
 
             // Show only what we disabled and is still disabled; forget the rest (re-enabled elsewhere, or uninstalled).
             var records = new List<DisabledServiceRecord>();
@@ -150,17 +198,18 @@ public partial class ServicesViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanDisable))]
     private async Task DisableUnnecessaryAsync()
     {
-        if (_candidates.Count == 0) return;
+        var chosen = Candidates.Where(c => c.IsSelected).Select(c => c.Info).ToList();
+        if (chosen.Count == 0) return;
 
         if (!await EnsureAdminAsync()) return;
 
-        var names = string.Join("\n", _candidates.Select(s => $"• {s.DisplayName}"));
+        var names = string.Join("\n", chosen.Select(s => $"• {s.DisplayName}"));
         var confirm = await _dialog.ShowConfirmationAsync(
-            "Desactivar servicios innecesarios",
-            $"Se desactivarán {_candidates.Count} servicios:\n\n{names}\n\n" +
+            "Desactivar servicios",
+            $"Se desactivarán {chosen.Count} servicios:\n\n{names}\n\n" +
             "Podrás volver a activar cada uno desde esta página.",
             "Desactivar", "Cancelar");
         if (!confirm) return;
@@ -171,7 +220,7 @@ public partial class ServicesViewModel : ViewModelBase
         {
             var done = new List<string>();
             var failed = new List<string>();
-            foreach (var svc in _candidates)
+            foreach (var svc in chosen)
             {
                 var res = await ChangeSafety.DisableServiceAsync(_serviceManager, svc);
                 (res.Success ? done : failed).Add(res.Success ? svc.DisplayName : $"{svc.DisplayName} ({res.Message})");
@@ -320,4 +369,28 @@ public sealed class DisabledServiceItem
     public string Description => string.IsNullOrWhiteSpace(Record.Description) ? "Sin descripción" : Record.Description;
     public ServiceStartupType OriginalStartupType => Record.OriginalStartupType;
     public string DisabledAt => Record.DisabledAtUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
+}
+
+public sealed partial class CandidateItem : ObservableObject
+{
+    private readonly Action _changed;
+
+    public CandidateItem(ServiceInfo info, bool selected, Action changed)
+    {
+        Info = info;
+        _isSelected = selected;
+        _changed = changed;
+    }
+
+    public ServiceInfo Info { get; }
+    public string DisplayName => Info.DisplayName;
+    public string Description => Info.Description;
+    public string Reason => $"Desactívalo si: {Info.RecommendationReason}";
+    public string Name => Info.Name;
+    public string Tag => Info.Category == ServiceOptimizationCategory.SafeToDisable ? "Recomendado" : "Opcional";
+
+    [ObservableProperty]
+    private bool _isSelected;
+
+    partial void OnIsSelectedChanged(bool value) => _changed();
 }

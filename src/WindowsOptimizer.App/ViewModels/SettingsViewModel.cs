@@ -56,6 +56,10 @@ public partial class SettingsViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private void OpenRepository() =>
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/edisdevv/WindowsOptimizer") { UseShellExecute = true });
+
+    [RelayCommand]
     private void ToggleTheme()
     {
         _theme.ToggleTheme();
