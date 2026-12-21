@@ -192,10 +192,10 @@ public partial class PrivacyViewModel : ViewModelBase
                     Id: Guid.NewGuid().ToString("N")[..12],
                     Timestamp: DateTime.UtcNow,
                     Type: ChangeType.PrivacySettingChanged,
-                    TargetName: item.Id,
+                    TargetName: item.Name,
                     TargetType: "Privacy",
-                    PreviousValue: item.CurrentValue.ToString(),
-                    NewValue: newValue.ToString(),
+                    PreviousValue: item.CurrentValue ? "Activado" : "Desactivado",
+                    NewValue: newValue ? "Activado" : "Desactivado",
                     WasSuccessful: true));
 
                 item.CurrentValue = newValue;

@@ -8,7 +8,7 @@
 
 $ErrorActionPreference = "Stop"
 
-$ProjectRoot = "C:\Workspace\WindowsOptimizer"
+$ProjectRoot = $PSScriptRoot
 $ExePath = Join-Path $ProjectRoot "src\WindowsOptimizer.App\bin\Release\net8.0-windows10.0.18362\win-x64\WindowsOptimizer.exe"
 $ShortcutPath = Join-Path $ProjectRoot "LagOS.lnk"
 $WorkingDir = Split-Path $ExePath

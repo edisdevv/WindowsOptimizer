@@ -121,7 +121,7 @@
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0">
                                 <TextBlock Text="Crear punto de restauración automático" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
-                                <TextBlock Text="Antes de la optimización rápida o las recomendadas (requiere administrador)" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
+                                <TextBlock Text="Antes de aplicar optimizaciones de servicios o privacidad (requiere administrador)" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
                             </StackPanel>
 
                             <ToggleButton Grid.Column="2" Style="{StaticResource SwitchStyle}" IsChecked="{Binding AutoCreateRestorePoint}"/>

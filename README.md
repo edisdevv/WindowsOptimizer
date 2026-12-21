@@ -4,11 +4,59 @@ Aplicación de escritorio nativa para Windows 10/11 que permite optimizar el sis
 
 ## Características Principales
 
-- **Dashboard**: Información del sistema, estado de optimización y acciones rápidas
+- **Dashboard**: Información del sistema y atajos de optimización (completa, servicios, privacidad)
 - **Administrador de Servicios**: Visualiza, filtra y modifica servicios de Windows con categorización de seguridad
 - **Privacidad y Telemetría**: Controla diagnósticos, ID de publicidad, sugerencias, permisos de apps y tareas de telemetría
-- **Restauración**: Copias de seguridad, puntos de restauración del sistema e historial de cambios
+- **Restauración**: Copias de seguridad, puntos de restauración del sistema (con opción de volver a uno) e historial de cambios
+- **Almacenamiento**: Desinstalador de programas que borra también sus restos y muestra el espacio liberado, y limpieza de caché
+- **Información**: CPU, GPU, RAM y disco en tiempo real
+- **Herramientas**: Ajustes de Windows reversibles, reparaciones (SFC, DISM, red) y accesos a paneles clásicos
+- **Programas**: Instalación de programas populares con winget
 - **Seguridad**: Detección de admin, confirmaciones, validación de servicios críticos, rollback automático
+
+## Capturas
+
+**Dashboard**
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+**Servicios**
+
+![Servicios](docs/screenshots/servicios.png)
+
+**Privacidad**
+
+![Privacidad](docs/screenshots/privacidad.png)
+
+**Restaurar**
+
+![Restaurar](docs/screenshots/restaurar.png)
+
+**Almacenamiento**
+
+![Almacenamiento](docs/screenshots/almacenamiento.png)
+
+**Información**
+
+![Información](docs/screenshots/informacion.png)
+
+**Herramientas**
+
+![Herramientas](docs/screenshots/herramientas.png)
+
+**Programas**
+
+![Programas](docs/screenshots/programas.png)
+
+**Configuración**
+
+![Configuración](docs/screenshots/configuracion.png)
+
+## Avisos importantes
+
+- **Windows SmartScreen:** el ejecutable no está firmado digitalmente, así que Windows puede mostrar "editor desconocido". Pulsa "Más información" → "Ejecutar de todas formas". Puedes compilarlo tú mismo desde el código fuente.
+- **Compatibilidad:** probada en Windows 10 (build 19045). En Windows 11 debería funcionar, pero aún no se ha verificado.
+- **Pruebas:** no hay pruebas automáticas todavía; la app se ha comprobado manualmente. Crea siempre un punto de restauración antes de aplicar cambios.
 
 ## Arquitectura
 
@@ -79,7 +127,7 @@ Los datos se almacenan en `%LOCALAPPDATA%\WindowsOptimizer\`:
 - ✅ Lista de servicios críticos protegidos (RPC, Defender, Update, Audio, Red, etc.)
 - ✅ Validación antes de modificar cualquier servicio
 - ✅ Rollback completo desde copias de seguridad
-- ✅ No scripts externos, no comandos arbitrarios, no telemetría propia
+- ✅ Sin telemetría propia ni conexiones de red. Los únicos comandos externos son los de Herramientas (SFC, DISM, netsh, winget), que tú lanzas y ves en una consola
 
 ## Categorías de Servicios
 
@@ -114,9 +162,7 @@ Los datos se almacenan en `%LOCALAPPDATA%\WindowsOptimizer\`:
 - [x] Historial de cambios
 
 ### Próximas versiones
-- [ ] Desinstalador de apps preinstaladas (bloatware)
 - [ ] Optimizador de inicio (Task Manager startup)
-- [ ] Limpieza de disco avanzada
 - [ ] Perfiles de optimización (Gaming, Trabajo, Mínimo)
 - [ ] Programador de tareas automático
 - [ ] Exportar/importar perfiles

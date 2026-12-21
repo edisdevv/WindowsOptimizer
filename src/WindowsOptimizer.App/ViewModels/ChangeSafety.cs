@@ -55,7 +55,7 @@ internal static class ChangeSafety
                 Id: Guid.NewGuid().ToString("N")[..12],
                 Timestamp: DateTime.UtcNow,
                 Type: ChangeType.PrivacySettingChanged,
-                TargetName: r.SettingId,
+                TargetName: KnownPrivacySettings.GetDefinition(r.SettingId)?.Name ?? r.SettingId, // readable name, not the internal id
                 TargetType: "Privacy",
                 PreviousValue: "",
                 NewValue: r.Message,
