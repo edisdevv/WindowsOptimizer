@@ -1,6 +1,6 @@
 # LagOS
 
-Aplicación de escritorio nativa para Windows 10/11 que permite optimizar el sistema mediante la administración de servicios innecesarios y la reducción de telemetría.
+Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistema mediante la administración de servicios innecesarios y la reducción de telemetría.
 
 ## Características Principales
 
@@ -57,7 +57,7 @@ Aplicación de escritorio nativa para Windows 10/11 que permite optimizar el sis
 ## Avisos importantes
 
 - **Windows SmartScreen:** el ejecutable no está firmado digitalmente, así que Windows puede mostrar "editor desconocido". Pulsa "Más información" → "Ejecutar de todas formas". Puedes compilarlo tú mismo desde el código fuente.
-- **Compatibilidad:** probada en Windows 10 (build 19045). En Windows 11 debería funcionar, pero aún no se ha verificado.
+- **Compatibilidad:** solo Windows 10 (probada en la build 19045). Windows 11 aún no está probado.
 - **Pruebas:** no hay pruebas automáticas todavía; la app se ha comprobado manualmente. Crea siempre un punto de restauración antes de aplicar cambios.
 
 ## Arquitectura
@@ -85,7 +85,7 @@ WindowsOptimizer/
 ## Tecnologías
 
 - **.NET 8** (Windows) - Framework moderno, single-file deployment
-- **WPF** - UI nativa madura, compatible Win10/Win11
+- **WPF** - UI nativa madura, compatible con Windows 10
 - **CommunityToolkit.Mvvm** - MVVM source generators
 - **Microsoft.Extensions.DependencyInjection** - DI container
 - **System.ServiceProcess.ServiceController** - Administración de servicios
@@ -94,7 +94,7 @@ WindowsOptimizer/
 
 ## Requisitos
 
-- Windows 10 (1809+) o Windows 11
+- Windows 10 (1809 o superior), 64 bits
 - La Release ya incluye .NET (no hace falta instalarlo). Para compilar desde el código: SDK de .NET 8
 - Permisos de administrador para funciones de optimización
 
@@ -163,7 +163,7 @@ Los datos se almacenan en `%LOCALAPPDATA%\WindowsOptimizer\`:
 ## Roadmap MVP → v1.0
 
 ### MVP (Actual)
-- [x] Detección Windows 10/11
+- [x] Detección de Windows 10
 - [x] Dashboard básico
 - [x] Listado y administración de servicios
 - [x] Configuraciones de privacidad/telemetría

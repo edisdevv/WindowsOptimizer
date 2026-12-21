@@ -24,6 +24,15 @@
                         </TextBlock.Style>
                     </TextBlock>
                     <ItemsControl IsEnabled="{Binding HasWinget}" ItemsSource="{Binding Packages}">
+                        <ItemsControl.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource TextBlockTitle}" Margin="0,20,0,4"/>
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ItemsControl.GroupStyle>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,0,0,1" Padding="0,12">

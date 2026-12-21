@@ -51,6 +51,6 @@ echo Ejecutable standalone en:
 echo   .\publish\LagOS.exe
 echo.
 echo Este archivo es portable y no requiere .NET instalado.
-echo Puedes copiarlo a cualquier equipo Windows 10/11 x64.
+echo Puedes copiarlo a cualquier equipo Windows 10 x64.
 echo.
 pause

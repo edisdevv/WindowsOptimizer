@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 [assembly: AssemblyTitle("LagOS")]
-[assembly: AssemblyDescription("Aplicación de optimización para Windows 10 y 11 - Administración de servicios y privacidad")]
+[assembly: AssemblyDescription("Aplicación de optimización para Windows 10 - Administración de servicios y privacidad")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("Windows Optimizer")] // keep: user settings folder derives from this, renaming would reset saved settings
 [assembly: AssemblyProduct("LagOS")]
