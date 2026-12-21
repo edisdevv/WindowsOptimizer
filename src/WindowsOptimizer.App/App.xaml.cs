@@ -58,6 +58,7 @@ public partial class App : Application
                 services.AddTransient<AppsViewModel>();
                 services.AddTransient<InfoViewModel>();
                 services.AddTransient<ToolsViewModel>();
+                services.AddTransient<ProgramsViewModel>();
                 services.AddTransient<SettingsViewModel>();
 
                 services.AddTransient<MainWindow>();
@@ -68,6 +69,7 @@ public partial class App : Application
                 services.AddTransient<AppsView>();
                 services.AddTransient<InfoView>();
                 services.AddTransient<ToolsView>();
+                services.AddTransient<ProgramsView>();
                 services.AddTransient<SettingsView>();
             })
             .Build();

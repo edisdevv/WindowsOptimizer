@@ -48,7 +48,7 @@
         <StackPanel>
             <StackPanel Margin="0,0,0,24">
                 <TextBlock Text="Herramientas" Style="{StaticResource TextBlockDisplay}"/>
-                <TextBlock Text="Ajustes de Windows, reparaciones, paneles clásicos e instalación de programas"
+                <TextBlock Text="Ajustes de Windows, reparaciones y paneles clásicos"
                            Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
             </StackPanel>
 
@@ -76,24 +76,6 @@
                 </StackPanel>
             </Border>
 
-            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
-                <StackPanel>
-                    <TextBlock Text="Instalar programas" Style="{StaticResource TextBlockTitle}"/>
-                    <TextBlock Text="Usa winget (el gestor de paquetes de Microsoft); verás la instalación en una consola." Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,8" TextWrapping="Wrap"/>
-                    <TextBlock Text="No se encontró winget en este equipo. Instálalo desde Microsoft Store (App Installer) para usar esta sección."
-                               Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,0,0,8">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBodySmall}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding HasWinget}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
-                    <ItemsControl IsEnabled="{Binding HasWinget}" ItemsSource="{Binding Installs}" ItemTemplate="{StaticResource ActionTemplate}"/>
-                </StackPanel>
-            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

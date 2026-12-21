@@ -1,0 +1,51 @@
+<UserControl x:Class="WindowsOptimizer.App.Views.ProgramsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+    <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
+        <StackPanel>
+            <StackPanel Margin="0,0,0,24">
+                <TextBlock Text="Programas" Style="{StaticResource TextBlockDisplay}"/>
+                <TextBlock Text="Instala programas populares con winget, el gestor de paquetes de Microsoft"
+                           Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Text="No se encontró winget en este equipo. Instálalo desde Microsoft Store (App Installer) para usar esta sección."
+                               Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,0,0,8">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource TextBlockBodySmall}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasWinget}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <ItemsControl IsEnabled="{Binding HasWinget}" ItemsSource="{Binding Packages}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,0,0,1" Padding="0,12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Padding="16,8" VerticalAlignment="Center" Content="Instalar"
+                                                Command="{Binding DataContext.InstallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

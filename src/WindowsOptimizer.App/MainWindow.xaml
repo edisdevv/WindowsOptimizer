@@ -20,8 +20,8 @@
 
     <Window.Resources>
         <Style x:Key="NavButtonStyle" TargetType="RadioButton" BasedOn="{StaticResource {x:Type RadioButton}}">
-            <Setter Property="Height" Value="44"/>
-            <Setter Property="Margin" Value="16,4"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Margin" Value="16,2"/>
             <Setter Property="Padding" Value="12,0"/>
             <Setter Property="FontSize" Value="{StaticResource FontSizeBody}"/>
             <Setter Property="FontWeight" Value="{StaticResource FontWeightMedium}"/>
@@ -213,6 +213,20 @@
                                           StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                           Stretch="Uniform" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Herramientas" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource NavButtonStyle}"
+                                     Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static services:NavigationPage.Programs}"
+                                     IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Programs}, Mode=OneWay}">
+                            <RadioButton.Content>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M12,3 V15 M7,10 L12,15 L17,10 M4,19 H20" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                          StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Stretch="Uniform" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Programas" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton.Content>
                         </RadioButton>

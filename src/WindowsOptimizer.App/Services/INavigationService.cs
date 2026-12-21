@@ -9,6 +9,7 @@ public enum NavigationPage
     Apps,
     Info,
     Tools,
+    Programs,
     Settings
 }
 

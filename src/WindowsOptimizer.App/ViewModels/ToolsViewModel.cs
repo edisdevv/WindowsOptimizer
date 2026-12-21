@@ -9,7 +9,7 @@ using System.Diagnostics;
 using System.IO;
 using WindowsOptimizer.App.Services;
 
-public enum ToolKind { AdminCommand, Launch, Winget }
+public enum ToolKind { AdminCommand, Launch }
 
 /// <summary>One button: a command to run, a Windows panel to open or a winget package to install.</summary>
 public sealed record ToolAction(string Title, string Description, string Target, ToolKind Kind, string Button, string? Warning = null);
@@ -86,42 +86,19 @@ public partial class ToolsViewModel : ViewModelBase
         new ToolAction("Administrador de tareas", "Procesos, inicio y rendimiento.", "taskmgr.exe", ToolKind.Launch, "Abrir"),
     };
 
-    public IReadOnlyList<ToolAction> Installs { get; } = new[]
-    {
-        Pkg("Brave", "Brave.Brave", "Navegador rápido con bloqueo de anuncios."),
-        Pkg("Firefox", "Mozilla.Firefox", "Navegador de Mozilla."),
-        Pkg("7-Zip", "7zip.7zip", "Compresor de archivos."),
-        Pkg("VLC", "VideoLAN.VLC", "Reproductor que abre casi todo."),
-        Pkg("Notepad++", "Notepad++.Notepad++", "Editor de texto avanzado."),
-        Pkg("Visual Studio Code", "Microsoft.VisualStudioCode", "Editor de código."),
-        Pkg("Git", "Git.Git", "Control de versiones."),
-        Pkg("Discord", "Discord.Discord", "Chat de voz y texto."),
-        Pkg("Steam", "Valve.Steam", "Tienda y biblioteca de juegos."),
-        Pkg("OBS Studio", "OBSProject.OBSStudio", "Grabación y transmisión."),
-        Pkg("Everything", "voidtools.Everything", "Búsqueda instantánea de archivos."),
-    };
-
-    private static ToolAction Pkg(string name, string id, string desc) => new(name, desc, id, ToolKind.Winget, "Instalar");
-
-    [ObservableProperty]
-    private bool _hasWinget;
-
     public ToolsViewModel(IDialogService dialog, ILogger<ToolsViewModel> logger) : base(logger)
     {
         _dialog = dialog;
         _logger = logger;
     }
 
-    /// <summary>Reads the real state of every switch and whether winget exists.</summary>
+    /// <summary>Reads the real state of every switch.</summary>
     public void Refresh()
     {
         foreach (var t in Tweaks)
         {
             try { t.Refresh(); } catch (Exception ex) { _logger.LogWarning(ex, "Cannot read {Tweak}", t.Title); }
         }
-        HasWinget = (Environment.GetEnvironmentVariable("PATH") ?? "")
-            .Split(';', StringSplitOptions.RemoveEmptyEntries)
-            .Any(d => { try { return File.Exists(Path.Combine(d.Trim(), "winget.exe")); } catch { return false; } });
     }
 
     [RelayCommand]
@@ -164,11 +141,6 @@ public partial class ToolsViewModel : ViewModelBase
                     { UseShellExecute = true, Verb = "runas" });
                     break;
 
-                case ToolKind.Winget:
-                    Process.Start(new ProcessStartInfo("cmd.exe",
-                        $"/c winget install -e --id {action.Target} --accept-package-agreements --accept-source-agreements & echo. & pause")
-                    { UseShellExecute = true });
-                    break;
             }
         }
         catch (Win32Exception) { /* the user cancelled the UAC prompt */ }

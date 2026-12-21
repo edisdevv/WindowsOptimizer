@@ -29,6 +29,7 @@ public class PageContentConverter : IValueConverter
                 NavigationPage.Apps => (new AppsView(), typeof(AppsViewModel)),
                 NavigationPage.Info => (new InfoView(), typeof(InfoViewModel)),
                 NavigationPage.Tools => (new ToolsView(), typeof(ToolsViewModel)),
+                NavigationPage.Programs => (new ProgramsView(), typeof(ProgramsViewModel)),
                 NavigationPage.Settings => (new SettingsView(), typeof(SettingsViewModel)),
                 _ => (new DashboardView(), typeof(DashboardViewModel))
             };
