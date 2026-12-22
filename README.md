@@ -22,6 +22,10 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
+**Perfiles**
+
+![Perfiles](docs/screenshots/perfiles.png)
+
 **Servicios**
 
 ![Servicios](docs/screenshots/servicios.png)
@@ -49,6 +53,10 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 **Programas**
 
 ![Programas](docs/screenshots/programas.png)
+
+**Programador**
+
+![Programador](docs/screenshots/programador.png)
 
 **Configuración**
 
