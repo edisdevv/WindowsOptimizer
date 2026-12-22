@@ -65,7 +65,7 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 ## Avisos importantes
 
 - **Windows SmartScreen:** el ejecutable no está firmado digitalmente, así que Windows puede mostrar "editor desconocido". Pulsa "Más información" → "Ejecutar de todas formas". Puedes compilarlo tú mismo desde el código fuente.
-- **Compatibilidad:** solo Windows 10 (probada en la build 19045). Windows 11 aún no está probado.
+- **Compatibilidad:** compatible con Windows 10.
 - **Pruebas:** no hay pruebas automáticas todavía; la app se ha comprobado manualmente. Crea siempre un punto de restauración antes de aplicar cambios.
 
 ## Arquitectura
