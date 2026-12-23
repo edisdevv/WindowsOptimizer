@@ -27,7 +27,7 @@ public class Fake<T> : DispatchProxy where T : class
 
 public class GuidedTests
 {
-    private static GuidedViewModel Create(Sandbox box, List<string> log, bool admin = true, bool pointWorks = true, bool continueAnyway = false) => new(
+    private static GuidedViewModel Create(Sandbox box, List<string> log, bool admin = true, bool pointWorks = true, bool continueAnyway = false, IDialogService? dialog = null) => new(
         box.Engine(19045), new StartupManager(box.Registry, "none", "none"),
         Fake<IServiceManager>.Create((name, _) => name == "GetAllServicesAsync" ? Task.FromResult<IReadOnlyList<ServiceInfo>>(Array.Empty<ServiceInfo>()) : null),
         Fake<IRestorePointManager>.Create((name, a) =>
@@ -38,7 +38,7 @@ public class GuidedTests
         }),
         Fake<IChangeLogManager>.Create((_, a) => { if (a.FirstOrDefault() is ChangeLogEntry e) log.Add($"{e.TargetName}: {e.WasSuccessful}"); return null; }),
         Fake<IAdminRightsChecker>.Create((name, _) => name == "IsRunningAsAdmin" ? admin : null),
-        Fake<IDialogService>.Create((name, _) => name == "ShowConfirmationAsync" ? Task.FromResult(continueAnyway) : null),
+        dialog ?? Fake<IDialogService>.Create((name, _) => name == "ShowConfirmationAsync" ? Task.FromResult(continueAnyway) : null),
         NullLogger<GuidedViewModel>.Instance);
 
     /// <summary>Walks to the summary leaving only the restore point, one startup program and one registry tweak marked.</summary>
@@ -83,6 +83,76 @@ public class GuidedTests
         await vm.ApplyCommand.ExecuteAsync(null);
         Assert.Equal(GuidedStage.Summary, vm.Stage);
         Assert.Null(box.Registry.Get(@"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Feeds", "EnableFeeds"));
+    }
+
+    /// <summary>
+    /// Says yes ONLY to "Modo guiado" (it writes to the sandbox). Yes to any other question would act on the real PC:
+    /// restart it, uninstall apps or write to the user's data folder.
+    /// </summary>
+    private static IDialogService OnlyGuided(Action<string> asked) => Fake<IDialogService>.Create((name, a) =>
+    {
+        if (name != "ShowConfirmationAsync") return null;
+        var title = (string)a[0]!;
+        asked(title);
+        return Task.FromResult(title == "Modo guiado");
+    });
+
+    private static ServiceInfo Service(string name, ServiceStartupType startup) =>
+        new(name, name, "", ServiceStatus.Stopped, startup, ServiceOptimizationCategory.SafeToDisable, default, "", false, true);
+
+    private static (MainViewModel Main, ServicesViewModel Services, StoreAppsViewModel Store) CreateMain(GuidedViewModel guided, IDialogService dialog)
+    {
+        var admin = Fake<IAdminRightsChecker>.Create((name, _) => name == "IsRunningAsAdmin" ? true : null);
+        var log = Fake<IChangeLogManager>.Create((_, _) => null);
+        IReadOnlyList<ServiceInfo> onPc = new[] { Service("Fax", ServiceStartupType.Manual), Service("MapsBroker", ServiceStartupType.Disabled) };
+        var services = new ServicesViewModel(Fake<IServiceManager>.Create((name, _) => name == "GetAllServicesAsync" ? Task.FromResult(onPc) : null), log,
+            Fake<IRestorePointManager>.Create((_, _) => null), admin, dialog, NullLogger<ServicesViewModel>.Instance);
+        var store = new StoreAppsViewModel(log, admin, dialog, NullLogger<StoreAppsViewModel>.Instance);
+        var main = new MainViewModel(Fake<INavigationService>.Create((_, _) => null), Fake<IThemeService>.Create((_, _) => null),
+            dialog, admin, guided, services, store, new ToolsViewModel(dialog, NullLogger<ToolsViewModel>.Instance), NullLogger<MainViewModel>.Instance);
+        return (main, services, store);
+    }
+
+    [Fact]
+    public async Task Apply_and_restart_asks_for_every_pending_change_and_restarts_last()
+    {
+        using var box = new Sandbox();
+        var asked = new List<string>();
+        object? feedsAtRestart = null;
+        var dialog = OnlyGuided(title =>
+        {
+            asked.Add(title);
+            if (title == "Reiniciar el equipo") feedsAtRestart = box.Registry.Get(@"HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Feeds", "EnableFeeds");
+        });
+        var guided = await AnswerAsync(box, Create(box, new(), dialog: dialog));
+        var (main, services, store) = CreateMain(guided, dialog);
+        services.Candidates.Add(new CandidateItem(Service("Fax", ServiceStartupType.Manual), true, () => { }));
+        store.Installed = new[] { new StoreAppRow(StoreApps.All[0]) { IsSelected = true } };
+
+        await main.ApplyAndRestartCommand.ExecuteAsync(null);
+
+        Assert.Equal(new[] { "Modo guiado", "Desactivar servicios", "Quitar apps", "Reiniciar el equipo" }, asked);
+        Assert.Equal(0, feedsAtRestart);
+    }
+
+    [Fact]
+    public async Task Apply_and_restart_waits_for_a_busy_page()
+    {
+        using var box = new Sandbox();
+        var asked = new List<string>();
+        var dialog = OnlyGuided(asked.Add);
+        var (main, services, store) = CreateMain(Create(box, new(), dialog: dialog), dialog);
+        // Ticked while it was still enabled; another page has disabled it since.
+        services.Candidates.Add(new CandidateItem(Service("MapsBroker", ServiceStartupType.Manual), true, () => { }));
+
+        store.IsBusy = true;
+        var run = main.ApplyAndRestartCommand.ExecuteAsync(null);
+        await Task.Delay(300);
+        Assert.Empty(asked);
+        store.IsBusy = false;
+        await run;
+
+        Assert.Equal(new[] { "Reiniciar el equipo" }, asked);
     }
 
     [Fact]

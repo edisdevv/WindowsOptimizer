@@ -115,9 +115,10 @@ WindowsOptimizer/
 - LagOS siempre se abre como administrador (Windows muestra el aviso de UAC al iniciarla)
 - Corrección: servicios con la clave del registro protegida (por ejemplo TrkWks) ya se pueden desactivar y reactivar
 
-## Novedades (sin publicar)
+## Novedades de la v1.2.0
 
 - **Modo guiado**: 15 preguntas; nada cambia hasta aceptar el resumen
+- **Aplicar y reiniciar**: botón visible en toda la app que aplica lo marcado en Modo guiado, Servicios y Apps de la Tienda (preguntando antes) y después ofrece reiniciar el equipo
 - **Apps de la Tienda**: quita las apps de fábrica y vuelve a instalarlas
 - **Inicio de Windows**: activa o desactiva los programas que se abren al encender
 - **Ajustes avanzados**: IA y Widgets, debloat de Edge/Brave/OneDrive, telemetría, barra de tareas e Inicio, apariencia, Explorador, sistema y energía (hibernación, suspensión, almacenamiento reservado, WPBT, copia del registro…), rendimiento y juegos, drivers, red, DNS y características de Windows. Al apagar un ajuste vuelve el valor anterior

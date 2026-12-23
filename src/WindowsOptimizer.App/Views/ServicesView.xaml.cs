@@ -17,6 +17,8 @@ public partial class ServicesView : UserControl
     {
         if (DataContext is ServicesViewModel vm)
         {
+            if (vm.IsBusy) return; // the running operation reloads the list when it ends
+
             await vm.LoadAsync();
         }
     }

@@ -20,6 +20,7 @@ public partial class ServicesViewModel : ViewModelBase
     private readonly ILogger<ServicesViewModel> _logger;
 
     private List<ServiceInfo> _candidates = new();
+    private bool _loaded;
     private readonly DispatcherTimer _ramTimer = new() { Interval = TimeSpan.FromSeconds(1.5) };
     private readonly List<double> _ramHist = new();
 
@@ -130,10 +131,12 @@ public partial class ServicesViewModel : ViewModelBase
                                          && !s.IsCritical && s.CurrentStartupType != ServiceStartupType.Disabled)
                              .OrderBy(s => s.Category).ThenBy(s => s.DisplayName).ToList();
             CandidateCount = _candidates.Count;
+            var marked = Candidates.Where(c => c.IsSelected).Select(c => c.Name).ToHashSet();
             Candidates.Clear();
-            // Pre-check the safe ones; the merely optional ones are the user's call.
+            // Pre-check the safe ones only the first time; after that the marks are the user's.
             foreach (var c in _candidates)
-                Candidates.Add(new CandidateItem(c, c.Category == ServiceOptimizationCategory.SafeToDisable, UpdateSelected));
+                Candidates.Add(new CandidateItem(c, _loaded ? marked.Contains(c.Name) : c.Category == ServiceOptimizationCategory.SafeToDisable, UpdateSelected));
+            _loaded = true;
             UpdateSelected();
 
             // Show only what we disabled and is still disabled; forget the rest (re-enabled elsewhere, or uninstalled).
@@ -207,7 +210,11 @@ public partial class ServicesViewModel : ViewModelBase
     [RelayCommand(CanExecute = nameof(CanDisable))]
     private async Task DisableUnnecessaryAsync()
     {
-        var chosen = Candidates.Where(c => c.IsSelected).Select(c => c.Info).ToList();
+        var ticked = Candidates.Where(c => c.IsSelected).Select(c => c.Name).ToHashSet();
+        if (ticked.Count == 0) return;
+        // Read again: another page may have changed them, and the state saved to turn them back on must be the current one.
+        var chosen = (await _serviceManager.GetAllServicesAsync())
+            .Where(s => ticked.Contains(s.Name) && s.CurrentStartupType != ServiceStartupType.Disabled).ToList();
         if (chosen.Count == 0) return;
 
         if (!await EnsureAdminAsync()) return;
@@ -216,7 +223,7 @@ public partial class ServicesViewModel : ViewModelBase
         var confirm = await _dialog.ShowConfirmationAsync(
             "Desactivar servicios",
             $"Se desactivarán {chosen.Count} servicios:\n\n{names}\n\n" +
-            "Podrás volver a activar cada uno desde esta página.",
+            "Podrás volver a activar cada uno desde «Servicios».",
             "Desactivar", "Cancelar");
         if (!confirm) return;
         if (!await ChangeSafety.EnsureRestorePointAsync(_restorePoints, _dialog)) return;

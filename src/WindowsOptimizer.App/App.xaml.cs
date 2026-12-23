@@ -67,12 +67,13 @@ public partial class App : Application
 
                 services.AddTransient<MainViewModel>();
                 services.AddTransient<DashboardViewModel>();
-                services.AddTransient<GuidedViewModel>();
+                // Singletons where ticks wait for a button: "Aplicar y reiniciar" must see the ones on the page.
+                services.AddSingleton<GuidedViewModel>();
+                services.AddSingleton<StoreAppsViewModel>();
+                services.AddSingleton<ServicesViewModel>();
                 services.AddTransient<ProfilesViewModel>();
-                services.AddTransient<StoreAppsViewModel>();
                 services.AddTransient<StartupViewModel>();
                 services.AddTransient<TweaksViewModel>();
-                services.AddTransient<ServicesViewModel>();
                 services.AddTransient<PrivacyViewModel>();
                 services.AddTransient<RestoreViewModel>();
                 services.AddTransient<AppsViewModel>();

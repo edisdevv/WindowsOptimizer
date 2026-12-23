@@ -11,7 +11,11 @@ internal static class ChangeSafety
     {
         if (!Properties.Settings.Default.AutoCreateRestorePoint) return true;
 
-        var point = await Task.Run(() => restorePoints.CreateRestorePointAsync("LagOS - Antes de optimizar"));
+        // Callers only turn busy afterwards, and this can take a minute.
+        Interlocked.Increment(ref ViewModelBase.Operations);
+        RestorePointInfo point;
+        try { point = await Task.Run(() => restorePoints.CreateRestorePointAsync("LagOS - Antes de optimizar")); }
+        finally { Interlocked.Decrement(ref ViewModelBase.Operations); }
         if (point.Success) return true;
 
         return await dialog.ShowConfirmationAsync(

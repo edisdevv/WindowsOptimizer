@@ -15,12 +15,16 @@ public partial class MainViewModel : ViewModelBase
     private readonly IDialogService _dialog;
     private readonly IAdminRightsChecker _adminChecker;
     private readonly ILogger<MainViewModel> _logger;
+    private readonly GuidedViewModel _guided;
+    private readonly ServicesViewModel _services;
+    private readonly StoreAppsViewModel _storeApps;
+    private readonly ToolsViewModel _tools;
 
     [ObservableProperty]
     private NavigationPage _currentPage = NavigationPage.Dashboard;
 
     [ObservableProperty]
-    private string _appVersion = "1.1.0";
+    private string _appVersion = "1.2.0";
 
     [ObservableProperty]
     private SystemInfo? _systemInfo;
@@ -33,6 +37,10 @@ public partial class MainViewModel : ViewModelBase
         IThemeService theme,
         IDialogService dialog,
         IAdminRightsChecker adminChecker,
+        GuidedViewModel guided,
+        ServicesViewModel services,
+        StoreAppsViewModel storeApps,
+        ToolsViewModel tools,
         ILogger<MainViewModel> logger) : base(logger)
     {
         _navigation = navigation;
@@ -40,6 +48,10 @@ public partial class MainViewModel : ViewModelBase
         _dialog = dialog;
         _adminChecker = adminChecker;
         _logger = logger;
+        _guided = guided;
+        _services = services;
+        _storeApps = storeApps;
+        _tools = tools;
 
         _navigation.Navigated += OnNavigated;
         _theme.ThemeChanged += () =>
@@ -62,6 +74,21 @@ public partial class MainViewModel : ViewModelBase
 
     [RelayCommand]
     private void SetLightTheme() => _theme.SetDarkMode(false);
+
+    /// <summary>Applies what is ticked and restarts. Saying no to one question only skips that step.</summary>
+    [RelayCommand]
+    private async Task ApplyAndRestartAsync()
+    {
+        await WaitForOperationsAsync();
+        if (_guided.HasPendingAnswers)
+        {
+            _navigation.NavigateTo(NavigationPage.Guided); // progress and result only show there
+            await _guided.ConfirmAndApplyAsync();
+        }
+        await _services.DisableUnnecessaryCommand.ExecuteAsync(null);
+        if (_storeApps.Installed.Any(r => r.IsSelected)) await _storeApps.RemoveCommand.ExecuteAsync(null);
+        await _tools.RestartPcCommand.ExecuteAsync(null); // last: the restart force-closes programs
+    }
 
     [RelayCommand]
     private async Task ExitAsync()

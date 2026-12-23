@@ -226,6 +226,16 @@ public partial class GuidedViewModel : ViewModelBase
         Stage = GuidedStage.Question;
     }
 
+    public bool HasPendingAnswers => Stage is GuidedStage.Question or GuidedStage.Summary && _questions.Any(q => q.Selected.Any());
+
+    /// <summary>For callers outside the page: the summary may not have been shown yet, so it names what will change.</summary>
+    public async Task ConfirmAndApplyAsync()
+    {
+        var names = string.Join("\n", _questions.SelectMany(q => q.Selected).Select(o => $"• {o.Title}"));
+        if (await _dialog.ShowConfirmationAsync("Modo guiado", $"Se aplicará lo que has marcado hasta ahora:\n\n{names}", "Aplicar", "Cancelar"))
+            await ApplyAsync();
+    }
+
     [RelayCommand]
     private async Task ApplyAsync()
     {

@@ -52,7 +52,7 @@ public partial class SettingsViewModel : ViewModelBase
     }
 
     [ObservableProperty]
-    private string _appVersion = "1.1.0";
+    private string _appVersion = "1.2.0";
 
     [ObservableProperty]
     private string _frameworkVersion;
@@ -81,6 +81,10 @@ public partial class SettingsViewModel : ViewModelBase
     [RelayCommand]
     private void OpenRepository() =>
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/edisdevv/WindowsOptimizer") { UseShellExecute = true });
+
+    [RelayCommand]
+    private void OpenInstagram() =>
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://instagram.com/edisonlagoss") { UseShellExecute = true });
 
     [RelayCommand]
     private void ToggleTheme()
