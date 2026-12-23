@@ -283,7 +283,7 @@
 
             <!-- Disclaimer -->
             <Border Style="{StaticResource CardStyle}" Background="{DynamicResource WarningBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1">
-                <StackPanel Orientation="Horizontal" Margin="4">
+                <DockPanel Margin="4">
                     <Path Stretch="Uniform" Data="M12,2 C6.5,2 2,6.5 2,12 C2,17.5 6.5,22 12,22 C17.5,22 22,17.5 22,12 C22,6.5 17.5,2 12,2 Z M12,20 C7.6,20 4,16.4 4,12 C4,7.6 7.6,4 12,4 C16.4,4 20,7.6 20,12 C20,16.4 16.4,20 12,20 Z M12,6 C13.6,6 15,7.4 15,9 C15,10.6 13.6,12 12,12 C10.4,12 9,10.6 9,9 C9,7.4 10.4,6 12,6 Z M12,8 C13.1,8 14,8.9 14,10 C14,11.1 13.1,12 12,12 C10.9,12 10,11.1 10,10 C10,8.9 10.9,8 12,8 Z M12,14 C8.7,14 6,16.7 6,20 H24 C24,16.7 21.3,14 18,14 C16.5,14 15.2,14.6 14.2,15.6 L12,14 Z" 
                           Fill="{DynamicResource BrushBlack}" Width="20" Height="20" Margin="0,0,12,0" VerticalAlignment="Top"/>
                     <StackPanel>
@@ -291,7 +291,7 @@
                         <TextBlock Text="Esta aplicación modifica configuraciones del sistema Windows. Úsala bajo tu propia responsabilidad. Siempre crea un punto de restauración antes de aplicar cambios. El autor no se hace responsable de daños al sistema, pérdida de datos o inestabilidad causados por el uso de esta herramienta. LagOS no recopila datos personales, no muestra publicidad y no requiere conexión a Internet." 
                                    Style="{StaticResource TextBlockBodySmall}" Foreground="#CC000000" TextWrapping="Wrap" MaxWidth="800"/>
                     </StackPanel>
-                </StackPanel>
+                </DockPanel>
             </Border>
 
             <!-- Credits -->
