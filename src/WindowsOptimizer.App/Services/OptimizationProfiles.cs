@@ -48,7 +48,7 @@ public static class OptimizationProfiles
     public static readonly OptimizationProfile Gaming = new(
         "Gaming",
         "Máximo rendimiento para jugar: más prioridad a los juegos y menos procesos de fondo.",
-        new[] { "DiagTrack", "DMWappushService", "WerSvc", "MapsBroker", "lfsvc", "Spooler", "PrintNotify", "stisvc", "Fax", "RemoteRegistry", "RetailDemo", "WMPNetworkSvc" },
+        new[] { "DiagTrack", "DMWappushService", "MapsBroker", "lfsvc", "PrintNotify", "stisvc", "Fax", "RemoteRegistry", "RetailDemo", "WMPNetworkSvc" },
         new[]
         {
             new ProfileStep("Plan de energía: Máximo rendimiento",
@@ -86,7 +86,7 @@ public static class OptimizationProfiles
     public static readonly OptimizationProfile Work = new(
         "Trabajo",
         "Equipo tranquilo y sin distracciones, sin tocar impresión ni escritorio remoto.",
-        new[] { "DiagTrack", "DMWappushService", "WerSvc", "MapsBroker", "lfsvc", "Fax", "RemoteRegistry", "RetailDemo", "WMPNetworkSvc", "XblGameSave", "XblAuthManager", "XboxNetApiSvc", "PhoneSvc", "WalletService" },
+        new[] { "DiagTrack", "DMWappushService", "MapsBroker", "lfsvc", "Fax", "RemoteRegistry", "RetailDemo", "WMPNetworkSvc", "XblGameSave", "XblAuthManager", "XboxNetApiSvc", "PhoneSvc", "WalletService" },
         new[]
         {
             new ProfileStep("Plan de energía: Equilibrado",
@@ -112,6 +112,9 @@ public static class OptimizationProfiles
         });
 
     public static IReadOnlyList<OptimizationProfile> All { get; } = new[] { Gaming, Work };
+
+    /// <summary>A step of any profile by its title, for the guided mode.</summary>
+    public static ProfileStep Step(string title) => All.SelectMany(p => p.Steps).First(s => s.Title == title);
 
     private static string[] CdmLines(int v) =>
         new[] { "SubscribedContent-338389Enabled", "SubscribedContent-338388Enabled", "SubscribedContent-310093Enabled", "SubscribedContent-353694Enabled", "SubscribedContent-353696Enabled", "SoftLandingEnabled", "SystemPaneSuggestionsEnabled" }

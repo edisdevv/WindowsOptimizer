@@ -462,3 +462,47 @@ public class EmptyCountToVisibilityConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         => throw new NotSupportedException();
 }
+
+/// <summary>Spanish label of an enum value or history target type; unknown names come back unchanged.</summary>
+public class EnumLabelConverter : IValueConverter
+{
+    public static readonly IReadOnlyDictionary<string, string> Labels = new Dictionary<string, string>
+    {
+        ["Full"] = "Completa",
+        ["Services"] = "Servicios",
+        ["Privacy"] = "Privacidad",
+        ["Created"] = "Creado",
+        ["Failed"] = "Fallido",
+        ["NotSupported"] = "No compatible",
+        ["InsufficientSpace"] = "Sin espacio",
+        ["ServiceStartupTypeChanged"] = "Inicio de servicio",
+        ["ServiceStatusChanged"] = "Estado de servicio",
+        ["PrivacySettingChanged"] = "Privacidad",
+        ["RestorePointCreated"] = "Punto creado",
+        ["BackupCreated"] = "Copia creada",
+        ["BackupRestored"] = "Restauración",
+        ["AppUninstalled"] = "Desinstalación",
+        ["ProfileApplied"] = "Perfil",
+        ["ScheduledTaskRun"] = "Tarea programada",
+        ["SystemTweakChanged"] = "Ajuste",
+        ["User"] = "Usuario",
+        ["Machine"] = "Equipo",
+        ["Both"] = "Ambos",
+        ["App"] = "App",
+        ["Profile"] = "Perfil",
+        ["Service"] = "Servicio",
+        ["Backup"] = "Copia",
+        ["Scheduled"] = "Programador",
+        ["RestorePoint"] = "Punto",
+        ["Startup"] = "Inicio",
+        ["Tweak"] = "Ajuste",
+        ["Guided"] = "Modo guiado",
+        ["StoreApp"] = "App de la Tienda"
+    };
+
+    public static string Label(object? value) => Labels.GetValueOrDefault(value?.ToString() ?? "", value?.ToString() ?? "");
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => Label(value);
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;
+}

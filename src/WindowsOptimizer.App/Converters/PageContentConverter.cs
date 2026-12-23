@@ -23,6 +23,10 @@ public class PageContentConverter : IValueConverter
         {
             var (newView, viewModelType) = page switch
             {
+                NavigationPage.Guided => (new GuidedView(), typeof(GuidedViewModel)),
+                NavigationPage.StoreApps => (new StoreAppsView(), typeof(StoreAppsViewModel)),
+                NavigationPage.Startup => (new StartupView(), typeof(StartupViewModel)),
+                NavigationPage.Tweaks => (new TweaksView(), typeof(TweaksViewModel)),
                 NavigationPage.Profiles => (new ProfilesView(), typeof(ProfilesViewModel)),
                 NavigationPage.Services => ((UserControl)new ServicesView(), typeof(ServicesViewModel)),
                 NavigationPage.Privacy => (new PrivacyView(), typeof(PrivacyViewModel)),

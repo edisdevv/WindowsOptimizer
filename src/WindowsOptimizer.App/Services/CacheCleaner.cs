@@ -30,7 +30,7 @@ public static class CacheCleaner
         return freed;
     });
 
-    private static long DeleteContents(string dir)
+    public static long DeleteContents(string dir)
     {
         long freed = 0;
         if (!Directory.Exists(dir)) return 0;
@@ -39,6 +39,8 @@ public static class CacheCleaner
             foreach (var file in Directory.EnumerateFiles(dir)) freed += TryDelete(file);
             foreach (var sub in Directory.EnumerateDirectories(dir))
             {
+                // A junction or link leads outside the cache: neither follow nor remove it
+                if (new DirectoryInfo(sub).Attributes.HasFlag(FileAttributes.ReparsePoint)) continue; // a vanished folder reads -1: skipped too
                 freed += DeleteContents(sub);
                 try { Directory.Delete(sub); } catch { /* not empty or in use */ }
             }

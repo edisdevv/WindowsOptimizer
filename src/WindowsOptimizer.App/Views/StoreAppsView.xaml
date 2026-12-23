@@ -1,0 +1,83 @@
+<UserControl x:Class="WindowsOptimizer.App.Views.StoreAppsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:WindowsOptimizer.App.Converters"
+             Background="Transparent">
+
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisConverter"/>
+        <conv:NullToVisibilityConverter x:Key="NullToVisConverter"/>
+
+        <DataTemplate x:Key="InstalledTemplate">
+            <Border BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,1,0,0" Padding="0,10">
+                <CheckBox Style="{StaticResource ModernCheckBoxStyle}" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Name}">
+                    <StackPanel Margin="4,0,0,0">
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
+                        <TextBlock Text="{Binding Description}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding Warning}" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding Warning, Converter={StaticResource NullToVisConverter}, ConverterParameter=Invert}"/>
+                    </StackPanel>
+                </CheckBox>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="MissingTemplate">
+            <Border BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,1,0,0" Padding="0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="{Binding Name}" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
+                        <TextBlock Text="{Binding Description}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Padding="16,8" VerticalAlignment="Center" Content="Instalar"
+                            Command="{Binding DataContext.InstallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
+        <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
+            <StackPanel Margin="0,0,0,16">
+                <TextBlock Text="Apps de la Tienda" Style="{StaticResource TextBlockDisplay}"/>
+                <TextBlock Text="Quita las apps que Microsoft trae de fábrica. Puedes volver a instalarlas desde aquí" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextBlockBody}" Margin="0,0,0,12" TextWrapping="Wrap"
+                       Foreground="{DynamicResource AccentPrimary}"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisConverter}}"/>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{Binding Installed.Count, StringFormat='Instaladas ({0})'}" Style="{StaticResource TextBlockTitle}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,12,0,16">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Padding="20,10" Content="Quitar las marcadas" Command="{Binding RemoveCommand}"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="20,10" Margin="8,0,0,0" Content="Marcar las recomendadas" Command="{Binding SelectRecommendedCommand}"/>
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Installed}" ItemTemplate="{StaticResource InstalledTemplate}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{Binding Missing.Count, StringFormat='No instaladas ({0})'}" Style="{StaticResource TextBlockTitle}"/>
+                    <TextBlock Text="«Instalar» abre Microsoft Store. Algunas ya no se publican o son solo para Windows 11." Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,8" TextWrapping="Wrap"/>
+                    <ItemsControl ItemsSource="{Binding Missing}" ItemTemplate="{StaticResource MissingTemplate}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

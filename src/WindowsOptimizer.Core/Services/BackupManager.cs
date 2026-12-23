@@ -109,8 +109,8 @@ public sealed class BackupManager : IBackupManager
 
     public async Task<BackupEntry> CreateFullBackupAsync(string description, CancellationToken ct = default)
     {
-        var servicesBackup = await CreateServicesBackupAsync($"Full: {description}", null, ct);
-        var privacyBackup = await CreatePrivacyBackupAsync($"Full: {description}", ct);
+        var servicesBackup = await CreateServicesBackupAsync($"Completa: {description}", null, ct);
+        var privacyBackup = await CreatePrivacyBackupAsync($"Completa: {description}", ct);
 
         var backupId = Guid.NewGuid().ToString("N")[..12];
         var fileName = $"full_{backupId}.json";
@@ -294,10 +294,12 @@ public sealed class BackupManager : IBackupManager
     public async Task<BackupEntry> ImportBackupAsync(string filePath, CancellationToken ct = default)
     {
         var json = await File.ReadAllTextAsync(filePath, ct);
-        var exportData = JsonSerializer.Deserialize<ExportBackupData>(json, JsonOptions);
+        ExportBackupData? exportData;
+        try { exportData = JsonSerializer.Deserialize<ExportBackupData>(json, JsonOptions); }
+        catch (JsonException) { exportData = null; }
         
         if (exportData?.Backup == null || string.IsNullOrEmpty(exportData.Content))
-            throw new InvalidDataException("Archivo de backup inválido o sin datos");
+            throw new InvalidDataException("El archivo no es una copia de seguridad de LagOS.");
 
         // Ids are always regenerated, so an import never overwrites an existing backup
         var type = exportData.Backup.Type;
@@ -352,7 +354,7 @@ public sealed class BackupManager : IBackupManager
             }
         }
 
-        if (!File.Exists(filePath)) return (0, 0);
+        if (!File.Exists(filePath)) return (0, 1); // a missing part is a failure, not an empty one
 
         var data = JsonSerializer.Deserialize<ServicesBackupData>(await File.ReadAllTextAsync(filePath, ct), JsonOptions);
         if (data == null) return (0, 0);
@@ -384,7 +386,7 @@ public sealed class BackupManager : IBackupManager
             }
         }
 
-        if (!File.Exists(filePath)) return (0, 0);
+        if (!File.Exists(filePath)) return (0, 1); // a missing part is a failure, not an empty one
 
         var data = JsonSerializer.Deserialize<PrivacyBackupData>(await File.ReadAllTextAsync(filePath, ct), JsonOptions);
         if (data == null) return (0, 0);

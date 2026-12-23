@@ -34,7 +34,7 @@ public sealed class AppUninstaller
     private static readonly HashSet<string> Protected = new(StringComparer.OrdinalIgnoreCase)
     {
         "Microsoft", "Windows", "Windows NT", "Common Files", "Microsoft Shared", "Programs", "Packages",
-        "Temp", "WindowsApps", "Classes", "Policies", "Internet Explorer", "Windows Defender", "Microsoft.NET"
+        "Temp", "WindowsApps", "Classes", "Policies", "Internet Explorer", "Windows Defender", "Microsoft.NET", ".minecraft"
     };
 
     public IReadOnlyList<InstalledApp> GetInstalledApps()
@@ -92,20 +92,22 @@ public sealed class AppUninstaller
         var files = new List<string>();
         var keys = new List<(RegistryHive, RegistryView, string)>();
 
-        // Many apps don't fill InstallLocation; the folder of their uninstaller is then the best hint
-        var location = app.InstallLocation;
-        if (location == null)
-        {
-            var (uexe, _) = SplitCommand(app.UninstallString);
-            if (Path.IsPathRooted(uexe)) location = Path.GetDirectoryName(uexe);
-        }
+        var others = (allApps ?? Array.Empty<InstalledApp>())
+            .Where(o => o.KeyName != app.KeyName || o.RegistryHive != app.RegistryHive)
+            // Both folders: a game can be installed elsewhere and still keep its uninstaller in a shared one
+            .SelectMany(o => new[] { Normalize(o.InstallLocation), Normalize(Path.GetDirectoryName(SplitCommand(o.UninstallString).Exe)) })
+            .OfType<string>().ToList();
+        bool Shared(string path) => Normalize(path) is { } p && others.Any(o => o.StartsWith(p, StringComparison.OrdinalIgnoreCase));
+
+        // With "://" in the arguments the exe is a launcher (Steam, Epic), not the app's own uninstaller
+        var location = app.InstallLocation == null && SplitCommand(app.UninstallString).Args.Contains("://") ? null : FolderOf(app);
+        if (location != null && Shared(location)) location = null;
+        location = location?.TrimEnd('\\');
 
         var names = new List<string> { Sanitize(app.Name) };
-        if (location != null)
-        {
-            var leaf = Path.GetFileName(location.TrimEnd('\\', '/'));
-            if (!string.IsNullOrWhiteSpace(leaf)) names.Add(leaf);
-        }
+        // A leaf that is part of the publisher's name ("Intel") belongs to the whole vendor
+        var leaf = Path.GetFileName(location) ?? "";
+        if (app.Publisher.Contains(leaf, StringComparison.OrdinalIgnoreCase)) leaf = "";
         // "7-Zip 26.05 (x64 edition)" -> "7-Zip": folders rarely carry version/arch. Skipped when another
         // installed app shares the short name (e.g. several versions of one product) so a sibling's folder is safe.
         var shortName = ShortName(app.Name);
@@ -113,7 +115,16 @@ public sealed class AppUninstaller
             && !(allApps ?? Array.Empty<InstalledApp>()).Any(o => o.KeyName != app.KeyName && ShortName(o.Name).Equals(shortName, StringComparison.OrdinalIgnoreCase)))
             names.Add(shortName);
 
-        names = names.Where(n => n.Length >= 3 && !Protected.Contains(n)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        bool Usable(string n) => n.Length >= 3 && !Protected.Contains(n);
+        names = names.Where(Usable).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        // The leaf of the install folder is only searched in the data folders, never among the programs
+        var dataNames = Usable(leaf) ? names.Append(leaf).Distinct(StringComparer.OrdinalIgnoreCase).ToList() : names;
+        var dataRoots = new[]
+        {
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData)
+        };
 
         var publisher = Sanitize(app.Publisher);
         var useVendor = publisher.Length >= 3 && !Protected.Contains(publisher);
@@ -122,13 +133,13 @@ public sealed class AppUninstaller
 
         void AddFolder(string path)
         {
-            if (!IsSafeFolder(path, roots) || folders.ContainsKey(path) || !Directory.Exists(path)) return;
+            if (!IsSafeFolder(path, roots) || folders.ContainsKey(path) || !Directory.Exists(path) || Shared(path)) return;
             folders[path] = DirSize(path);
         }
 
-        if (location != null) AddFolder(Path.GetFullPath(location.TrimEnd('\\', '/')));
+        if (location != null) AddFolder(location);
         foreach (var root in roots)
-            foreach (var n in names)
+            foreach (var n in dataRoots.Contains(root) ? dataNames : names)
             {
                 AddFolder(Path.Combine(root, n));
                 if (useVendor) AddFolder(Path.Combine(root, publisher, n));
@@ -147,12 +158,12 @@ public sealed class AppUninstaller
             var lnk = Path.Combine(dir, Sanitize(app.Name) + ".lnk");
             if (File.Exists(lnk)) files.Add(lnk);
             var folder = Path.Combine(dir, Sanitize(app.Name));
-            if (dir.Contains("Programs", StringComparison.OrdinalIgnoreCase) && Directory.Exists(folder) && !Protected.Contains(Sanitize(app.Name)))
+            if (dir.Contains("Programs", StringComparison.OrdinalIgnoreCase) && Directory.Exists(folder) && Usable(Sanitize(app.Name)) && !Shared(folder))
                 folders[folder] = DirSize(folder);
         }
 
         // Registry settings the app keeps under its own name
-        foreach (var n in names)
+        foreach (var n in dataNames)
         {
             var subs = new List<string> { $@"SOFTWARE\{n}" };
             if (useVendor) subs.Add($@"SOFTWARE\{publisher}\{n}");
@@ -276,6 +287,20 @@ public sealed class AppUninstaller
         return ("cmd.exe", $"/c start \"\" {command}"); // protocol handlers such as steam://uninstall/...
     }
 
+    private static string? FolderOf(InstalledApp app) =>
+        Normalize(app.InstallLocation ?? Path.GetDirectoryName(SplitCommand(app.UninstallString).Exe));
+
+    /// <summary>Full path ending in '\', or null when the registry value is not a usable absolute path.</summary>
+    private static string? Normalize(string? path)
+    {
+        try
+        {
+            path = path?.Trim().Trim('"');
+            return string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path) ? null : Path.GetFullPath(path).TrimEnd('\\') + "\\";
+        }
+        catch (Exception) { return null; }
+    }
+
     private static List<string> GetRoots() => new[]
     {
         Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
@@ -293,7 +318,8 @@ public sealed class AppUninstaller
         return Sanitize(n);
     }
 
-    private static string Sanitize(string s) => string.Concat(s.Where(c => !Path.GetInvalidFileNameChars().Contains(c))).Trim();
+    // Windows ignores trailing dots and spaces, so "..." would name the parent folder
+    private static string Sanitize(string s) => string.Concat(s.Where(c => !Path.GetInvalidFileNameChars().Contains(c))).Trim().TrimEnd('.', ' ');
 
     /// <summary>Must sit strictly inside one of the known app-data roots and not be a shared/system folder.</summary>
     private static bool IsSafeFolder(string path, IEnumerable<string> roots)

@@ -67,5 +67,6 @@ public enum ChangeType
     BackupRestored,
     AppUninstalled,
     ProfileApplied,
-    ScheduledTaskRun
+    ScheduledTaskRun,
+    SystemTweakChanged
 }

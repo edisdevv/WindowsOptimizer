@@ -15,10 +15,10 @@
                     <TextBlock Text="{Binding Status}" Style="{StaticResource TextBlockBody}" Foreground="{DynamicResource AccentPrimary}" TextWrapping="Wrap" Margin="0,0,0,12"/>
 
                     <StackPanel Orientation="Horizontal">
-                        <ComboBox Style="{StaticResource ModernComboBoxStyle}" Width="180" VerticalAlignment="Center"
+                        <ComboBox Style="{StaticResource ModernComboBoxStyle}" AutomationProperties.Name="Frecuencia" Width="180" VerticalAlignment="Center"
                                   ItemsSource="{Binding DataContext.Frequencies, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                   SelectedItem="{Binding Frequency, Mode=TwoWay}"/>
-                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Width="80" Margin="8,0,0,0" VerticalAlignment="Center"
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" AutomationProperties.Name="Hora" Width="80" Margin="8,0,0,0" VerticalAlignment="Center"
                                  Text="{Binding Time, UpdateSourceTrigger=PropertyChanged}" ToolTip="Hora (HH:mm)"/>
                         <Button Style="{StaticResource PrimaryButtonStyle}" Padding="20,10" Margin="8,0,0,0" Content="Programar"
                                 Command="{Binding DataContext.ScheduleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"

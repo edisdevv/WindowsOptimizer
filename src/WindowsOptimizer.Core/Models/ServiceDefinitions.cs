@@ -628,6 +628,78 @@ public static class KnownServices
             ServiceRecommendation.SetToManual,
             "No usas dispositivos domóticos AllJoyn."
         ),
+        new(
+            "wisvc",
+            "Windows Insider Service",
+            "Gestiona las versiones preliminares de Windows (programa Insider).",
+            ServiceOptimizationCategory.SafeToDisable,
+            ServiceRecommendation.Disable,
+            "No participas en el programa Windows Insider."
+        ),
+        new(
+            "NetTcpPortSharing",
+            "Net.Tcp Port Sharing Service",
+            "Comparte puertos TCP entre programas .NET. Windows lo trae desactivado.",
+            ServiceOptimizationCategory.SafeToDisable,
+            ServiceRecommendation.Disable,
+            "Casi ningún programa lo usa."
+        ),
+        new(
+            "diagnosticshub.standardcollector.service",
+            "Diagnostics Hub Standard Collector",
+            "Recoge datos de rendimiento para Visual Studio y otras herramientas de diagnóstico.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "Solo hace falta para medir programas con herramientas de desarrollo."
+        ),
+        new(
+            "FontCache3.0.0.0",
+            "WPF Font Cache 3.0.0.0",
+            "Guarda en caché las fuentes de los programas WPF antiguos.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "Solo lo usan programas antiguos; arranca solo cuando hace falta."
+        ),
+        new(
+            "whesvc",
+            "Windows Health and Optimized Experiences",
+            "Supervisa el estado del equipo y ajusta su experiencia en Windows 11.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "Windows funciona sin él; arranca solo cuando hace falta."
+        ),
+        new(
+            "ShellHWDetection",
+            "Shell Hardware Detection",
+            "Abre la reproducción automática al conectar un USB, una cámara o un disco.",
+            ServiceOptimizationCategory.NotRecommended,
+            ServiceRecommendation.KeepAsIs,
+            "Sin él no aparece la reproducción automática al conectar dispositivos."
+        ),
+        new(
+            "DPS",
+            "Diagnostic Policy Service",
+            "Detecta problemas de Windows y permite solucionarlos.",
+            ServiceOptimizationCategory.NotRecommended,
+            ServiceRecommendation.KeepAsIs,
+            "Sin él fallan los solucionadores de problemas y el uso de datos de red."
+        ),
+        new(
+            "WdiServiceHost",
+            "Diagnostic Service Host",
+            "Ejecuta diagnósticos para el servicio de directivas de diagnóstico.",
+            ServiceOptimizationCategory.NotRecommended,
+            ServiceRecommendation.KeepAsIs,
+            "Lo necesitan los solucionadores de problemas de Windows."
+        ),
+        new(
+            "WdiSystemHost",
+            "Diagnostic System Host",
+            "Ejecuta diagnósticos con permisos de sistema.",
+            ServiceOptimizationCategory.NotRecommended,
+            ServiceRecommendation.KeepAsIs,
+            "Lo necesitan los solucionadores de problemas de Windows."
+        ),
     };
 
     public static ServiceDefinition? GetDefinition(string serviceName)

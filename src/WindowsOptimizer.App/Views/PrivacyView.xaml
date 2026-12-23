@@ -19,6 +19,16 @@
 
     <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
         <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
             <!-- Header -->
             <StackPanel Margin="0,0,0,24">
                 <DockPanel LastChildFill="True">
@@ -54,6 +64,10 @@
                     </Button>
                 </StackPanel>
             </StackPanel>
+
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextBlockBody}" Margin="0,0,0,12" TextWrapping="Wrap"
+                       Foreground="{DynamicResource AccentPrimary}"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisConverter}}"/>
 
             <!-- Stats Summary -->
             <Grid Margin="0,0,0,16">
@@ -102,12 +116,12 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <ComboBox Grid.Column="0" Style="{StaticResource ModernComboBoxStyle}" 
+                    <ComboBox Grid.Column="0" Style="{StaticResource ModernComboBoxStyle}" AutomationProperties.Name="Categoría" 
                               ItemsSource="{Binding Categories}" 
                               SelectedItem="{Binding CurrentCategory}"
                               Width="200" Margin="0,0,12,0"/>
 
-                    <TextBox Grid.Column="1" Style="{StaticResource ModernTextBoxStyle}"
+                    <TextBox Grid.Column="1" Style="{StaticResource ModernTextBoxStyle}" AutomationProperties.Name="Buscar configuraciones" ToolTip="Buscar configuraciones"
                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              VerticalAlignment="Center"/>
                 </Grid>
@@ -147,7 +161,7 @@
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,2">
-                                            <ToggleButton Style="{StaticResource SwitchStyle}"
+                                            <ToggleButton Style="{StaticResource SwitchStyle}" AutomationProperties.Name="{Binding Name}"
                                                           IsChecked="{Binding CurrentValue, Mode=OneWay}"
                                                           Command="{Binding DataContext.ToggleSettingCommand, RelativeSource={RelativeSource AncestorType=ListView}}"
                                                           CommandParameter="{Binding}"
@@ -178,7 +192,7 @@
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center" Margin="4,2">
-                                            <TextBlock Text="{Binding Scope}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" HorizontalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Scope, Converter={StaticResource EnumLabelConverter}}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" HorizontalAlignment="Center"/>
                                         </StackPanel>
                                     </DataTemplate>
                                 </GridViewColumn.CellTemplate>
@@ -235,7 +249,7 @@
                         <TextBlock Grid.Row="2" Grid.Column="0" Text="Clave de registro:" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
                         <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource TextBlockBody}" FontFamily="{StaticResource FontFamilyMonospace}" Margin="12,0,0,8" TextWrapping="Wrap">
                             <TextBlock.Text>
-                                <MultiBinding StringFormat="\{0\}\{1}">
+                                <MultiBinding StringFormat="{}{0}\{1}">
                                     <Binding Path="SelectedSetting.RegistryPath"/>
                                     <Binding Path="SelectedSetting.RegistryValueName"/>
                                 </MultiBinding>

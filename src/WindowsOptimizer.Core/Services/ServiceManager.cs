@@ -221,7 +221,7 @@ public sealed class ServiceManager : IServiceManager
         }
 
         var validation = await ValidateServiceModificationAsync(serviceName, ServiceStartupType.Disabled, ct);
-        if (!validation.Success && validation.Message.Contains("crítico"))
+        if (!validation.Success && CriticalServices.Contains(serviceName))
         {
             return validation;
         }
@@ -364,7 +364,8 @@ public sealed class ServiceManager : IServiceManager
         }
 
         var definition = KnownServices.GetDefinition(serviceName);
-        if (definition?.Category == ServiceOptimizationCategory.NotRecommended)
+        // Only disabling is refused: a backup must be able to put these back
+        if (targetStartupType == ServiceStartupType.Disabled && definition?.Category == ServiceOptimizationCategory.NotRecommended)
         {
             return new ServiceOperationResult(false, serviceName, 
                 $"No se recomienda modificar '{serviceName}': {definition.RecommendationReason}");

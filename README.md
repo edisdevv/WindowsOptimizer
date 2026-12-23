@@ -66,7 +66,7 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 
 - **Windows SmartScreen:** el ejecutable no está firmado digitalmente, así que Windows puede mostrar "editor desconocido". Pulsa "Más información" → "Ejecutar de todas formas". Puedes compilarlo tú mismo desde el código fuente.
 - **Compatibilidad:** compatible con Windows 10.
-- **Pruebas:** no hay pruebas automáticas todavía; la app se ha comprobado manualmente. Crea siempre un punto de restauración antes de aplicar cambios.
+- **Pruebas:** las pruebas automáticas cubren los ajustes, el inicio, el modo guiado y la traducción; el resto se ha comprobado manualmente. Crea siempre un punto de restauración antes de aplicar cambios.
 
 ## Arquitectura
 
@@ -115,6 +115,25 @@ WindowsOptimizer/
 - LagOS siempre se abre como administrador (Windows muestra el aviso de UAC al iniciarla)
 - Corrección: servicios con la clave del registro protegida (por ejemplo TrkWks) ya se pueden desactivar y reactivar
 
+## Novedades (sin publicar)
+
+- **Modo guiado**: 15 preguntas; nada cambia hasta aceptar el resumen
+- **Apps de la Tienda**: quita las apps de fábrica y vuelve a instalarlas
+- **Inicio de Windows**: activa o desactiva los programas que se abren al encender
+- **Ajustes avanzados**: IA y Widgets, debloat de Edge/Brave/OneDrive, telemetría, barra de tareas e Inicio, apariencia, Explorador, sistema y energía (hibernación, suspensión, almacenamiento reservado, WPBT, copia del registro…), rendimiento y juegos, drivers, red, DNS y características de Windows. Al apagar un ajuste vuelve el valor anterior
+- **Ajustes avanzados, buscador y archivo**: busca un ajuste por palabras, exporta los que tienes encendidos e impórtalos en otro equipo. Importar solo enciende ajustes y antes muestra la lista
+- **DNS más rápido**: mide cuatro servidores DNS y te dice cuál responde antes
+- **Servicios**: 9 servicios más en el catálogo
+- **Inglés**: la app sigue el idioma de Windows; se cambia en Configuración → Idioma
+- **Herramientas**: limpieza de disco, restablecer Windows Update y AutoLogon
+- **Programas**: catálogo ampliado a 169, con buscador
+- Corrección: al desinstalar ya no se borran carpetas compartidas con otros programas (Steam, Office, .minecraft)
+- Corrección: limpiar la caché ya no sigue enlaces ni uniones de carpetas
+- Corrección: apagar el ajuste del perfil de PowerShell conserva tus tildes y la codificación del archivo
+- Corrección: los mensajes largos tienen barra de desplazamiento y los botones siempre se ven
+- Corrección: los lectores de pantalla ya dicen el nombre de botones, interruptores y buscadores
+- Corrección: las páginas se bloquean mientras trabajan y avisan si no logran cargar
+
 ## Compilación
 
 ```bash
@@ -146,7 +165,7 @@ Los datos se almacenan en `%LOCALAPPDATA%\WindowsOptimizer\`:
 - ✅ Lista de servicios críticos protegidos (RPC, Defender, Update, Audio, Red, etc.)
 - ✅ Validación antes de modificar cualquier servicio
 - ✅ Rollback completo desde copias de seguridad
-- ✅ Sin telemetría propia ni conexiones de red. Los únicos comandos externos son los de Herramientas (SFC, DISM, netsh, winget), que tú lanzas y ves en una consola, los de Perfiles (PowerShell, reg, powercfg), que puedes leer en la propia sección antes de aplicarlos, y las tareas que tú programas en el Programador (carpeta LagOS del Programador de tareas de Windows)
+- ✅ Sin telemetría propia. LagOS no se conecta a la red por su cuenta, solo cuando tú lo pides: "Buscar el DNS más rápido" (mide Cloudflare, Google, Quad9 y OpenDNS), instalar programas o apps, y las reparaciones o características que Windows descarga. Los únicos comandos externos son los de Herramientas (SFC, DISM, netsh, winget), que tú lanzas y ves en una consola, los de Perfiles (PowerShell, reg, powercfg), que puedes leer en la propia sección antes de aplicarlos, los de Ajustes avanzados, Modo guiado y Apps de la Tienda (PowerShell), que se ejecutan al cambiar un ajuste o quitar una app, y las tareas que tú programas en el Programador (carpeta LagOS del Programador de tareas de Windows)
 
 ## Categorías de Servicios
 
@@ -181,12 +200,12 @@ Los datos se almacenan en `%LOCALAPPDATA%\WindowsOptimizer\`:
 - [x] Historial de cambios
 
 ### Próximas versiones
-- [ ] Optimizador de inicio (Task Manager startup)
+- [x] Optimizador de inicio (Task Manager startup)
 - [x] Perfiles de optimización (Gaming, Trabajo)
 - [x] Programador de tareas automático
 - [ ] Exportar/importar perfiles
 - [ ] Línea de comandos (CLI) completa (ya existe `LagOS.exe --auto cache|restorepoint`)
-- [ ] Tests unitarios e integración
+- [x] Tests de ajustes, inicio y modo guiado (`dotnet test tests/WindowsOptimizer.Tests`)
 
 ## Licencia
 

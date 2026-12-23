@@ -1,5 +1,6 @@
 namespace WindowsOptimizer.App.ViewModels;
 
+using WindowsOptimizer.App.Converters;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
@@ -70,7 +71,7 @@ public partial class RestoreViewModel : ViewModelBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error loading restore view");
-            StatusMessage = "Error al cargar datos";
+            await _dialog.ShowErrorAsync("Error", $"No se pudieron cargar los datos: {ex.Message}");
         }
         finally
         {
@@ -84,7 +85,7 @@ public partial class RestoreViewModel : ViewModelBase
         Backups.Clear();
         foreach (var b in backups)
         {
-            Backups.Add(b);
+            Backups.Add(b with { CreatedAt = b.CreatedAt.ToLocalTime() }); // stored in UTC
         }
     }
 
@@ -100,11 +101,11 @@ public partial class RestoreViewModel : ViewModelBase
 
     private async Task LoadChangeLogAsync()
     {
-        var entries = await _changeLog.GetChangeLogAsync(LogSince, LogLimit);
+        var entries = await _changeLog.GetChangeLogAsync(LogSince?.ToUniversalTime(), LogLimit);
         ChangeLogEntries.Clear();
         foreach (var e in entries)
         {
-            ChangeLogEntries.Add(e);
+            ChangeLogEntries.Add(e with { Timestamp = e.Timestamp.ToLocalTime() });
         }
     }
 
@@ -152,7 +153,7 @@ public partial class RestoreViewModel : ViewModelBase
         var confirm = await _dialog.ShowConfirmationAsync(
             "Restaurar copia",
             $"¿Restaurar la copia de seguridad '{backup.Id}'?\n\n" +
-            $"Tipo: {backup.Type}\n" +
+            $"Tipo: {EnumLabelConverter.Label(backup.Type)}\n" +
             $"Fecha: {backup.CreatedAt:yyyy-MM-dd HH:mm}\n" +
             $"Elementos: {backup.ItemsCount}\n\n" +
             "Esto revertirá los cambios a su estado anterior.",
@@ -174,8 +175,9 @@ public partial class RestoreViewModel : ViewModelBase
                     TargetName: backup.Id,
                     TargetType: "Backup",
                     PreviousValue: "",
-                    NewValue: $"Restored {result.RestoredItemsCount} items",
+                    NewValue: $"{result.RestoredItemsCount} elementos restaurados",
                     WasSuccessful: true));
+                await LoadChangeLogAsync();
 
                 await _dialog.ShowInfoAsync("Éxito", 
                     $"Restauración completada:\n" +
@@ -245,7 +247,7 @@ public partial class RestoreViewModel : ViewModelBase
 
         var dialog = new SaveFileDialog
         {
-            Title = "Exportar copia de seguridad",
+            Title = Lang.T("Exportar copia de seguridad"),
             Filter = "LagOS Backup (*.wobackup)|*.wobackup|JSON (*.json)|*.json",
             FileName = $"WindowsOptimizer_{backup.Type}_{backup.Id}.wobackup"
         };
@@ -275,7 +277,7 @@ public partial class RestoreViewModel : ViewModelBase
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Importar copia de seguridad",
+            Title = Lang.T("Importar copia de seguridad"),
             Filter = "LagOS Backup (*.wobackup)|*.wobackup|JSON (*.json)|*.json"
         };
 
@@ -287,7 +289,7 @@ public partial class RestoreViewModel : ViewModelBase
                 var backup = await _backupManager.ImportBackupAsync(dialog.FileName);
                 await _dialog.ShowInfoAsync("Éxito", 
                     $"Copia importada: {backup.Id}\n" +
-                    $"Tipo: {backup.Type}\n" +
+                    $"Tipo: {EnumLabelConverter.Label(backup.Type)}\n" +
                     $"Elementos: {backup.ItemsCount}");
                 await LoadBackupsAsync();
             }
@@ -342,6 +344,7 @@ public partial class RestoreViewModel : ViewModelBase
                 NewValue: $"Seq {point.SequenceNumber}",
                 WasSuccessful: ok,
                 ErrorMessage: ok ? null : message));
+            await LoadChangeLogAsync();
 
             if (ok) await _dialog.ShowInfoAsync("Restauración programada", message);
             else await _dialog.ShowErrorAsync("No se pudo restaurar", message);
@@ -383,6 +386,7 @@ public partial class RestoreViewModel : ViewModelBase
                     PreviousValue: "",
                     NewValue: description,
                     WasSuccessful: true));
+                await LoadChangeLogAsync();
 
                 await _dialog.ShowInfoAsync("Éxito", 
                     "Windows aceptó la creación del punto de restauración.\n" +

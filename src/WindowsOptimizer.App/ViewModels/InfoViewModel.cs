@@ -37,6 +37,8 @@ public partial class InfoViewModel : ViewModelBase
     [ObservableProperty] private string _diskDetail = "";
     [ObservableProperty] private string _otherDrives = "";
 
+    private bool _visible;
+
     public InfoViewModel(ILogger<InfoViewModel> logger) : base(logger)
     {
         _timer.Tick += async (_, _) => await ReadAsync();
@@ -45,6 +47,7 @@ public partial class InfoViewModel : ViewModelBase
     /// <summary>Called when the page becomes visible.</summary>
     public async void Start()
     {
+        _visible = true;
         if (!_namesLoaded)
         {
             _namesLoaded = true;
@@ -55,11 +58,11 @@ public partial class InfoViewModel : ViewModelBase
             DiskName = names.Disk;
         }
         await ReadAsync();
-        _timer.Start();
+        if (_visible) _timer.Start(); // Stop() may have run while we were awaiting
     }
 
     /// <summary>Called when the page is hidden, so nothing is polled in the background.</summary>
-    public void Stop() => _timer.Stop();
+    public void Stop() { _visible = false; _timer.Stop(); }
 
     private async Task ReadAsync()
     {

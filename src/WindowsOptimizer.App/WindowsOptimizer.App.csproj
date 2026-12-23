@@ -38,6 +38,7 @@
   <ItemGroup>
     <Resource Include="Assets\**" />
     <Resource Include="Styles\**" />
+    <EmbeddedResource Include="Languages\en.json" LogicalName="en.json" WithCulture="false" />
   </ItemGroup>
 
   <ItemGroup>

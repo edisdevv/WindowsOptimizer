@@ -44,6 +44,10 @@ public partial class App : Application
         // A failing button must report the error, never close the app
         DispatcherUnhandledException += OnUnhandledException;
 
+        Lang.Use(WindowsOptimizer.App.Properties.Settings.Default.Language);
+        Lang.TranslateScreens();
+        Lang.NameButtons();
+
         // Lists sit inside scrollable pages and would otherwise swallow the mouse wheel
         EventManager.RegisterClassHandler(typeof(ListView), UIElement.PreviewMouseWheelEvent,
             new MouseWheelEventHandler(ForwardMouseWheel));
@@ -58,9 +62,16 @@ public partial class App : Application
                 services.AddSingleton<IThemeService, ThemeService>();
                 services.AddSingleton<IAdminRightsChecker, AdminRightsChecker>();
 
+                services.AddSingleton<TweakEngine>(_ => new TweakEngine());
+                services.AddSingleton<StartupManager>(_ => new StartupManager());
+
                 services.AddTransient<MainViewModel>();
                 services.AddTransient<DashboardViewModel>();
+                services.AddTransient<GuidedViewModel>();
                 services.AddTransient<ProfilesViewModel>();
+                services.AddTransient<StoreAppsViewModel>();
+                services.AddTransient<StartupViewModel>();
+                services.AddTransient<TweaksViewModel>();
                 services.AddTransient<ServicesViewModel>();
                 services.AddTransient<PrivacyViewModel>();
                 services.AddTransient<RestoreViewModel>();
@@ -110,6 +121,14 @@ public partial class App : Application
         _host?.Dispose();
         ReleaseSingleInstance();
         base.OnExit(e);
+    }
+
+    /// <summary>Opens the app again, with the same rights, and closes this instance.</summary>
+    public static void Restart()
+    {
+        ReleaseSingleInstance();
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true });
+        Current.Shutdown();
     }
 
     /// <summary>Relaunches elevated and closes this instance. Stays open if UAC is cancelled.</summary>
@@ -173,7 +192,7 @@ public partial class App : Application
     {
         e.Handled = true;
         Services?.GetService<ILogger<App>>()?.LogError(e.Exception, "Unhandled UI exception");
-        MessageBox.Show($"No se pudo completar la acción:\n\n{e.Exception.Message}", "LagOS",
+        MessageBox.Show(Lang.T($"No se pudo completar la acción:\n\n{e.Exception.Message}"), "LagOS",
             MessageBoxButton.OK, MessageBoxImage.Error);
     }
 

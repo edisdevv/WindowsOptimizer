@@ -19,6 +19,16 @@
 
     <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
         <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
             <!-- Header -->
             <DockPanel Margin="0,0,0,24" LastChildFill="True">
                 <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PrimaryButtonStyle}" Command="{Binding RefreshCommand}"
@@ -34,6 +44,10 @@
                     <TextBlock Text="Gestiona copias de seguridad, puntos de restauración y historial de cambios" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
                 </StackPanel>
             </DockPanel>
+
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextBlockBody}" Margin="0,0,0,12" TextWrapping="Wrap"
+                       Foreground="{DynamicResource AccentPrimary}"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisConverter}}"/>
 
             <!-- Tabs -->
             <TabControl Style="{StaticResource ModernTabControlStyle}" Margin="0,0,0,16">
@@ -78,12 +92,12 @@
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Tipo" Width="80">
+                                        <GridViewColumn Header="Tipo" Width="100">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Border Background="{Binding Type, Converter={StaticResource BackupTypeToBrushConverter}}" 
                                                             CornerRadius="{StaticResource CornerRadiusFull}" Padding="6,2" HorizontalAlignment="Left" Margin="4,2">
-                                                        <TextBlock Text="{Binding Type}" Style="{StaticResource TextBlockCaption}" FontWeight="Medium" Foreground="White"/>
+                                                        <TextBlock Text="{Binding Type, Converter={StaticResource EnumLabelConverter}}" Style="{StaticResource TextBlockCaption}" FontWeight="Medium" Foreground="White"/>
                                                     </Border>
                                                 </DataTemplate>
                                             </GridViewColumn.CellTemplate>
@@ -214,7 +228,7 @@
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Descripción" Width="360">
+                                        <GridViewColumn Header="Descripción" Width="310">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding Description}" Style="{StaticResource TextBlockBody}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="4,2"/>
@@ -230,12 +244,12 @@
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Estado" Width="100">
+                                        <GridViewColumn Header="Estado" Width="120">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Border Background="{Binding Status, Converter={StaticResource RestorePointStatusToBrushConverter}}" 
                                                             CornerRadius="{StaticResource CornerRadiusFull}" Padding="6,2" HorizontalAlignment="Left" Margin="4,2">
-                                                        <TextBlock Text="{Binding Status}" Style="{StaticResource TextBlockCaption}" FontWeight="Medium" Foreground="White"/>
+                                                        <TextBlock Text="{Binding Status, Converter={StaticResource EnumLabelConverter}}" Style="{StaticResource TextBlockCaption}" FontWeight="Medium" Foreground="White"/>
                                                     </Border>
                                                 </DataTemplate>
                                             </GridViewColumn.CellTemplate>
@@ -275,9 +289,9 @@
                         <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12" Padding="12">
                             <WrapPanel>
                                 <TextBlock Text="Desde:" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <DatePicker SelectedDate="{Binding LogSince}" Foreground="Black" Background="White" Width="140" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                <DatePicker AutomationProperties.Name="Desde" SelectedDate="{Binding LogSince}" Foreground="Black" Background="White" Width="140" Margin="0,0,16,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="Límite:" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" VerticalAlignment="Center" Margin="16,0,8,0"/>
-                                <ComboBox Style="{StaticResource ModernComboBoxStyle}" Width="100" Margin="0,0,16,0" VerticalAlignment="Center"
+                                <ComboBox AutomationProperties.Name="Límite" Style="{StaticResource ModernComboBoxStyle}" Width="100" Margin="0,0,16,0" VerticalAlignment="Center"
                                           ItemsSource="{Binding LogLimits}" SelectedItem="{Binding LogLimit}"/>
                                 <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshLogsCommand}"
                                         Padding="16,8" Margin="0,0,12,0">
@@ -304,20 +318,20 @@
                                       SelectionMode="Single">
                                 <ListView.View>
                                     <GridView ColumnHeaderContainerStyle="{StaticResource ModernGridViewColumnHeaderStyle}">
-                                        <GridViewColumn Header="Fecha" Width="150">
+                                        <GridViewColumn Header="Fecha" Width="145">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <TextBlock Text="{Binding Timestamp, StringFormat='yyyy-MM-dd HH:mm:ss'}" Style="{StaticResource TextBlockBodySmall}" FontFamily="{StaticResource FontFamilyMonospace}" VerticalAlignment="Center" Margin="4,2"/>
+                                                    <TextBlock Text="{Binding Timestamp, StringFormat='yyyy-MM-dd HH:mm'}" Style="{StaticResource TextBlockBodySmall}" FontFamily="{StaticResource FontFamilyMonospace}" VerticalAlignment="Center" Margin="4,2"/>
                                                 </DataTemplate>
                                             </GridViewColumn.CellTemplate>
                                         </GridViewColumn>
 
-                                        <GridViewColumn Header="Tipo" Width="180">
+                                        <GridViewColumn Header="Tipo" Width="140">
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Border Background="{Binding Type, Converter={StaticResource ChangeTypeToBrushConverter}}" 
                                                             CornerRadius="{StaticResource CornerRadiusFull}" Padding="6,2" HorizontalAlignment="Left" Margin="4,2">
-                                                        <TextBlock Text="{Binding Type}" Style="{StaticResource TextBlockCaption}" FontWeight="Medium" Foreground="White"/>
+                                                        <TextBlock Text="{Binding Type, Converter={StaticResource EnumLabelConverter}}" Style="{StaticResource TextBlockCaption}" FontWeight="Medium" Foreground="White"/>
                                                     </Border>
                                                 </DataTemplate>
                                             </GridViewColumn.CellTemplate>
@@ -327,7 +341,7 @@
                                             <GridViewColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,2">
-                                                        <TextBlock Text="{Binding TargetType}" Style="{StaticResource TextBlockBodySmall}" FontWeight="Medium" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,0,6,0"/>
+                                                        <TextBlock Text="{Binding TargetType, Converter={StaticResource EnumLabelConverter}}" Style="{StaticResource TextBlockBodySmall}" FontWeight="Medium" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,0,6,0"/>
                                                         <TextBlock Text="{Binding TargetName}" Style="{StaticResource TextBlockBodySmall}" FontFamily="{StaticResource FontFamilyMonospace}"/>
                                                     </StackPanel>
                                                 </DataTemplate>

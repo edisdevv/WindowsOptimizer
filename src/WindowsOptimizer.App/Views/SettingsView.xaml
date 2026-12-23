@@ -48,7 +48,7 @@
                                 <TextBlock Text="Interfaz oscura (predeterminado)" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
                             </StackPanel>
 
-                            <ToggleButton Grid.Column="2" Style="{StaticResource SwitchStyle}" 
+                            <ToggleButton Grid.Column="2" Style="{StaticResource SwitchStyle}" AutomationProperties.Name="Modo oscuro" 
                                           IsChecked="{Binding IsDarkMode, Mode=OneWay}"
                                           Command="{Binding ToggleThemeCommand}"/>
                         </Grid>
@@ -61,6 +61,21 @@
                 <StackPanel>
                     <TextBlock Text="Comportamiento general" Style="{StaticResource TextBlockTitle}"/>
                     <TextBlock Text="Configura cómo se comporta la aplicación" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,0,0,16"/>
+
+                    <Border Style="{StaticResource CardHoverStyle}" Margin="0,0,0,8" Padding="16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="Idioma" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
+                                <TextBlock Text="Cambia el idioma de LagOS. Se aplica al reiniciar la app" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBoxStyle}" Width="220" AutomationProperties.Name="Idioma"
+                                      ItemsSource="{Binding Languages}" SelectedIndex="{Binding LanguageIndex}"/>
+                        </Grid>
+                    </Border>
 
                     <Border Style="{StaticResource CardHoverStyle}" Margin="0,0,0,8" Padding="16">
                         <Grid>
@@ -80,7 +95,7 @@
                                 <TextBlock Text="La ventana se abre minimizada en la barra de tareas" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
                             </StackPanel>
 
-                            <ToggleButton Grid.Column="2" Style="{StaticResource SwitchStyle}" IsChecked="{Binding StartMinimized}"/>
+                            <ToggleButton Grid.Column="2" Style="{StaticResource SwitchStyle}" IsChecked="{Binding StartMinimized}" AutomationProperties.Name="Iniciar minimizado"/>
                         </Grid>
                     </Border>
 
@@ -102,7 +117,7 @@
                                 <TextBlock Text="Antes de aplicar optimizaciones de servicios o privacidad (requiere administrador)" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
                             </StackPanel>
 
-                            <ToggleButton Grid.Column="2" Style="{StaticResource SwitchStyle}" IsChecked="{Binding AutoCreateRestorePoint}"/>
+                            <ToggleButton Grid.Column="2" Style="{StaticResource SwitchStyle}" IsChecked="{Binding AutoCreateRestorePoint}" AutomationProperties.Name="Crear punto de restauración automático"/>
                         </Grid>
                     </Border>
                 </StackPanel>

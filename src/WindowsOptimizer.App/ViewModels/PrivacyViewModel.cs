@@ -98,7 +98,7 @@ public partial class PrivacyViewModel : ViewModelBase
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error loading privacy settings");
-            StatusMessage = "Error al cargar configuraciones";
+            await _dialog.ShowErrorAsync("Error", $"No se pudieron cargar las configuraciones: {ex.Message}");
         }
         finally
         {
@@ -117,7 +117,9 @@ public partial class PrivacyViewModel : ViewModelBase
             query = query.Where(s => 
                 s.Name.ToLowerInvariant().Contains(search) ||
                 s.Description.ToLowerInvariant().Contains(search) ||
-                s.Category.ToLowerInvariant().Contains(search));
+                s.Category.ToLowerInvariant().Contains(search) ||
+                Lang.T(s.Name).ToLowerInvariant().Contains(search) ||
+                Lang.T(s.Description).ToLowerInvariant().Contains(search));
         }
 
         if (CurrentCategory is not (null or "Todas"))
@@ -172,17 +174,17 @@ public partial class PrivacyViewModel : ViewModelBase
         }
 
         var newValue = !item.CurrentValue;
-        var action = newValue ? "activar" : "desactivar";
+        var action = newValue ? "Activar" : "Desactivar";
         
         var confirm = await _dialog.ShowConfirmationAsync(
-            $"Confirmar {action}",
-            $"¿{action} '{item.Name}'?\n\n{item.WhatChangesWhenDisabled}\n\n" +
+            action,
+            $"¿{action} '{item.Name}'?\n\n{(newValue ? item.Description : item.WhatChangesWhenDisabled)}\n\n" +
             (item.RequiresRestart ? "⚠ Requiere reinicio para efecto completo." : ""),
-            action == "activar" ? "Activar" : "Desactivar", "Cancelar");
+            action, "Cancelar");
 
         if (!confirm) return;
 
-        SetBusy(true, $"{action} {item.Name}...");
+        SetBusy(true, newValue ? $"Activando {item.Name}..." : $"Desactivando {item.Name}...");
         try
         {
             var result = await _privacyManager.SetPrivacySettingAsync(item.Id, newValue);

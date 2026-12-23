@@ -1,0 +1,112 @@
+<UserControl x:Class="WindowsOptimizer.App.Views.GuidedView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:WindowsOptimizer.App.Converters"
+             Background="Transparent">
+
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisConverter"/>
+        <conv:NullToVisibilityConverter x:Key="NullToVisConverter"/>
+
+        <DataTemplate x:Key="OptionTemplate">
+            <Border BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,1,0,0" Padding="0,10">
+                <CheckBox Style="{StaticResource ModernCheckBoxStyle}" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Title}">
+                    <StackPanel Margin="4,0,0,0">
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource TextBlockBody}" FontWeight="Medium" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Description}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"
+                                   TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="40" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding Warning}" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                   Visibility="{Binding Warning, Converter={StaticResource NullToVisConverter}, ConverterParameter=Invert}"/>
+                    </StackPanel>
+                </CheckBox>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SummaryTemplate">
+            <StackPanel Margin="0,0,0,12">
+                <TextBlock Text="{Binding Title}" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundTertiary}"/>
+                <ItemsControl ItemsSource="{Binding Selected}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Title, StringFormat='•  {0}'}" Style="{StaticResource TextBlockBody}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer x:Name="Scroller" Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
+        <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
+            <StackPanel Margin="0,0,0,16">
+                <TextBlock Text="Modo guiado" Style="{StaticResource TextBlockDisplay}"/>
+                <TextBlock Text="Responde unas preguntas y LagOS prepara el equipo a tu gusto" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextBlockBody}" Margin="0,0,0,12" TextWrapping="Wrap"
+                       Foreground="{DynamicResource AccentPrimary}"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisConverter}}"/>
+
+            <!-- Intro -->
+            <Border Style="{StaticResource CardStyle}" Visibility="{Binding IsIntro, Converter={StaticResource BoolToVisConverter}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding QuestionCount, StringFormat='{}{0} preguntas, sin tecnicismos'}" Style="{StaticResource TextBlockTitle}"/>
+                    <TextBlock Style="{StaticResource TextBlockBody}" TextWrapping="Wrap" Margin="0,8,0,16"
+                               Text="Nada cambia hasta el final: primero verás un resumen con todo lo que elegiste. Lo recomendado viene ya marcado y puedes saltarte cualquier pregunta."/>
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Padding="20,10" HorizontalAlignment="Left" Content="Empezar" Command="{Binding StartCommand}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Question -->
+            <Border Style="{StaticResource CardStyle}" Visibility="{Binding IsQuestion, Converter={StaticResource BoolToVisConverter}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding ProgressText}" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundTertiary}"/>
+                    <ProgressBar Style="{StaticResource ModernProgressBarStyle}" Value="{Binding Progress, Mode=OneWay}" Maximum="100" Height="4" Margin="0,6,0,16"/>
+                    <TextBlock Text="{Binding Current.Title}" Style="{StaticResource TextBlockTitle}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Current.Help}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                    <TextBlock Text="Aquí no hay nada que cambiar en tu equipo." Style="{StaticResource TextBlockBody}"
+                               Visibility="{Binding NothingToDo, Converter={StaticResource BoolToVisConverter}}"/>
+                    <ItemsControl ItemsSource="{Binding Options}" ItemTemplate="{StaticResource OptionTemplate}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Padding="20,10" Content="Siguiente" Command="{Binding NextCommand}"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="20,10" Margin="8,0,0,0" Content="Saltar" Command="{Binding SkipCommand}"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="20,10" Margin="8,0,0,0" Content="Atrás" Command="{Binding BackCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Summary -->
+            <Border Style="{StaticResource CardStyle}" Visibility="{Binding IsSummary, Converter={StaticResource BoolToVisConverter}}">
+                <StackPanel>
+                    <TextBlock Text="Esto es lo que se va a cambiar" Style="{StaticResource TextBlockTitle}" Margin="0,0,0,12"/>
+                    <ItemsControl ItemsSource="{Binding Summary}" ItemTemplate="{StaticResource SummaryTemplate}"/>
+                    <TextBlock Text="No elegiste ningún cambio." Style="{StaticResource TextBlockBody}"
+                               Visibility="{Binding Summary.Count, Converter={StaticResource EmptyCountToVisibilityConverter}}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Padding="20,10" Content="Aplicar todo" Command="{Binding ApplyCommand}" IsEnabled="{Binding HasSelection}"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="20,10" Margin="8,0,0,0" Content="Atrás" Command="{Binding BackCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Done -->
+            <Border Style="{StaticResource CardStyle}" Visibility="{Binding IsDone, Converter={StaticResource BoolToVisConverter}}">
+                <StackPanel>
+                    <TextBlock Text="Listo" Style="{StaticResource TextBlockTitle}"/>
+                    <TextBlock Text="{Binding ResultText}" Style="{StaticResource TextBlockBody}" TextWrapping="Wrap" Margin="0,8,0,16"/>
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Padding="20,10" HorizontalAlignment="Left" Content="Volver al principio" Command="{Binding RestartCommand}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

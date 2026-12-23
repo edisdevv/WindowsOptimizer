@@ -27,7 +27,8 @@ public sealed class ChangeLogManager : IChangeLogManager
         
         if (!File.Exists(_logFilePath))
         {
-            File.WriteAllText(_logFilePath, "[]");
+            File.WriteAllText(_logFilePath + ".tmp", "[]");
+            File.Move(_logFilePath + ".tmp", _logFilePath, true);
         }
     }
 
@@ -47,7 +48,8 @@ public sealed class ChangeLogManager : IChangeLogManager
             }
             
             var newJson = JsonSerializer.Serialize(entries, JsonOptions);
-            await File.WriteAllTextAsync(_logFilePath, newJson, ct);
+            await File.WriteAllTextAsync(_logFilePath + ".tmp", newJson, ct);
+            File.Move(_logFilePath + ".tmp", _logFilePath, true);
             
             _logger.LogInformation("Logged change: {Type} on {Target}", entry.Type, entry.TargetName);
         }
@@ -97,7 +99,8 @@ public sealed class ChangeLogManager : IChangeLogManager
         await _lock.WaitAsync(ct);
         try
         {
-            await File.WriteAllTextAsync(_logFilePath, "[]", ct);
+            await File.WriteAllTextAsync(_logFilePath + ".tmp", "[]", ct);
+            File.Move(_logFilePath + ".tmp", _logFilePath, true);
             _logger.LogInformation("Change log cleared");
         }
         catch (Exception ex)

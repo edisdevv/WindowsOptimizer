@@ -32,6 +32,16 @@
 
     <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
         <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
             <!-- Header -->
             <DockPanel Margin="0,0,0,24" LastChildFill="True">
                 <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshCommand}"
@@ -42,6 +52,10 @@
                                Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
                 </StackPanel>
             </DockPanel>
+
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextBlockBody}" Margin="0,0,0,12" TextWrapping="Wrap"
+                       Foreground="{DynamicResource AccentPrimary}"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisConverter}}"/>
 
             <!-- RAM saved -->
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
@@ -100,12 +114,16 @@
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                 <StackPanel>
                     <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-                            <TextBlock Text="Servicios opcionales" Style="{StaticResource TextBlockTitle}"/>
+                        <TextBlock Grid.ColumnSpan="2" Text="Servicios opcionales" Style="{StaticResource TextBlockTitle}"/>
+                        <StackPanel Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
                             <TextBlock Style="{StaticResource TextBlockBody}" Margin="0,6,0,0" TextWrapping="Wrap"
                                        Visibility="{Binding HasCandidates, Converter={StaticResource BoolToVisConverter}}">
                                 <Run Text="{Binding SelectedCount, Mode=OneWay}" FontWeight="Bold"/>
@@ -143,7 +161,7 @@
                                 </TextBlock.Style>
                             </TextBlock>
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button Style="{StaticResource SecondaryButtonStyle}" Padding="16,10" Margin="0,0,8,0"
                                     Content="Seleccionar todos" Command="{Binding SelectAllCommand}"/>
                             <Button Style="{StaticResource SecondaryButtonStyle}" Padding="16,10" Margin="0,0,8,0"
@@ -158,7 +176,7 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,1,0,0" Padding="0,10">
-                                    <CheckBox IsChecked="{Binding IsSelected}" Style="{StaticResource ModernCheckBoxStyle}"
+                                    <CheckBox AutomationProperties.Name="{Binding DisplayName}" IsChecked="{Binding IsSelected}" Style="{StaticResource ModernCheckBoxStyle}"
                                               VerticalContentAlignment="Top">
                                         <StackPanel Margin="4,0,0,0">
                                             <TextBlock Style="{StaticResource TextBlockBody}" FontWeight="Medium">

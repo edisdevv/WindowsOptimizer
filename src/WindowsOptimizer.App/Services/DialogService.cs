@@ -39,7 +39,7 @@ internal sealed class ThemedDialog : Window
 
     public ThemedDialog(string title, string message, string confirmText, string? cancelText, string? inputText = null)
     {
-        Title = title;
+        Title = Lang.T(title);
         Width = 460;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
@@ -62,12 +62,17 @@ internal sealed class ThemedDialog : Window
         FontSize = 14;
 
         var panel = new StackPanel { Margin = new Thickness(24) };
-        panel.Children.Add(new TextBlock
+        // Long lists scroll, so the buttons stay on screen; the negative margin puts the bar in the panel margin
+        var scroll = new ScrollViewer
         {
-            Text = message,
-            TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(0, 0, 0, 20)
-        });
+            Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
+            MaxHeight = SystemParameters.WorkArea.Height - 240,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Padding = new Thickness(0, 0, 16, 0),
+            Margin = new Thickness(0, 0, -16, 20)
+        };
+        scroll.SetResourceReference(StyleProperty, "ModernScrollViewerStyle");
+        panel.Children.Add(scroll);
 
         if (inputText != null)
         {

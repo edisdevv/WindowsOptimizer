@@ -23,6 +23,7 @@ xmlns:converters="clr-namespace:WindowsOptimizer.App.Converters">
             <converters:ServiceCategoryToTextConverter x:Key="ServiceCategoryToTextConverter"/>
             <converters:ServiceRecommendationToTextConverter x:Key="ServiceRecommendationToTextConverter"/>
             <converters:InverseBoolConverter x:Key="InverseBoolConverter"/>
+            <converters:EnumLabelConverter x:Key="EnumLabelConverter"/>
             <converters:BytesToDisplayConverter x:Key="BytesToDisplayConverter"/>
             <converters:AvailabilityToBrushConverter x:Key="AvailabilityToBrushConverter"/>
             <converters:AvailabilityToBoolConverter x:Key="AvailabilityToBoolConverter"/>

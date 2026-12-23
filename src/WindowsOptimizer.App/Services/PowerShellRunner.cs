@@ -14,7 +14,6 @@ public static class PowerShellRunner
         var script = "$ProgressPreference = 'SilentlyContinue'\n" + string.Join("\n", lines.Select(l => $"{l}\nif (-not $?) {{ exit 1 }}"));
         // A script file (not -EncodedCommand): with redirected output, -EncodedCommand reports errors as CLIXML noise.
         var file = Path.Combine(Path.GetTempPath(), $"lagos-{Guid.NewGuid():N}.ps1");
-        await File.WriteAllTextAsync(file, script, new UTF8Encoding(true));
         var psi = new ProcessStartInfo("powershell.exe", $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{file}\"")
         {
             UseShellExecute = false,
@@ -25,6 +24,7 @@ public static class PowerShellRunner
 
         try
         {
+            await File.WriteAllTextAsync(file, script, new UTF8Encoding(true));
             using var proc = Process.Start(psi)!;
             var stdout = proc.StandardOutput.ReadToEndAsync();
             var stderr = proc.StandardError.ReadToEndAsync();
@@ -42,6 +42,7 @@ public static class PowerShellRunner
             var text = ((await stdout) + (await stderr)).Trim();
             return (proc.ExitCode == 0, text);
         }
+        catch (Exception ex) { return (false, ex.Message); } // callers only look at Ok, and keep IsBusy if this throws
         finally { try { File.Delete(file); } catch { /* temp file, harmless */ } }
     }
 }

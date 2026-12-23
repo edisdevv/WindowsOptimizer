@@ -20,6 +20,20 @@ internal static class ChangeSafety
             "Continuar", "Cancelar");
     }
 
+    public static async Task<bool> EnsureAdminAsync(IAdminRightsChecker admin, IDialogService dialog)
+    {
+        if (admin.IsRunningAsAdmin()) return true;
+        await dialog.ShowWarningAsync("Se necesita administrador",
+            "Esta sección cambia ajustes del sistema. Cierra LagOS y ábrela con «Ejecutar como administrador».");
+        return false;
+    }
+
+    public static Task LogAsync(IChangeLogManager changeLog, ChangeType type, string name, string kind, string what, bool success, string? error = null) =>
+        changeLog.LogChangeAsync(new ChangeLogEntry(
+            Id: Guid.NewGuid().ToString("N")[..12], Timestamp: DateTime.UtcNow, Type: type,
+            TargetName: name, TargetType: kind, PreviousValue: "", NewValue: what,
+            WasSuccessful: success, ErrorMessage: success ? null : error));
+
     /// <summary>Services the app considers unnecessary: safe to disable, not critical, not already disabled.</summary>
     public static IEnumerable<ServiceInfo> UnnecessaryServices(IEnumerable<ServiceInfo> all) =>
         all.Where(s => s.Category == ServiceOptimizationCategory.SafeToDisable

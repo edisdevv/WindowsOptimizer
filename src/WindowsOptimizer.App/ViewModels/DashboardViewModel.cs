@@ -88,14 +88,14 @@ public partial class DashboardViewModel : ViewModelBase
 
             var changes = await _changeLog.GetChangeLogAsync(limit: 5);
             RecentChanges.Clear();
-            foreach (var change in changes) RecentChanges.Add(change);
+            foreach (var change in changes) RecentChanges.Add(change with { Timestamp = change.Timestamp.ToLocalTime() });
 
             _logger.LogInformation("Dashboard loaded for {Machine} ({Version})", sysInfo.MachineName, sysInfo.VersionDisplayName);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error loading dashboard");
-            StatusMessage = "Error al cargar la información del sistema";
+            await _dialog.ShowErrorAsync("Error", $"No se pudo cargar la información del sistema: {ex.Message}");
         }
         finally
         {

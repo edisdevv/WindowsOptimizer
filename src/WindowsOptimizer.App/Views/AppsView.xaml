@@ -9,6 +9,16 @@
 
     <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
         <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
             <!-- Header -->
             <DockPanel Margin="0,0,0,24" LastChildFill="True">
                 <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding RefreshCommand}"
@@ -50,10 +60,10 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox Grid.Column="0" Style="{StaticResource ModernTextBoxStyle}"
+                    <TextBox Grid.Column="0" Style="{StaticResource ModernTextBoxStyle}" AutomationProperties.Name="Buscar programas"
                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="Buscar por nombre o editor" VerticalAlignment="Center"/>
-                    <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBoxStyle}" Width="200" Margin="12,0,0,0"
+                    <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBoxStyle}" AutomationProperties.Name="Ordenar programas" Width="200" Margin="12,0,0,0"
                               SelectedIndex="{Binding SortIndex}">
                         <ComboBoxItem Content="Ordenar por nombre"/>
                         <ComboBoxItem Content="Ordenar por tamaño"/>

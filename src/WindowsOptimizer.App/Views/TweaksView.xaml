@@ -1,0 +1,95 @@
+<UserControl x:Class="WindowsOptimizer.App.Views.TweaksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:WindowsOptimizer.App.Converters"
+             Background="Transparent">
+
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisConverter"/>
+        <conv:NullToVisibilityConverter x:Key="NullToVisConverter"/>
+
+        <DataTemplate x:Key="RowTemplate">
+            <Border BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,1,0,0" Padding="0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,16,0">
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
+                        <TextBlock Text="{Binding Description}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding Tweak.Warning}" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding Tweak.Warning, Converter={StaticResource NullToVisConverter}, ConverterParameter=Invert}"/>
+                        <TextBlock Text="{Binding Note}" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundTertiary}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding Note, Converter={StaticResource NullToVisConverter}, ConverterParameter=Invert}"/>
+                    </StackPanel>
+                    <ToggleButton Grid.Column="1" Style="{StaticResource SwitchStyle}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Title}"
+                                  IsChecked="{Binding IsOn, Mode=OneWay}" IsEnabled="{Binding IsAvailable}"
+                                  Command="{Binding DataContext.ToggleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                  CommandParameter="{Binding}"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="GroupTemplate">
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource TextBlockTitle}" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource RowTemplate}"/>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
+        <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
+            <StackPanel Margin="0,0,0,16">
+                <TextBlock Text="Ajustes avanzados" Style="{StaticResource TextBlockDisplay}"/>
+                <TextBlock Text="Se aplican al instante. Al apagar un ajuste, vuelve el valor que tenías antes" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextBlockBody}" Margin="0,0,0,12" TextWrapping="Wrap"
+                       Foreground="{DynamicResource AccentPrimary}"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisConverter}}"/>
+
+            <WrapPanel Margin="0,0,0,8">
+                <Button Content="Exportar ajustes" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ExportCommand}" Margin="0,0,8,8"
+                        ToolTip="Guarda en un archivo los ajustes que tienes activos"/>
+                <Button Content="Importar ajustes" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding ImportCommand}" Margin="0,0,8,8"
+                        ToolTip="Activa los ajustes de un archivo exportado. Verás la lista antes de cambiar nada"/>
+                <Button Content="Buscar el DNS más rápido" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding FastestDnsCommand}" Margin="0,0,8,8"
+                        ToolTip="Mide Cloudflare, Google, Quad9 y OpenDNS desde tu conexión"/>
+            </WrapPanel>
+
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="260"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,12,0">
+                    <TextBlock Text="Buscar" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundTertiary}" Margin="0,0,0,4"/>
+                    <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Buscar por nombre, descripción o grupo" AutomationProperties.Name="Buscar ajustes"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="Mostrar" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundTertiary}" Margin="0,0,0,4"/>
+                    <ComboBox Style="{StaticResource ModernComboBoxStyle}" AutomationProperties.Name="Grupo de ajustes"
+                              ItemsSource="{Binding GroupNames}" SelectedItem="{Binding SelectedGroup}"/>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Text="Ningún ajuste coincide con la búsqueda." Style="{StaticResource TextBlockBody}" Foreground="{DynamicResource ForegroundSecondary}"
+                       Visibility="{Binding NothingFound, Converter={StaticResource BoolToVisConverter}}"/>
+
+            <ItemsControl ItemsSource="{Binding Groups}" ItemTemplate="{StaticResource GroupTemplate}"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

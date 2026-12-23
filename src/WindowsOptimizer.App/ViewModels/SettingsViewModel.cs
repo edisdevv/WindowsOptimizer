@@ -28,6 +28,29 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private bool _autoCreateRestorePoint;
 
+    private static readonly string[] LanguageCodes = { Lang.Auto, Lang.Spanish, Lang.English };
+    public IReadOnlyList<string> Languages { get; } = new[] { "Automático (Windows)", "Español", "English" };
+
+    /// <summary>Position in <see cref="Languages"/>. Texts are translated as they are drawn, so a change needs a restart.</summary>
+    public int LanguageIndex
+    {
+        get => Math.Max(0, Array.IndexOf(LanguageCodes, Properties.Settings.Default.Language));
+        set
+        {
+            if (value < 0 || value == LanguageIndex) return;
+            Properties.Settings.Default.Language = LanguageCodes[value];
+            Properties.Settings.Default.Save();
+            OnPropertyChanged();
+            _ = OfferRestartAsync();
+        }
+    }
+
+    private async Task OfferRestartAsync()
+    {
+        if (await _dialog.ShowConfirmationAsync("Idioma", "LagOS debe reiniciarse para cambiar el idioma.", "Reiniciar", "Más tarde"))
+            App.Restart();
+    }
+
     [ObservableProperty]
     private string _appVersion = "1.1.0";
 
@@ -173,6 +196,7 @@ public partial class SettingsViewModel : ViewModelBase
             StartMinimized = false;
             CheckAdminOnStartup = true;
             AutoCreateRestorePoint = false;
+            OnPropertyChanged(nameof(LanguageIndex));
             
             _theme.SetDarkMode(true);
             

@@ -116,17 +116,19 @@ public sealed class SystemInfoProvider : ISystemInfoProvider
         }
     }
 
-    private WindowsEdition ParseEdition(string editionId)
+    // By prefix: LTSC ("EnterpriseS") and N editions add a suffix. Most specific first.
+    public static WindowsEdition ParseEdition(string editionId)
     {
         return editionId switch
         {
-            "Professional" => WindowsEdition.Pro,
-            "Enterprise" => WindowsEdition.Enterprise,
-            "Education" => WindowsEdition.Education,
             "ProEducation" => WindowsEdition.ProEducation,
-            "ProfessionalWorkstation" => WindowsEdition.ProForWorkstations,
-            "IoTEnterprise" => WindowsEdition.IoT,
-            "ServerStandard" or "ServerDatacenter" => WindowsEdition.Server,
+            _ when editionId.StartsWith("ProfessionalWorkstation") => WindowsEdition.ProForWorkstations,
+            _ when editionId.StartsWith("ProfessionalEducation") => WindowsEdition.ProEducation,
+            _ when editionId.StartsWith("Professional") => WindowsEdition.Pro,
+            _ when editionId.StartsWith("Enterprise") => WindowsEdition.Enterprise,
+            _ when editionId.StartsWith("Education") => WindowsEdition.Education,
+            _ when editionId.StartsWith("IoTEnterprise") => WindowsEdition.IoT,
+            _ when editionId.StartsWith("Server") => WindowsEdition.Server,
             _ => WindowsEdition.Home
         };
     }

@@ -5,12 +5,27 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:WindowsOptimizer.App.Views"
              xmlns:vm="clr-namespace:WindowsOptimizer.App.ViewModels"
+             xmlns:conv="clr-namespace:WindowsOptimizer.App.Converters"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="900"
              Background="Transparent">
 
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisConverter"/>
+    </UserControl.Resources>
+
     <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
         <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
             <!-- Header -->
             <DockPanel Margin="0,0,0,24" LastChildFill="True">
                 <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource PrimaryButtonStyle}" 
@@ -26,6 +41,10 @@
                     <TextBlock Text="Resumen del estado de optimización del sistema" Style="{StaticResource TextBlockBodySmall}" Margin="0,4,0,0"/>
                 </StackPanel>
             </DockPanel>
+
+            <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextBlockBody}" Margin="0,0,0,12" TextWrapping="Wrap"
+                       Foreground="{DynamicResource AccentPrimary}"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisConverter}}"/>
 
             <!-- System Info Cards -->
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
