@@ -102,14 +102,16 @@ public partial class GuidedViewModel : ViewModelBase
         new("¿Qué programas no deben abrirse al encender?", "Marca los que quieras quitar del inicio. No se desinstalan y puedes volver a activarlos en «Inicio de Windows».", LoadStartupAsync),
         new("¿Qué apps de Microsoft quieres desinstalar?", "Marca las que no uses. Puedes volver a instalarlas en «Apps de la Tienda».", LoadStoreAppsAsync),
         new("¿Reducimos lo que Windows envía y promociona?", "Menos envío de datos, consejos y anuncios.",
-            () => Mix(new[] { "Tareas programadas de telemetría", "Optimización de entrega sin compartir con otros PCs", "Sin consejos ni sugerencias de Windows" }, true, "consumer")),
+            () => Mix(new[] { "Tareas programadas de telemetría", "Optimización de entrega sin compartir con otros PCs", "Sin consejos ni sugerencias de Windows" }, true, "consumer", "diagdata", "typingdata", "feedback", "wpbt", "devicemetadata", "norecommended", "nostoresearch")),
         new("¿Bloqueamos las apps en segundo plano?", "Ahorra memoria y batería. Las apps de la Tienda no avisarán si están cerradas.",
             () => Mix(new[] { "Bloquear apps en segundo plano" }, false)),
         new("¿Quitamos efectos visuales?", "Windows se ve más simple y responde antes. Se nota sobre todo en equipos modestos.",
             () => Mix(new[] { "Sin transparencias" }, false, "visualfx")),
-        new("¿Qué servicios desactivamos?", "Son servicios que LagOS considera prescindibles. Quita la marca si usas alguno; se reactivan en «Servicios».", LoadServicesAsync),
+        new("¿Qué servicios desactivamos?", "Son servicios que LagOS considera prescindibles. Quita la marca si usas alguno. Se reactivan en «Servicios»; la indexación y UCPD, en «Ajustes avanzados».",
+            async () => (await LoadServicesAsync()).Concat(await Mix(Array.Empty<string>(), false, "wsearch", "ucpd")).ToList()),
         new("¿Quitamos la IA y los Widgets?", "Copilot, Recall, noticias y resultados web en la búsqueda.",
-            () => Mix(Array.Empty<string>(), true, "widgets", "news", "copilot", "recall", "appsai", "edgeai", "searchweb", "highlights", "edgebg")),
+            async () => (await Mix(Array.Empty<string>(), true, "widgets", "news", "copilot", "recall", "appsai", "edgeai", "searchweb", "highlights", "edgebg"))
+                .Concat(await Mix(Array.Empty<string>(), false, "startwebview")).ToList()),
         new("¿Cómo quieres el Explorador?", "Marca lo que te guste.",
             () => Mix(new[] { "Mostrar extensiones de archivo" }, false, "classicmenu", "endtask", "homegallery", "folderdiscovery", "longpaths")),
         new("¿Desactivamos la grabación de juegos?", "Si no grabas partidas con Xbox Game Bar, recuperas algo de rendimiento.",
@@ -125,6 +127,8 @@ public partial class GuidedViewModel : ViewModelBase
             {
                 new("Borrar temporales y cachés", "No toca tus documentos ni la Papelera.", true, async () => { await CacheCleaner.CleanAsync(); return null; }),
             })),
+        new("¿Quitamos el almacenamiento reservado?", "Windows aparta unos 7 GB para sus actualizaciones. Quitarlo ayuda si tienes poco espacio.",
+            () => Mix(Array.Empty<string>(), false, "reservedstorage")),
         new("¿Pausamos Windows Update?", "Solo si tienes un buen motivo.", () => Mix(Array.Empty<string>(), false, "pauseupdates")),
     };
 

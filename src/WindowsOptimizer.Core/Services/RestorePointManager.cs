@@ -1,6 +1,7 @@
 namespace WindowsOptimizer.Core.Services;
 
 using Microsoft.Extensions.Logging;
+using Microsoft.Win32;
 using System.Management;
 using WindowsOptimizer.Core.Infrastructure;
 using WindowsOptimizer.Core.Models;
@@ -33,9 +34,16 @@ public sealed class RestorePointManager : IRestorePointManager
             inParams["RestorePointType"] = 0; // APPLICATION_INSTALL
             inParams["EventType"] = 100; // BEGIN_SYSTEM_CHANGE
 
-            using var outParams = classObj.InvokeMethod("CreateRestorePoint", inParams, null);
-            
-            var returnValue = Convert.ToUInt32(outParams["ReturnValue"]);
+            var returnValue = Create(classObj, inParams);
+            if (returnValue != 0)
+            {
+                // System protection comes turned off on many PCs: turn it on for the Windows drive and try once more.
+                using var enable = classObj.GetMethodParameters("Enable");
+                enable["Drive"] = Path.GetPathRoot(Environment.SystemDirectory);
+                enable["WaitTillEnabled"] = true; // or the second try can come too early
+                using var enabled = classObj.InvokeMethod("Enable", enable, null);
+                returnValue = Create(classObj, inParams);
+            }
             var sequenceNumber = "";
             
             if (returnValue == 0)
@@ -57,6 +65,25 @@ public sealed class RestorePointManager : IRestorePointManager
         {
             _logger.LogError(ex, "Error creating restore point");
             return new RestorePointInfo(false, "", description, DateTime.UtcNow, RestorePointStatus.Failed, ex.Message);
+        }
+    }
+
+    // Windows skips the point, and still answers "done", when there is another from the last 24 hours, unless this value is 0.
+    private static uint Create(ManagementClass restore, ManagementBaseObject parameters)
+    {
+        const string frequency = "SystemRestorePointCreationFrequency";
+        using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore", writable: true);
+        var previous = key?.GetValue(frequency);
+        key?.SetValue(frequency, 0, RegistryValueKind.DWord);
+        try
+        {
+            using var outParams = restore.InvokeMethod("CreateRestorePoint", parameters, null);
+            return Convert.ToUInt32(outParams["ReturnValue"]);
+        }
+        finally
+        {
+            if (previous == null) key?.DeleteValue(frequency, false);
+            else key!.SetValue(frequency, previous);
         }
     }
 

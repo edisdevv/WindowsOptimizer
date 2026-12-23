@@ -388,9 +388,7 @@ public partial class RestoreViewModel : ViewModelBase
                     WasSuccessful: true));
                 await LoadChangeLogAsync();
 
-                await _dialog.ShowInfoAsync("Éxito", 
-                    "Windows aceptó la creación del punto de restauración.\n" +
-                    "(Windows puede omitirlo si ya creó otro en las últimas 24 horas.)");
+                await _dialog.ShowInfoAsync("Éxito", "Punto de restauración creado.");
                 
                 await LoadRestorePointsAsync();
             }

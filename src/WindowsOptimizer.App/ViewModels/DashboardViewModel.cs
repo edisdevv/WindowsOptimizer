@@ -185,7 +185,7 @@ public partial class DashboardViewModel : ViewModelBase
 
         if (result.Success)
         {
-            await _dialog.ShowInfoAsync("Éxito", "Windows aceptó la creación del punto de restauración.\n(Windows puede omitirlo si ya creó otro en las últimas 24 horas.)");
+            await _dialog.ShowInfoAsync("Éxito", "Punto de restauración creado.");
         }
         else
         {

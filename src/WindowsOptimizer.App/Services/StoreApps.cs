@@ -19,6 +19,8 @@ public static class StoreApps
         new("Microsoft.BingSearch", "9NZBF4GT040C", "Búsqueda de Bing", "Resultados web dentro de Windows.", true),
         new("Microsoft.BingNews", "9WZDNCRFHVFW", "Noticias", "Titulares de Microsoft.", true),
         new("Microsoft.StartExperiencesApp", "9PC1H9VN18CM", "Contenido de Widgets", "Alimenta el panel de Widgets.", true),
+        new("MicrosoftWindows.Client.WebExperience", "9MSSGKG348SP", "Paquete de experiencia web", "El panel de Widgets de Windows 11."),
+        new("Microsoft.WidgetsPlatformRuntime", "9N3RK8ZV2ZR8", "Motor de Widgets", "Permite que otras apps añadan Widgets."),
         new("Microsoft.WindowsFeedbackHub", "9NBLGGH4R32N", "Centro de opiniones", "Envía comentarios a Microsoft.", true),
         new("Microsoft.GetHelp", "9PKDZBMV1H3T", "Obtener ayuda", "Soporte de Microsoft.", true),
         new("Microsoft.Getstarted", null, "Sugerencias de Windows", "Consejos para empezar con Windows.", true),
@@ -80,7 +82,7 @@ public static class StoreApps
     public static string[] RemovalScript(IEnumerable<StoreApp> apps) => new[]
     {
         $"$names = {string.Join(",", apps.Select(a => $"'{a.PackageId}'"))}",
-        "foreach ($n in $names) { try { Get-AppxPackage -Name $n | Remove-AppxPackage -ErrorAction Stop } catch { } }; $null = 0",
+        "foreach ($n in $names) { try { if ($n -match 'WebExperience|WidgetsPlatform') { Stop-Process -Name *Widget* -Force -ErrorAction SilentlyContinue }; Get-AppxPackage -Name $n | Remove-AppxPackage -ErrorAction Stop } catch { } }; $null = 0",
         "Get-AppxProvisionedPackage -Online | Where-Object { $names -contains $_.DisplayName } | Remove-AppxProvisionedPackage -Online | Out-Null",
     };
 }

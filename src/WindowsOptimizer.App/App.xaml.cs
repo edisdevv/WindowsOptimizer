@@ -26,10 +26,15 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         // "LagOS.exe --auto <job>": run a scheduled job with no window and no single-instance lock, then exit
-        var auto = Array.IndexOf(e.Args, "--auto");
-        if (auto >= 0 && auto + 1 < e.Args.Length)
+        if (ArgumentAfter(e.Args, "--auto") is { } job)
         {
-            _ = RunScheduledJobAsync(e.Args[auto + 1]);
+            _ = ExitWithAsync(ScheduledJobs.RunAsync(job));
+            return;
+        }
+        // "LagOS.exe --apply <file.json or preset>": same, for the switches
+        if (ArgumentAfter(e.Args, "--apply") is { } what)
+        {
+            _ = ExitWithAsync(ScheduledJobs.ApplyAsync(what));
             return;
         }
 
@@ -111,11 +116,13 @@ public partial class App : Application
         base.OnStartup(e);
     }
 
-    private async Task RunScheduledJobAsync(string job)
+    private static string? ArgumentAfter(string[] args, string name)
     {
-        var code = await ScheduledJobs.RunAsync(job);
-        Shutdown(code);
+        var i = Array.IndexOf(args, name);
+        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }
+
+    private async Task ExitWithAsync(Task<int> work) => Shutdown(await work);
 
     protected override void OnExit(ExitEventArgs e)
     {

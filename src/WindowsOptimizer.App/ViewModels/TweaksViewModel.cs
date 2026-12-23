@@ -49,6 +49,7 @@ public partial class TweaksViewModel : ViewModelBase
 
     [ObservableProperty] private string _selectedGroup = AllGroups;
     [ObservableProperty] private string _searchText = "";
+    [ObservableProperty] private bool _showCommands;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(NothingFound))] private IReadOnlyList<TweakGroup> _groups;
     public bool NothingFound => Groups.Count == 0;
 
@@ -201,10 +202,33 @@ public partial class TweaksViewModel : ViewModelBase
     /// <summary>Turns on what the file lists. It never turns anything off.</summary>
     public async Task ImportFromAsync(string path)
     {
+        IReadOnlyList<SystemTweak> tweaks;
+        int unknown;
+        try
+        {
+            (tweaks, unknown) = TweakFile.Read(await File.ReadAllTextAsync(path));
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Import failed");
+            await _dialog.ShowErrorAsync("No se pudo importar", ex.Message);
+            return;
+        }
+        await ActivateAsync("Importar ajustes", tweaks, unknown);
+    }
+
+    [RelayCommand]
+    private async Task PresetAsync(string name)
+    {
+        if (!IsBusy && await ChangeSafety.EnsureAdminAsync(_admin, _dialog))
+            await ActivateAsync($"Preajuste {name}", SystemTweaks.Presets[name].Select(SystemTweaks.Get).ToList(), 0);
+    }
+
+    private async Task ActivateAsync(string title, IReadOnlyList<SystemTweak> tweaks, int unknown)
+    {
         SetBusy(true, "Leyendo cómo está cada ajuste...");
         try
         {
-            var (tweaks, unknown) = TweakFile.Read(await File.ReadAllTextAsync(path));
             await ReadAsync();
             var rows = _all.SelectMany(g => g.Rows).Where(r => tweaks.Contains(r.Tweak)).ToList();
             var pending = rows.Where(r => r.IsAvailable && !r.IsOn).ToList();
@@ -212,7 +236,7 @@ public partial class TweaksViewModel : ViewModelBase
             var note = skipped > 0 ? $"\n\nNo disponibles en este equipo: {skipped}." : "";
             if (pending.Count == 0)
             {
-                await _dialog.ShowInfoAsync("Importar ajustes", $"No hay nada que cambiar.{note}");
+                await _dialog.ShowInfoAsync(title, $"No hay nada que cambiar.{note}");
                 return;
             }
 
@@ -235,13 +259,13 @@ public partial class TweaksViewModel : ViewModelBase
             }
             await ReadAsync();
             var result = $"Ajustes activados: {pending.Count - failed.Count} de {pending.Count}. Reinicia el equipo para que todos hagan efecto.";
-            if (failed.Count == 0) await _dialog.ShowInfoAsync("Importar ajustes", result);
-            else await _dialog.ShowWarningAsync("Importar ajustes", $"{result}\n\n{string.Join("\n", failed)}");
+            if (failed.Count == 0) await _dialog.ShowInfoAsync(title, result);
+            else await _dialog.ShowWarningAsync(title, $"{result}\n\n{string.Join("\n", failed)}");
         }
         catch (Exception ex)
         {
-            Logger.LogError(ex, "Import failed");
-            await _dialog.ShowErrorAsync("No se pudo importar", ex.Message);
+            Logger.LogError(ex, "Activate failed");
+            await _dialog.ShowErrorAsync("No se pudo aplicar", ex.Message);
         }
         finally { SetBusy(false); }
     }

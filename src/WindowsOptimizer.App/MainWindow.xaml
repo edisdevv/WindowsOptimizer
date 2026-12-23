@@ -11,7 +11,7 @@
         Title="LagOS" 
         Icon="/Assets/app.ico"
         Height="800" Width="1200"
-        MinHeight="700" MinWidth="1000"
+        MinHeight="700" MinWidth="{DynamicResource UiMinWidth}"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BackgroundPrimary}"
         Foreground="{DynamicResource ForegroundPrimary}"
@@ -75,7 +75,7 @@
         </Style>
     </Window.Resources>
 
-    <Grid>
+    <Grid LayoutTransform="{DynamicResource UiScale}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="260"/>
             <ColumnDefinition Width="*"/>

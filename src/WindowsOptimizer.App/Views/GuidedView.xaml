@@ -104,7 +104,11 @@
                 <StackPanel>
                     <TextBlock Text="Listo" Style="{StaticResource TextBlockTitle}"/>
                     <TextBlock Text="{Binding ResultText}" Style="{StaticResource TextBlockBody}" TextWrapping="Wrap" Margin="0,8,0,16"/>
-                    <Button Style="{StaticResource SecondaryButtonStyle}" Padding="20,10" HorizontalAlignment="Left" Content="Volver al principio" Command="{Binding RestartCommand}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Padding="20,10" Content="Reiniciar el equipo"
+                                Command="{Binding DataContext.RestartPcCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="20,10" Margin="8,0,0,0" Content="Volver al principio" Command="{Binding RestartCommand}"/>
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </StackPanel>

@@ -6,4 +6,7 @@ public interface IThemeService
     bool IsDarkMode { get; }
     void ToggleTheme();
     void SetDarkMode(bool dark);
+    bool FollowsWindows { get; }
+    void FollowWindows();
+    void SetScale(int percent);
 }

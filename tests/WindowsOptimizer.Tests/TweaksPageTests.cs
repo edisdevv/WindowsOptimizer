@@ -8,6 +8,7 @@ using WindowsOptimizer.Core.Infrastructure;
 using WindowsOptimizer.Core.Models;
 using Xunit;
 
+[Collection(nameof(LangTests))] // one test changes a setting that other classes read
 public class TweaksPageTests
 {
     private static TweaksViewModel Create(Sandbox box, List<string> log, bool accept = true) => new(
@@ -35,7 +36,7 @@ public class TweaksPageTests
         vm.SelectedGroup = SystemTweaks.Dns;
         Assert.True(vm.NothingFound);
         vm.SearchText = "";
-        Assert.Equal(7, Found().Count());
+        Assert.Equal(8, Found().Count());
         vm.SelectedGroup = TweaksViewModel.AllGroups;
         Assert.Equal(SystemTweaks.All.Count, Found().Count());
     }
@@ -74,6 +75,52 @@ public class TweaksPageTests
     [Fact]
     public void The_fastest_dns_only_considers_servers_that_exist_in_the_catalogue() =>
         Assert.All(SystemTweaks.NeutralDns, d => Assert.Contains(d.Value, SystemTweaks.Get(d.Key).Note));
+
+    [Fact]
+    public void Presets_only_list_switches_that_exist_and_have_no_warning()
+    {
+        Assert.All(SystemTweaks.Presets.Values.SelectMany(ids => ids), id => Assert.Null(SystemTweaks.Get(id).Warning));
+        Assert.Equal(SystemTweaks.Presets["Mínimo"], SystemTweaks.Preset("minimo"));
+        Assert.Null(SystemTweaks.Preset("otro"));
+    }
+
+    [Fact]
+    public async Task A_preset_the_user_rejects_changes_nothing()
+    {
+        using var box = new Sandbox();
+        var log = new List<string>();
+        await Create(box, log, accept: false).PresetCommand.ExecuteAsync("Mínimo");
+        Assert.StartsWith("ShowConfirmationAsync", log.Single());
+        Assert.Null(box.Registry.Get(SystemTweaks.Get("wpbt").Registry[0].Key, "DisableWpbtExecution"));
+    }
+
+    [Fact]
+    public async Task The_command_line_applies_a_file_and_rejects_a_missing_one()
+    {
+        using var box = new Sandbox();
+        var path = Path.Combine(box.Folder, "ajustes.json");
+        await File.WriteAllTextAsync(path, TweakFile.Write(new[] { "wpbt", "rdpwarning" }));
+        var points = Fake<IRestorePointManager>.Create((_, _) => Task.FromResult(new RestorePointInfo(true, "1", "x", DateTime.UtcNow, default, null)));
+        var changeLog = Fake<IChangeLogManager>.Create((_, _) => null);
+
+        Assert.Equal(0, await ScheduledJobs.ApplyAsync(path, box.Engine(19045), points, changeLog));
+        Assert.Equal(1, box.Registry.Get(SystemTweaks.Get("wpbt").Registry[0].Key, "DisableWpbtExecution"));
+        Assert.Equal(1, box.Registry.Get(SystemTweaks.Get("rdpwarning").Registry[1].Key, "RdpLaunchConsentAccepted"));
+        Assert.Equal(2, await ScheduledJobs.ApplyAsync(Path.Combine(box.Folder, "no.json"), box.Engine(19045), points, changeLog));
+
+        // No restore point, no changes. The setting only changes in memory.
+        using var other = new Sandbox();
+        var failing = Fake<IRestorePointManager>.Create((_, _) => Task.FromResult(new RestorePointInfo(false, "", "x", DateTime.UtcNow, default, "no")));
+        var settings = WindowsOptimizer.App.Properties.Settings.Default;
+        var auto = settings.AutoCreateRestorePoint;
+        try
+        {
+            settings.AutoCreateRestorePoint = true;
+            Assert.Equal(1, await ScheduledJobs.ApplyAsync(path, other.Engine(19045), failing, changeLog));
+            Assert.Null(other.Registry.Get(SystemTweaks.Get("wpbt").Registry[0].Key, "DisableWpbtExecution"));
+        }
+        finally { settings.AutoCreateRestorePoint = auto; }
+    }
 
     /// <summary>The real scripts, aimed at a temporary folder.</summary>
     [Fact]

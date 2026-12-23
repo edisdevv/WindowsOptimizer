@@ -53,6 +53,37 @@
                                           Command="{Binding ToggleThemeCommand}"/>
                         </Grid>
                     </Border>
+
+                    <Border Style="{StaticResource CardHoverStyle}" Margin="0,0,0,8" Padding="16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="Usar el tema de Windows" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
+                                <TextBlock Text="LagOS cambia entre claro y oscuro a la vez que Windows" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1" Style="{StaticResource SwitchStyle}" VerticalAlignment="Center" AutomationProperties.Name="Usar el tema de Windows"
+                                          IsChecked="{Binding FollowsWindows, Mode=OneWay}"
+                                          Command="{Binding ToggleFollowWindowsCommand}"/>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource CardHoverStyle}" Margin="0,0,0,8" Padding="16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                <TextBlock Text="Tamaño de la interfaz" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
+                                <TextBlock Text="Agranda o reduce los textos y botones de LagOS" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" Style="{StaticResource ModernComboBoxStyle}" Width="220" AutomationProperties.Name="Tamaño de la interfaz"
+                                      ItemsSource="{Binding Scales}" SelectedIndex="{Binding ScaleIndex}"/>
+                        </Grid>
+                    </Border>
                 </StackPanel>
             </Border>
 

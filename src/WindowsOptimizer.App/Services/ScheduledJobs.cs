@@ -2,6 +2,7 @@ namespace WindowsOptimizer.App.Services;
 
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -21,7 +22,7 @@ public static class ScheduledJobs
     public static readonly IReadOnlyList<JobDef> All = new[]
     {
         new JobDef("cache", "Borrar caché", "Elimina temporales, caché de gráficos, informes de error y miniaturas."),
-        new JobDef("restorepoint", "Crear punto de restauración", "Crea un punto al que volver. Windows puede omitirlo si ya hay otro de las últimas 24 horas."),
+        new JobDef("restorepoint", "Crear punto de restauración", "Crea un punto al que volver si algo sale mal."),
     };
 
     public static readonly IReadOnlyList<string> Frequencies = new[] { "Cada día", "Cada lunes", "Cada domingo", "Al iniciar sesión" };
@@ -127,5 +128,54 @@ public static class ScheduledJobs
         {
             return 1;
         }
+    }
+
+    /// <summary>Headless entry point for "LagOS.exe --apply file.json|preset". It asks nothing: whoever typed the command already chose. 0 = done, 1 = something failed, 2 = unknown file or preset.</summary>
+    public static async Task<int> ApplyAsync(string what)
+    {
+        try
+        {
+            using var host = Host.CreateDefaultBuilder().ConfigureServices(s => s.AddWindowsOptimizerCore()).Build();
+            return await ApplyAsync(what, new TweakEngine(), host.Services.GetRequiredService<IRestorePointManager>(), host.Services.GetRequiredService<IChangeLogManager>());
+        }
+        catch (Exception)
+        {
+            return 1;
+        }
+    }
+
+    public static async Task<int> ApplyAsync(string what, TweakEngine engine, IRestorePointManager points, IChangeLogManager changeLog)
+    {
+        IReadOnlyList<SystemTweak> tweaks;
+        try
+        {
+            tweaks = SystemTweaks.Preset(what)?.Select(SystemTweaks.Get).ToList() ?? TweakFile.Read(await File.ReadAllTextAsync(what)).Tweaks;
+        }
+        catch (Exception)
+        {
+            return 2;
+        }
+
+        var states = await engine.ReadAsync(tweaks);
+        var pending = tweaks.Where(t => states[t.Id] == TweakState.Off).ToList();
+        if (pending.Count == 0) return 0;
+        if (Properties.Settings.Default.AutoCreateRestorePoint)
+        {
+            var point = await points.CreateRestorePointAsync("LagOS - Línea de comandos");
+            if (!point.Success)
+            {
+                await ChangeSafety.LogAsync(changeLog, ChangeType.RestorePointCreated, "Punto de restauración", "RestorePoint", "No se pudo crear", false, point.ErrorMessage);
+                return 1;
+            }
+        }
+
+        var code = 0;
+        foreach (var tweak in pending)
+        {
+            var (ok, message) = await engine.SetAsync(tweak, true);
+            await ChangeSafety.LogAsync(changeLog, ChangeType.SystemTweakChanged, tweak.Title, "Tweak", "Activado (línea de comandos)", ok, message);
+            if (!ok) code = 1;
+        }
+        return code;
     }
 }

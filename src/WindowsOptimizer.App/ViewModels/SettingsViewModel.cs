@@ -18,6 +18,22 @@ public partial class SettingsViewModel : ViewModelBase
     private readonly ILogger<SettingsViewModel> _logger;
 
     public bool IsDarkMode => _theme.IsDarkMode;
+    public bool FollowsWindows => _theme.FollowsWindows;
+
+    private static readonly int[] ScalePercents = { 90, 100, 110, 125 };
+    public IReadOnlyList<string> Scales { get; } = ScalePercents.Select(p => $"{p} %").ToList();
+
+    /// <summary>Position in <see cref="Scales"/>.</summary>
+    public int ScaleIndex
+    {
+        get => Math.Max(0, Array.IndexOf(ScalePercents, Properties.Settings.Default.Scale));
+        set
+        {
+            if (value < 0 || value == ScaleIndex) return;
+            _theme.SetScale(ScalePercents[value]);
+            OnPropertyChanged();
+        }
+    }
 
     [ObservableProperty]
     private bool _startMinimized;
@@ -71,7 +87,11 @@ public partial class SettingsViewModel : ViewModelBase
         _adminChecker = adminChecker;
         _logger = logger;
 
-        _theme.ThemeChanged += () => OnPropertyChanged(nameof(IsDarkMode));
+        _theme.ThemeChanged += () =>
+        {
+            OnPropertyChanged(nameof(IsDarkMode));
+            OnPropertyChanged(nameof(FollowsWindows));
+        };
         FrameworkVersion = $".NET {Environment.Version.Major}.{Environment.Version.Minor}";
         IsAdmin = _adminChecker.IsRunningAsAdmin();
 
@@ -90,6 +110,13 @@ public partial class SettingsViewModel : ViewModelBase
     private void ToggleTheme()
     {
         _theme.ToggleTheme();
+    }
+
+    [RelayCommand]
+    private void ToggleFollowWindows()
+    {
+        if (_theme.FollowsWindows) _theme.SetDarkMode(_theme.IsDarkMode); // keeps what is on screen
+        else _theme.FollowWindows();
     }
 
     [RelayCommand]
@@ -203,6 +230,8 @@ public partial class SettingsViewModel : ViewModelBase
             OnPropertyChanged(nameof(LanguageIndex));
             
             _theme.SetDarkMode(true);
+            _theme.SetScale(100);
+            OnPropertyChanged(nameof(ScaleIndex));
             
             await _dialog.ShowInfoAsync("Completado", "Configuración restablecida.");
         }

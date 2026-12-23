@@ -20,6 +20,9 @@ public partial class MainViewModel : ViewModelBase
     private readonly StoreAppsViewModel _storeApps;
     private readonly ToolsViewModel _tools;
 
+    /// <summary>The guided page offers it when it ends.</summary>
+    public IAsyncRelayCommand RestartPcCommand => _tools.RestartPcCommand;
+
     [ObservableProperty]
     private NavigationPage _currentPage = NavigationPage.Dashboard;
 

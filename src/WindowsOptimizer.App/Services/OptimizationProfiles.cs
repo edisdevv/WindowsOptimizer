@@ -18,6 +18,8 @@ public static class OptimizationProfiles
     private const string Balanced = "381b4222-f694-41f0-9685-ff5bb260df2e";
     private const string HighPerf = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
     private const string Ultimate = "e9a42b02-d5df-448d-aa00-03f14749eb61";
+    // The copy of "Ultimate" always gets this GUID, so applying it again reuses it instead of piling up plans.
+    private const string OwnPlan = "1a905a7c-5e0f-4f0e-9d3b-1a9051a90500";
 
     private const string Cur = @"HKCU\Software\Microsoft\Windows\CurrentVersion";
     private const string Mm = @"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile";
@@ -53,7 +55,7 @@ public static class OptimizationProfiles
         {
             new ProfileStep("Plan de energía: Máximo rendimiento",
                 "Activa 'Máximo rendimiento'; si tu equipo no lo ofrece, usa 'Alto rendimiento'. Al revertir vuelve a 'Equilibrado'.",
-                new[] { $"powercfg /setactive {Ultimate} 2>$null; if ($LASTEXITCODE -ne 0) {{ $o = powercfg -duplicatescheme {Ultimate}; $g = [regex]::Match(\"$o\", '[0-9a-fA-F]{{8}}(-[0-9a-fA-F]{{4}}){{3}}-[0-9a-fA-F]{{12}}').Value; if (-not $g) {{ $g = '{HighPerf}' }}; powercfg /setactive $g }}" },
+                new[] { $"powercfg /setactive {Ultimate} 2>$null; if ($LASTEXITCODE -ne 0) {{ powercfg /duplicatescheme {Ultimate} {OwnPlan} 2>$null | Out-Null; powercfg /setactive {OwnPlan} 2>$null; if ($LASTEXITCODE -ne 0) {{ powercfg /setactive {HighPerf} }} }}" },
                 ActivateBalanced),
             new ProfileStep("Sin grabación en segundo plano (Game DVR)",
                 "Evita que Xbox Game Bar capture vídeo mientras juegas.",

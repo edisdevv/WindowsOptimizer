@@ -29,6 +29,13 @@ public sealed record SystemTweak(string Id, string Group, string Title, string D
 
     /// <summary>Only makes sense on PCs that sleep with Modern Standby (S0).</summary>
     public bool ModernStandby { get; init; }
+
+    /// <summary>What the switch writes and runs, for "Mostrar los comandos de cada ajuste".</summary>
+    public string Details => string.Join("\n", Registry
+        .Select(v => $"{v.Key}\\{v.Name} = {(v.On is byte[] b ? Convert.ToHexString(b) : v.On)}")
+        .Concat(Apply)
+        .Append(Lang.T(Registry.Length > 0 ? "Al apagarlo: vuelve el valor que tenía el registro" : "Al apagarlo:"))
+        .Concat(Undo));
 }
 
 public enum TweakState { Off, On, Unavailable }

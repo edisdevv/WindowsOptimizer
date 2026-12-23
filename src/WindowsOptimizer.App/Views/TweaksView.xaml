@@ -20,6 +20,10 @@
                         <TextBlock Text="{Binding Description}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
                         <TextBlock Text="{Binding Tweak.Warning}" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding Tweak.Warning, Converter={StaticResource NullToVisConverter}, ConverterParameter=Invert}"/>
                         <TextBlock Text="{Binding Note}" Style="{StaticResource TextBlockCaption}" Foreground="{DynamicResource ForegroundTertiary}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding Note, Converter={StaticResource NullToVisConverter}, ConverterParameter=Invert}"/>
+                        <!-- A text box, so the commands can be copied and are never translated. -->
+                        <TextBox Text="{Binding Tweak.Details, Mode=OneTime}" IsReadOnly="True" BorderThickness="0" Background="Transparent" Padding="0" Margin="0,6,0,0"
+                                 FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource ForegroundTertiary}" AutomationProperties.Name="Comandos"
+                                 Visibility="{Binding DataContext.ShowCommands, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisConverter}}"/>
                     </StackPanel>
                     <ToggleButton Grid.Column="1" Style="{StaticResource SwitchStyle}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Title}"
                                   IsChecked="{Binding IsOn, Mode=OneWay}" IsEnabled="{Binding IsAvailable}"
@@ -69,6 +73,16 @@
                         ToolTip="Mide Cloudflare, Google, Quad9 y OpenDNS desde tu conexión"/>
             </WrapPanel>
 
+            <WrapPanel Margin="0,0,0,8">
+                <TextBlock Text="Preajustes" Style="{StaticResource TextBlockBodySmall}" VerticalAlignment="Center" Margin="0,0,12,8"/>
+                <Button Content="Mínimo" CommandParameter="Mínimo" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding PresetCommand}" Margin="0,0,8,8"
+                        ToolTip="Menos envío de datos y promociones. Verás la lista antes de cambiar nada"/>
+                <Button Content="Estándar" CommandParameter="Estándar" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding PresetCommand}" Margin="0,0,8,8"
+                        ToolTip="Lo del mínimo, Edge sin procesos de fondo, búsqueda sin Internet y un Explorador más cómodo. Verás la lista antes de cambiar nada"/>
+                <Button Content="Avanzado" CommandParameter="Avanzado" Style="{StaticResource SecondaryButtonStyle}" Command="{Binding PresetCommand}" Margin="0,0,8,8"
+                        ToolTip="Lo del estándar, sin Widgets ni IA y con el menú contextual clásico. Verás la lista antes de cambiar nada"/>
+            </WrapPanel>
+
             <Grid Margin="0,0,0,16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -85,6 +99,9 @@
                               ItemsSource="{Binding GroupNames}" SelectedItem="{Binding SelectedGroup}"/>
                 </StackPanel>
             </Grid>
+
+            <CheckBox Style="{StaticResource ModernCheckBoxStyle}" Content="Mostrar los comandos de cada ajuste"
+                      IsChecked="{Binding ShowCommands}" Margin="0,0,0,16"/>
 
             <TextBlock Text="Ningún ajuste coincide con la búsqueda." Style="{StaticResource TextBlockBody}" Foreground="{DynamicResource ForegroundSecondary}"
                        Visibility="{Binding NothingFound, Converter={StaticResource BoolToVisConverter}}"/>

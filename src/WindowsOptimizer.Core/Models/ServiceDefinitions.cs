@@ -661,6 +661,38 @@ public static class KnownServices
             "Solo lo usan programas antiguos; arranca solo cuando hace falta."
         ),
         new(
+            "edgeupdate",
+            "Microsoft Edge Update (edgeupdate)",
+            "Actualiza Microsoft Edge y WebView2, que usan otras apps.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas Edge. Sin este servicio, Edge y WebView2 dejan de recibir parches de seguridad."
+        ),
+        new(
+            "edgeupdatem",
+            "Microsoft Edge Update (edgeupdatem)",
+            "La otra mitad del actualizador de Edge y WebView2.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas Edge. Sin este servicio, Edge y WebView2 dejan de recibir parches de seguridad."
+        ),
+        new(
+            "MicrosoftEdgeElevationService",
+            "Microsoft Edge Elevation Service",
+            "Da permisos de administrador al actualizador de Edge.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No usas Edge. Sin este servicio, Edge y WebView2 dejan de recibir parches de seguridad."
+        ),
+        new(
+            "SharedAccess",
+            "Internet Connection Sharing (ICS)",
+            "Comparte tu conexión: zona con cobertura inalámbrica y redes de WSL, Hyper-V y Sandbox.",
+            ServiceOptimizationCategory.Optional,
+            ServiceRecommendation.SetToManual,
+            "No compartes Internet desde este PC ni usas WSL, Hyper-V o Windows Sandbox."
+        ),
+        new(
             "whesvc",
             "Windows Health and Optimized Experiences",
             "Supervisa el estado del equipo y ajusta su experiencia en Windows 11.",

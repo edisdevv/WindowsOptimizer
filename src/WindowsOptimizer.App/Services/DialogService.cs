@@ -40,7 +40,8 @@ internal sealed class ThemedDialog : Window
     public ThemedDialog(string title, string message, string confirmText, string? cancelText, string? inputText = null)
     {
         Title = Lang.T(title);
-        Width = 460;
+        var scale = Properties.Settings.Default.Scale / 100.0;
+        Width = 460 * scale;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false;
@@ -66,7 +67,7 @@ internal sealed class ThemedDialog : Window
         var scroll = new ScrollViewer
         {
             Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
-            MaxHeight = SystemParameters.WorkArea.Height - 240,
+            MaxHeight = SystemParameters.WorkArea.Height / scale - 240,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             Padding = new Thickness(0, 0, 16, 0),
             Margin = new Thickness(0, 0, -16, 20)
@@ -102,6 +103,7 @@ internal sealed class ThemedDialog : Window
         }
 
         panel.Children.Add(buttons);
+        panel.SetResourceReference(LayoutTransformProperty, "UiScale");
         Content = panel;
     }
 }

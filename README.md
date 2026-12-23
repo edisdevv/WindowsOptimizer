@@ -5,15 +5,20 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 ## Características Principales
 
 - **Dashboard**: Información del sistema y atajos de optimización (completa, servicios, privacidad)
+- **Modo guiado**: 16 preguntas para preparar el equipo a tu gusto. Nada cambia hasta aceptar el resumen
 - **Administrador de Servicios**: Visualiza, filtra y modifica servicios de Windows con categorización de seguridad
 - **Privacidad y Telemetría**: Controla diagnósticos, ID de publicidad, sugerencias, permisos de apps y tareas de telemetría
 - **Restauración**: Copias de seguridad, puntos de restauración del sistema (con opción de volver a uno) e historial de cambios
 - **Almacenamiento**: Desinstalador de programas que borra también sus restos y muestra el espacio liberado, y limpieza de caché
+- **Apps de la Tienda**: Quita las apps que Microsoft trae de fábrica y vuelve a instalarlas
+- **Inicio de Windows**: Elige qué programas se abren al encender
 - **Información**: CPU, GPU, RAM y disco en tiempo real
 - **Perfiles**: Gaming y Trabajo. Desactivan servicios y aplican ajustes con PowerShell y comandos CLI (plan de energía, prioridad de juegos, tareas de telemetría…), con botón Revertir y los comandos a la vista
+- **Ajustes avanzados**: 110 ajustes reversibles (IA y Widgets, debloat, telemetría, barra de tareas, Explorador, energía, rendimiento, red y DNS), con preajustes, buscador y los comandos a la vista
 - **Herramientas**: Ajustes de Windows reversibles, reparaciones (SFC, DISM, red) y accesos a paneles clásicos
 - **Programas**: Instalación de programas populares con winget
 - **Programador**: Tareas automáticas (borrar caché, crear punto de restauración) cada día, cada lunes o domingo, o al iniciar sesión, con el Programador de tareas de Windows. También se pueden lanzar a mano con `LagOS.exe --auto cache` o `--auto restorepoint`
+- **Línea de comandos**: `LagOS.exe --apply C:\ajustes.json` (o `minimo`, `estandar`, `avanzado`) activa esos ajustes sin abrir la ventana. No pregunta nada, ni siquiera por los ajustes con aviso
 - **Seguridad**: Detección de admin, confirmaciones, validación de servicios críticos, rollback automático
 
 ## Capturas
@@ -21,6 +26,10 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 **Dashboard**
 
 ![Dashboard](docs/screenshots/dashboard.png)
+
+**Modo guiado**
+
+![Modo guiado](docs/screenshots/modo-guiado.png)
 
 **Perfiles**
 
@@ -42,9 +51,21 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 
 ![Almacenamiento](docs/screenshots/almacenamiento.png)
 
+**Apps de la Tienda**
+
+![Apps de la Tienda](docs/screenshots/apps-tienda.png)
+
+**Inicio de Windows**
+
+![Inicio de Windows](docs/screenshots/inicio.png)
+
 **Información**
 
 ![Información](docs/screenshots/informacion.png)
+
+**Ajustes avanzados**
+
+![Ajustes avanzados](docs/screenshots/ajustes-avanzados.png)
 
 **Herramientas**
 
@@ -117,17 +138,22 @@ WindowsOptimizer/
 
 ## Novedades de la v1.2.0
 
-- **Modo guiado**: 15 preguntas; nada cambia hasta aceptar el resumen
+- **Modo guiado**: 16 preguntas; nada cambia hasta aceptar el resumen, y al terminar ofrece reiniciar el equipo
 - **Aplicar y reiniciar**: botón visible en toda la app que aplica lo marcado en Modo guiado, Servicios y Apps de la Tienda (preguntando antes) y después ofrece reiniciar el equipo
 - **Apps de la Tienda**: quita las apps de fábrica y vuelve a instalarlas
 - **Inicio de Windows**: activa o desactiva los programas que se abren al encender
-- **Ajustes avanzados**: IA y Widgets, debloat de Edge/Brave/OneDrive, telemetría, barra de tareas e Inicio, apariencia, Explorador, sistema y energía (hibernación, suspensión, almacenamiento reservado, WPBT, copia del registro…), rendimiento y juegos, drivers, red, DNS y características de Windows. Al apagar un ajuste vuelve el valor anterior
+- **Ajustes avanzados**: 110 ajustes de IA y Widgets, debloat de Edge/Brave/OneDrive, telemetría, barra de tareas e Inicio, apariencia, Explorador, sistema y energía (hibernación, suspensión, almacenamiento reservado, WPBT, copia del registro…), rendimiento y juegos, drivers, red, DNS y características de Windows. Al apagar un ajuste vuelve el valor anterior
 - **Ajustes avanzados, buscador y archivo**: busca un ajuste por palabras, exporta los que tienes encendidos e impórtalos en otro equipo. Importar solo enciende ajustes y antes muestra la lista
-- **DNS más rápido**: mide cuatro servidores DNS y te dice cuál responde antes
-- **Servicios**: 9 servicios más en el catálogo
+- **Ajustes avanzados, preajustes**: Mínimo, Estándar y Avanzado activan varios ajustes a la vez, ninguno con aviso. Una casilla muestra los comandos de cada ajuste
+- **DNS**: ocho servidores para elegir, con consultas cifradas en Windows 11. «Buscar el DNS más rápido» mide cuatro y te dice cuál responde antes
+- **Línea de comandos**: `LagOS.exe --apply` activa los ajustes de un archivo o de un preajuste
+- **Servicios**: 13 servicios más en el catálogo, entre ellos los de actualización de Edge
+- **Configuración**: tema que sigue a Windows y tamaño de la interfaz (90 a 125 %)
 - **Inglés**: la app sigue el idioma de Windows; se cambia en Configuración → Idioma
 - **Herramientas**: limpieza de disco, restablecer Windows Update y AutoLogon
 - **Programas**: catálogo ampliado a 169, con buscador
+- Corrección: los puntos de restauración se crean aunque haya otro reciente o la protección del sistema esté apagada (LagOS la activa)
+- Corrección: el plan de máximo rendimiento ya no se duplica cada vez que se aplica
 - Corrección: al desinstalar ya no se borran carpetas compartidas con otros programas (Steam, Office, .minecraft)
 - Corrección: limpiar la caché ya no sigue enlaces ni uniones de carpetas
 - Corrección: apagar el ajuste del perfil de PowerShell conserva tus tildes y la codificación del archivo
@@ -156,6 +182,7 @@ dotnet publish src/WindowsOptimizer.App/WindowsOptimizer.App.csproj -c Release -
 Los datos se almacenan en `%LOCALAPPDATA%\WindowsOptimizer\`:
 - `Backups\` - Copias de seguridad JSON (servicios, privacidad, completas)
 - `Logs\changelog.json` - Historial de cambios (máx 10,000 entradas)
+- `disabled-services.json` y `tweak-originals.json` - Valores anteriores, para poder revertir. No los borres
 
 ## Seguridad
 
@@ -205,7 +232,7 @@ Los datos se almacenan en `%LOCALAPPDATA%\WindowsOptimizer\`:
 - [x] Perfiles de optimización (Gaming, Trabajo)
 - [x] Programador de tareas automático
 - [ ] Exportar/importar perfiles
-- [ ] Línea de comandos (CLI) completa (ya existe `LagOS.exe --auto cache|restorepoint`)
+- [ ] Línea de comandos (CLI) completa (ya existen `LagOS.exe --auto cache|restorepoint` y `--apply <archivo|preajuste>`)
 - [x] Tests de ajustes, inicio y modo guiado (`dotnet test tests/WindowsOptimizer.Tests`)
 
 ## Licencia

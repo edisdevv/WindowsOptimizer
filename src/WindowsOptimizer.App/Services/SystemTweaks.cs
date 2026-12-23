@@ -1,5 +1,7 @@
 namespace WindowsOptimizer.App.Services;
 
+using System.Globalization;
+
 /// <summary>Catalogue of the "Ajustes avanzados" page. The guided mode picks from here by Id.</summary>
 public static class SystemTweaks
 {
@@ -43,6 +45,7 @@ public static class SystemTweaks
     private const string Control = @"HKLM\SYSTEM\CurrentControlSet\Control";
     private const string Drv = @"HKLM\SYSTEM\CurrentControlSet\Services";
     private const string UpdateUx = @"HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings";
+    private const string PowerSchemes = "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes";
 
     private const string Reboot = "Hay que reiniciar el equipo.";
     private const string RestartExplorer = "Reinicia el Explorador (Herramientas) para verlo.";
@@ -63,19 +66,23 @@ public static class SystemTweaks
             Warning = warning,
         };
 
-    private static SystemTweak DnsServer(string id, string name, string description, string v4, string v6)
+    private static SystemTweak DnsServer(string id, string name, string description, string v4, string v6, string doh)
     {
         var all = string.Join(",", $"{v4},{v6}".Split(',').Select(a => $"'{a}'"));
         return new($"dns-{id}", Dns, name, description)
         {
-            Note = $"{v4.Replace(",", " · ")}. Al apagarlo vuelve al DNS automático del router.",
+            Note = $"{v4.Replace(",", " · ")}. Al apagarlo vuelve al DNS automático del router. En Windows 11 las consultas van cifradas (DoH) si la red lo permite.",
             Apply = new[]
             {
                 $"$a = @({ActiveAdapters}); if ($a.Count -eq 0) {{ throw 'No hay ninguna conexión de red activa.' }}",
+                // Windows 11 only: encrypts the queries to these addresses, and goes back to plain DNS if the network blocks it.
+                $"if (Get-Command Add-DnsClientDohServerAddress -ErrorAction SilentlyContinue) {{ foreach ($ip in {all}) {{ $d = @{{ ServerAddress = $ip; DohTemplate = '{doh}'; AllowFallbackToUdp = $true; AutoUpgrade = $true }}; try {{ Add-DnsClientDohServerAddress @d -ErrorAction Stop }} catch {{ try {{ Set-DnsClientDohServerAddress @d -ErrorAction Stop }} catch {{ }} }} }} }}" + Ok,
                 $"$a | ForEach-Object {{ Set-DnsClientServerAddress -InterfaceIndex $_.InterfaceIndex -ServerAddresses {all} }}",
                 "Clear-DnsClientCache",
             },
-            Undo = new[] { $"{ActiveAdapters} | ForEach-Object {{ Set-DnsClientServerAddress -InterfaceIndex $_.InterfaceIndex -ResetServerAddresses }}", "Clear-DnsClientCache" },
+            Undo = new[] { $"{ActiveAdapters} | ForEach-Object {{ Set-DnsClientServerAddress -InterfaceIndex $_.InterfaceIndex -ResetServerAddresses }}",
+                $"if (Get-Command Set-DnsClientDohServerAddress -ErrorAction SilentlyContinue) {{ foreach ($ip in {all}) {{ try {{ Set-DnsClientDohServerAddress -ServerAddress $ip -AutoUpgrade $false -ErrorAction Stop }} catch {{ }} }} }}" + Ok,
+                "Clear-DnsClientCache" },
             Check = $"$dns.Count -gt 0 -and @($dns | Where-Object {{ $_ -ne '{v4}' }}).Count -eq 0",
         };
     }
@@ -128,6 +135,14 @@ public static class SystemTweaks
         $"if (-not (Test-Path HKCU:\\Software\\LagOS)) {{ New-Item HKCU:\\Software\\LagOS | Out-Null }}; $v = {PowerAc(setting)}; if ($LASTEXITCODE -eq 0 -and $null -eq (Get-ItemProperty HKCU:\\Software\\LagOS).{name}) {{ Set-ItemProperty HKCU:\\Software\\LagOS {name} $v }}; powercfg /setacvalueindex SCHEME_CURRENT {setting} 0";
     private static string RestorePower(string name, string setting) =>
         $"$v = (Get-ItemProperty HKCU:\\Software\\LagOS -ErrorAction SilentlyContinue).{name}; if ($null -eq $v) {{ $v = 1 }}; powercfg /setacvalueindex SCHEME_CURRENT {setting} $v; if ($LASTEXITCODE -ne 0) {{ exit 1 }}; Remove-ItemProperty HKCU:\\Software\\LagOS {name} -ErrorAction SilentlyContinue" + Ok;
+
+    // For values that only a cmdlet or a tool can change: keeps the first one seen, so turning the switch off can put it back.
+    private static string Remember(string name, string value) =>
+        $"if (-not (Test-Path HKCU:\\Software\\LagOS)) {{ New-Item HKCU:\\Software\\LagOS | Out-Null }}; if ($null -eq (Get-ItemProperty HKCU:\\Software\\LagOS).{name}) {{ Set-ItemProperty HKCU:\\Software\\LagOS {name} ({value}) }}";
+    private static string Recall(string name, string fallback) =>
+        $"$v = (Get-ItemProperty HKCU:\\Software\\LagOS -ErrorAction SilentlyContinue).{name}; if ($null -eq $v) {{ $v = '{fallback}' }}";
+    // A line of its own: PowerShellRunner stops at the first failing one, so the saved value survives a failed undo.
+    private static string Forget(string name) => $"Remove-ItemProperty HKCU:\\Software\\LagOS {name} -ErrorAction SilentlyContinue" + Ok;
 
     private const string RegistryBackupTask = "-TaskPath '\\LagOS\\' -TaskName 'registrybackup'";
 
@@ -200,20 +215,22 @@ public static class SystemTweaks
         // ---- Debloat
         new("consumer", Debloat, "Sin apps promocionadas", "Windows deja de instalar por su cuenta juegos y apps patrocinadas.")
         { Registry = Dwords($@"{Policies}\Windows\CloudContent", ("DisableWindowsConsumerFeatures", 1)) },
-        new("edgedebloat", Debloat, "Limpiar Microsoft Edge", "Quita compras, recompensas, colecciones, recomendaciones y envío de datos de Edge.")
+        new("edgedebloat", Debloat, "Limpiar Microsoft Edge", "Quita compras, recompensas, colecciones, recomendaciones y envío de datos de Edge. Tampoco vuelve a poner su icono en el escritorio.")
         {
             Registry = Dwords(Edge, ("PersonalizationReportingEnabled", 0), ("ShowRecommendationsEnabled", 0), ("HideFirstRunExperience", 1),
                 ("UserFeedbackAllowed", 0), ("ConfigureDoNotTrack", 1), ("AlternateErrorPagesEnabled", 0), ("EdgeCollectionsEnabled", 0),
                 ("EdgeShoppingAssistantEnabled", 0), ("MicrosoftEdgeInsiderPromotionEnabled", 0), ("ShowMicrosoftRewards", 0), ("WebWidgetAllowed", 0),
-                ("DiagnosticData", 0), ("EdgeAssetDeliveryServiceEnabled", 0), ("WalletDonationEnabled", 0), ("DefaultBrowserSettingsCampaignEnabled", 0)),
+                ("DiagnosticData", 0), ("EdgeAssetDeliveryServiceEnabled", 0), ("WalletDonationEnabled", 0), ("DefaultBrowserSettingsCampaignEnabled", 0))
+                .Append(new RegValue($@"{Policies}\EdgeUpdate", "CreateDesktopShortcutDefault", 0)).ToArray(),
             Note = "Edge mostrará «Administrado por tu organización».",
         },
         new("edgebg", Debloat, "Edge sin procesos de fondo", "Edge no se precarga al iniciar Windows ni sigue abierto al cerrarlo.")
         { Registry = Dwords(Edge, ("BackgroundModeEnabled", 0), ("StartupBoostEnabled", 0)) },
-        new("bravedebloat", Debloat, "Limpiar Brave", "Quita Rewards, Wallet, VPN, Leo (IA), News, Talk y las estadísticas de Brave.")
+        new("bravedebloat", Debloat, "Limpiar Brave", "Quita Rewards, Wallet, VPN, Leo (IA), News, Talk, las ventanas con Tor y las estadísticas de Brave.")
         {
             Registry = Dwords(Brave, ("BraveRewardsDisabled", 1), ("BraveWalletDisabled", 1), ("BraveVPNDisabled", 1), ("BraveAIChatEnabled", 0),
-                ("BraveNewsDisabled", 1), ("BraveTalkDisabled", 1), ("BraveStatsPingEnabled", 0), ("BraveP3AEnabled", 0), ("MetricsReportingEnabled", 0)),
+                ("BraveNewsDisabled", 1), ("BraveTalkDisabled", 1), ("BraveStatsPingEnabled", 0), ("BraveP3AEnabled", 0), ("MetricsReportingEnabled", 0),
+                ("TorDisabled", 1), ("UrlKeyedAnonymizedDataCollectionEnabled", 0), ("SafeBrowsingExtendedReportingEnabled", 0)),
             Note = "Brave mostrará «Administrado por tu organización».",
         },
         new("removeedge", Debloat, "Quitar Microsoft Edge", "Desinstala el navegador Edge. WebView2, que usan otras apps, se queda.")
@@ -294,6 +311,45 @@ public static class SystemTweaks
         TelemetryTask("usagedata", "UsageDataReporting", "Informa a Microsoft de las funciones experimentales que usas.", @"\Microsoft\Windows\Flighting\FeatureConfig\", "UsageDataReporting"),
         TelemetryTask("sustainability", "SustainabilityTelemetry", "Envía datos de consumo de energía.", @"\Microsoft\Windows\Sustainability\", "SustainabilityTelemetry"),
         TelemetryTask("firefox", "Agente de navegador de Firefox", "Informa a Mozilla de cuál es tu navegador predeterminado.", @"\Mozilla\", "Firefox Default Browser Agent*"),
+        new("diagdata", Telemetry, "Datos de diagnóstico al mínimo", "Windows solo envía los datos obligatorios. También vale para Windows Home.")
+        // Home and Pro treat 0 as 1 ("required data only").
+        { Registry = Dwords(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection", ("AllowTelemetry", 0)) },
+        new("onlinespeech", Telemetry, "Sin reconocimiento de voz en línea", "Windows no envía lo que dictas a los servidores de Microsoft.")
+        {
+            Registry = Dwords(@"HKCU\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy", ("HasAccepted", 0)),
+            Note = "El dictado (Windows + H) puede dejar de funcionar.",
+        },
+        new("typingdata", Telemetry, "Windows no aprende de lo que escribes", "No guarda ni envía tus palabras, tu letra ni los nombres de tus contactos.")
+        {
+            Registry = Dwords(@"HKCU\Software\Microsoft\Input\TIPC", ("Enabled", 0))
+                .Concat(Dwords(@"HKCU\Software\Microsoft\InputPersonalization", ("RestrictImplicitInkCollection", 1), ("RestrictImplicitTextCollection", 1)))
+                .Concat(Dwords(@"HKCU\Software\Microsoft\InputPersonalization\TrainedDataStore", ("HarvestContacts", 0)))
+                .Concat(Dwords(@"HKCU\Software\Microsoft\Personalization\Settings", ("AcceptedPrivacyPolicy", 0))).ToArray(),
+        },
+        new("trackprogs", Telemetry, "Inicio no registra lo que abres", "Windows deja de anotar los programas que usas.")
+        { Registry = Dwords(CurAdv, ("Start_TrackProgs", 0)), Note = "Inicio y la búsqueda dejan de mostrar los programas más usados." },
+        new("feedback", Telemetry, "Windows no pide tu opinión", "Quita los avisos que piden comentarios sobre Windows.")
+        { Registry = Dwords(@"HKCU\Software\Microsoft\Siuf\Rules", ("NumberOfSIUFInPeriod", 0)) },
+        new("pstelemetry", Telemetry, "PowerShell 7 sin telemetría", "PowerShell 7 deja de enviar datos de uso a Microsoft.")
+        { Registry = new[] { new RegValue($@"{Control}\Session Manager\Environment", "POWERSHELL_TELEMETRY_OPTOUT", "1") }, Note = Reboot },
+        new("location", Telemetry, "Ubicación apagada en todo el equipo", "Ningún programa puede saber dónde estás. Tampoco se actualizan los mapas sin conexión.")
+        {
+            Registry = new[]
+            {
+                new RegValue(@"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location", "Value", "Deny", "Allow"),
+                new RegValue(@"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Sensor\Overrides\{BFA794E4-F964-4FDB-90F6-51056BFE4B44}", "SensorPermissionState", 0, 1),
+                new RegValue(@"HKLM\SYSTEM\Maps", "AutoUpdateEnabled", 0, 1),
+            },
+            Warning = "«Encontrar mi dispositivo» y la zona horaria automática dejarán de funcionar.",
+        },
+        new("defendersamples", Telemetry, "Defender sin envío de muestras", "El antivirus no manda archivos sospechosos a Microsoft.")
+        {
+            RequiresKey = @"HKLM\SOFTWARE\Microsoft\Windows Defender\Spynet",
+            Apply = new[] { Remember("SamplesBefore", "(Get-MpPreference).SubmitSamplesConsent"), "Set-MpPreference -SubmitSamplesConsent 2" },
+            Undo = new[] { Recall("SamplesBefore", "1"), "Set-MpPreference -SubmitSamplesConsent $v", Forget("SamplesBefore") },
+            Check = "(Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows Defender\\Spynet').SubmitSamplesConsent -eq 2",
+            Warning = "Defender tardará más en reconocer amenazas nuevas.",
+        },
 
         // ---- Barra de tareas e Inicio
         new("taskbarleft", Taskbar, "Iconos a la izquierda", "Pone Inicio y los iconos a la izquierda, como en Windows 10.")
@@ -321,6 +377,11 @@ public static class SystemTweaks
             Undo = new[] { $"icacls \"{StoreDb}\" /remove:d '*S-1-1-0' | Out-Null; if ($LASTEXITCODE -ne 0) {{ throw 'No se pudo desbloquear la lista de la Tienda.' }}" },
             Check = $"if (-not (Test-Path \"{StoreDb}\")) {{ 'NA' }} else {{ {HasDeny(StoreDb)} }}",
             MinBuild = Win11, Note = RestartExplorer,
+        },
+        new("startwebview", Taskbar, "Búsqueda de Inicio sin WebView2", "La búsqueda deja de tener abiertos procesos de WebView2 y gasta menos memoria.")
+        {
+            Registry = Dwords($@"{Control}\FeatureManagement\Overrides\8\1694661260", ("EnabledState", 1), ("EnabledStateOptions", 0), ("Variant", 0), ("VariantPayload", 0), ("VariantPayloadKind", 0)),
+            MinBuild = Win11, Note = "Hay que reiniciar el equipo. También vuelve al diseño anterior de la búsqueda. En las versiones más nuevas de Windows puede no tener efecto.",
         },
         new("oldstart", Taskbar, "Menú Inicio anterior", "Vuelve al diseño de Inicio previo al de Windows 11 25H2.")
         {
@@ -449,6 +510,14 @@ public static class SystemTweaks
             Check = "if (-not (Get-Command Set-WindowsReservedStorageState -ErrorAction SilentlyContinue)) { 'NA' } else { (Get-WindowsReservedStorageState -ErrorAction Stop).ReservedStorageState -eq 'Disabled' }",
             Note = "Falla si hay una actualización a medias. Deja espacio libre: sin él, las actualizaciones grandes pueden fallar.",
         },
+        new("wsearch", System, "Desactivar la indexación de búsqueda", "Windows deja de leer tus archivos en segundo plano. Baja el uso de disco y memoria.")
+        {
+            RequiresKey = $@"{Drv}\WSearch",
+            Apply = new[] { "Stop-Service WSearch -Force", "Set-Service WSearch -StartupType Disabled" },
+            Undo = new[] { "sc.exe config WSearch start= delayed-auto | Out-Null; if ($LASTEXITCODE -ne 0) { throw 'No se pudo reactivar el servicio.' }", "Start-Service WSearch" },
+            Check = "(Get-Service WSearch).StartType -eq 'Disabled'",
+            Warning = "Buscar en Inicio, en el Explorador y en Outlook será más lento, y no encontrará texto dentro de los archivos.",
+        },
         new("storagesense", System, "Desactivar el Sensor de almacenamiento", "Windows deja de borrar temporales y vaciar la papelera por su cuenta.")
         { Registry = Dwords(@"HKCU\Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy", ("01", 0)) },
         new("wpbt", System, "Desactivar WPBT", "Impide que el fabricante instale programas desde la BIOS al arrancar.")
@@ -523,6 +592,28 @@ public static class SystemTweaks
             Note = "Vale para el plan de energía activo. Con batería no cambia nada.",
         },
 
+        new("svchost", Performance, "Agrupar los servicios de Windows", "Los servicios comparten procesos svchost.exe en vez de tener uno cada uno. Ahorra algo de memoria.")
+        {
+            // Windows splits them when the RAM in KB is above this value.
+            Registry = new[] { new RegValue(Control, "SvcHostSplitThresholdInKB", int.MaxValue, 3670016) },
+            Note = Reboot + " Si un servicio falla, puede arrastrar a los de su grupo.",
+        },
+        new("powerthrottling", Performance, "Sin Power Throttling", "Windows deja de frenar los programas que considera de fondo.")
+        { Registry = Dwords($@"{Control}\Power\PowerThrottling", ("PowerThrottlingOff", 1)), Note = Reboot + " En un portátil gasta más batería." },
+        new("maxplan", Performance, "Plan de energía de máximo rendimiento", "El procesador no baja de velocidad para ahorrar energía.")
+        {
+            Apply = new[]
+            {
+                Remember("PlanBefore", $"(Get-ItemProperty '{PowerSchemes}').ActivePowerScheme"),
+                // powercfg writes to stderr when a plan is missing, and "Stop" would turn that into a failure.
+                "$ErrorActionPreference = 'Continue'; " + OptimizationProfiles.Step("Plan de energía: Máximo rendimiento").ApplyText,
+            },
+            Undo = new[] { Recall("PlanBefore", "381b4222-f694-41f0-9685-ff5bb260df2e"), "powercfg /setactive $v", Forget("PlanBefore") },
+            // Copies of a plan get a new GUID but keep this name, in any language.
+            Check = $"$s = '{PowerSchemes}'; (Get-ItemProperty \"$s\\$((Get-ItemProperty $s).ActivePowerScheme)\").FriendlyName -match ',(Ultimate|High) Performance$'",
+            Note = "Para equipos de sobremesa: en un portátil gasta más batería y calienta más.",
+        },
+
         new("gamemode", Performance, "Modo de juego", "Windows da prioridad al juego y retrasa las actualizaciones mientras juegas.")
         {
             // Windows treats a missing value as on, so "off" has to be written.
@@ -564,13 +655,14 @@ public static class SystemTweaks
         },
 
         // ---- DNS
-        DnsServer("cloudflare", "Cloudflare", "Rápido y sin registros permanentes.", "1.1.1.1,1.0.0.1", "2606:4700:4700::1111,2606:4700:4700::1001"),
-        DnsServer("cloudflare-malware", "Cloudflare (bloquea malware)", "Como el anterior, y bloquea sitios maliciosos.", "1.1.1.2,1.0.0.2", "2606:4700:4700::1112,2606:4700:4700::1002"),
-        DnsServer("cloudflare-family", "Cloudflare (familia)", "Bloquea malware y contenido para adultos.", "1.1.1.3,1.0.0.3", "2606:4700:4700::1113,2606:4700:4700::1003"),
-        DnsServer("google", "Google", "Muy estable y disponible en todo el mundo.", "8.8.8.8,8.8.4.4", "2001:4860:4860::8888,2001:4860:4860::8844"),
-        DnsServer("quad9", "Quad9", "Sin ánimo de lucro; bloquea sitios maliciosos.", "9.9.9.9,149.112.112.112", "2620:fe::fe,2620:fe::9"),
-        DnsServer("adguard", "AdGuard", "Bloquea anuncios y rastreadores en todo el equipo.", "94.140.14.14,94.140.15.15", "2a10:50c0::ad1:ff,2a10:50c0::ad2:ff"),
-        DnsServer("opendns", "OpenDNS", "El DNS público de Cisco.", "208.67.222.222,208.67.220.220", "2620:119:35::35,2620:119:53::53"),
+        DnsServer("cloudflare", "Cloudflare", "Rápido y sin registros permanentes.", "1.1.1.1,1.0.0.1", "2606:4700:4700::1111,2606:4700:4700::1001", "https://cloudflare-dns.com/dns-query"),
+        DnsServer("cloudflare-malware", "Cloudflare (bloquea malware)", "Como el anterior, y bloquea sitios maliciosos.", "1.1.1.2,1.0.0.2", "2606:4700:4700::1112,2606:4700:4700::1002", "https://security.cloudflare-dns.com/dns-query"),
+        DnsServer("cloudflare-family", "Cloudflare (familia)", "Bloquea malware y contenido para adultos.", "1.1.1.3,1.0.0.3", "2606:4700:4700::1113,2606:4700:4700::1003", "https://family.cloudflare-dns.com/dns-query"),
+        DnsServer("google", "Google", "Muy estable y disponible en todo el mundo.", "8.8.8.8,8.8.4.4", "2001:4860:4860::8888,2001:4860:4860::8844", "https://dns.google/dns-query"),
+        DnsServer("quad9", "Quad9", "Sin ánimo de lucro; bloquea sitios maliciosos.", "9.9.9.9,149.112.112.112", "2620:fe::fe,2620:fe::9", "https://dns.quad9.net/dns-query"),
+        DnsServer("adguard", "AdGuard", "Bloquea anuncios y rastreadores en todo el equipo.", "94.140.14.14,94.140.15.15", "2a10:50c0::ad1:ff,2a10:50c0::ad2:ff", "https://dns.adguard-dns.com/dns-query"),
+        DnsServer("adguard-family", "AdGuard (familia)", "Como el anterior, y bloquea contenido para adultos.", "94.140.14.15,94.140.15.16", "2a10:50c0::bad1:ff,2a10:50c0::bad2:ff", "https://family.adguard-dns.com/dns-query"),
+        DnsServer("opendns", "OpenDNS", "El DNS público de Cisco.", "208.67.222.222,208.67.220.220", "2620:119:35::35,2620:119:53::53", "https://doh.opendns.com/dns-query"),
 
         // ---- Características de Windows
         Feature("netfx3", ".NET Framework 3.5 (incluye 2.0 y 3.0)", "Para programas y juegos antiguos. La versión 4 ya viene con Windows.", new[] { "NetFx3" }),
@@ -611,6 +703,21 @@ public static class SystemTweaks
             Note = "Lo que ya tengas en tu perfil no se toca.",
         },
     };
+
+    /// <summary>Ready-made selections. Only switches without a warning, so one click never does something risky.</summary>
+    public static IReadOnlyDictionary<string, string[]> Presets { get; } = BuildPresets();
+
+    private static Dictionary<string, string[]> BuildPresets()
+    {
+        var minimum = new[] { "consumer", "devicemetadata", "wpbt", "svchost", "diagdata", "typingdata", "feedback", "pstelemetry", "task-kernelceip", "task-appraiserexp", "task-usagedata", "task-sustainability" };
+        var standard = minimum.Concat(new[] { "trackprogs", "edgebg", "searchweb", "highlights", "folderdiscovery", "endtask" }).ToArray();
+        var advanced = standard.Concat(new[] { "widgets", "news", "copilot", "recall", "appsai", "edgeai", "aifabric", "nostoresearch", "oldstart", "startwebview", "classicmenu" }).ToArray();
+        return new() { ["Mínimo"] = minimum, ["Estándar"] = standard, ["Avanzado"] = advanced };
+    }
+
+    /// <summary>The preset with that name, in any case and with or without accents: it is also typed in a console.</summary>
+    public static string[]? Preset(string name) => Presets.FirstOrDefault(p =>
+        string.Compare(p.Key, name, CultureInfo.InvariantCulture, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) == 0).Value;
 
     public static SystemTweak Get(string id) => All.First(t => t.Id == id);
 }

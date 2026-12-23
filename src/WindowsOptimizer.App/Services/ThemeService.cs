@@ -1,9 +1,11 @@
 namespace WindowsOptimizer.App.Services;
 
 using Microsoft.Extensions.Logging;
+using Microsoft.Win32;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
 
 public sealed class ThemeService : IThemeService
 {
@@ -19,7 +21,8 @@ public sealed class ThemeService : IThemeService
 
         try
         {
-            _isDarkMode = Properties.Settings.Default.IsDarkMode;
+            _isDarkMode = FollowsWindows ? WindowsIsDark() : Properties.Settings.Default.IsDarkMode;
+            ApplyScale(Properties.Settings.Default.Scale);
         }
         catch (Exception ex)
         {
@@ -31,6 +34,12 @@ public sealed class ThemeService : IThemeService
             new RoutedEventHandler((s, _) => ApplyTitleBar((Window)s)));
 
         ApplyTheme();
+
+        // Comes back on this same thread. Windows sends it for many settings, so only a real change repaints.
+        SystemEvents.UserPreferenceChanged += (_, _) =>
+        {
+            if (FollowsWindows && WindowsIsDark() != _isDarkMode) Show(!_isDarkMode);
+        };
     }
 
     public event Action? ThemeChanged;
@@ -39,19 +48,51 @@ public sealed class ThemeService : IThemeService
 
     public void ToggleTheme() => SetDarkMode(!_isDarkMode);
 
+    public bool FollowsWindows => Properties.Settings.Default.FollowWindowsTheme;
+
     public void SetDarkMode(bool dark)
+    {
+        Save(() =>
+        {
+            Properties.Settings.Default.IsDarkMode = dark;
+            Properties.Settings.Default.FollowWindowsTheme = false;
+        });
+        Show(dark);
+    }
+
+    public void FollowWindows()
+    {
+        Save(() => Properties.Settings.Default.FollowWindowsTheme = true);
+        Show(WindowsIsDark());
+    }
+
+    public void SetScale(int percent)
+    {
+        ApplyScale(percent);
+        Save(() => Properties.Settings.Default.Scale = percent);
+    }
+
+    private static bool WindowsIsDark() =>
+        Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1) is 0;
+
+    private static void ApplyScale(int percent)
+    {
+        Application.Current.Resources["UiScale"] = new ScaleTransform(percent / 100.0, percent / 100.0);
+        Application.Current.Resources["UiMinWidth"] = Math.Min(10.0 * percent, SystemParameters.WorkArea.Width); // 1000 at 100 %, the narrowest the pages were designed for
+    }
+
+    private void Show(bool dark)
     {
         _isDarkMode = dark;
         ApplyTheme();
-        SaveTheme();
         ThemeChanged?.Invoke();
     }
 
-    private void SaveTheme()
+    private void Save(Action change)
     {
         try
         {
-            Properties.Settings.Default.IsDarkMode = _isDarkMode;
+            change();
             Properties.Settings.Default.Save();
         }
         catch (Exception ex)
