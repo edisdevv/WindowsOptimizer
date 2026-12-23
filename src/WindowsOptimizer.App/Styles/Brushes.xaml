@@ -1,63 +1,57 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!-- Solid Color Brushes -->
-    <SolidColorBrush x:Key="BrushWhite" Color="{StaticResource NeutralWhite}"/>
-    <SolidColorBrush x:Key="BrushBlack" Color="{StaticResource NeutralBlack}"/>
+    <!-- LagOS palette, taken from the logo: violet wings on night violet. This is the dark theme; Brushes.Light.xaml replaces what changes. -->
+    <SolidColorBrush x:Key="BackgroundPrimary" Color="#0F0B18"/>
+    <SolidColorBrush x:Key="SidebarBackground" Color="#130E20"/>
+    <SolidColorBrush x:Key="BackgroundSecondary" Color="#1A1429"/>
+    <SolidColorBrush x:Key="BackgroundTertiary" Color="#221A35"/>
+    <SolidColorBrush x:Key="BackgroundHover" Color="#2A2140"/>
+    <SolidColorBrush x:Key="BackgroundPressed" Color="#33284D"/>
+    <SolidColorBrush x:Key="BackgroundDisabled" Color="#171226"/>
+    <SolidColorBrush x:Key="ForegroundPrimary" Color="#F4F1FB"/>
+    <SolidColorBrush x:Key="ForegroundSecondary" Color="#BDB4D2"/>
+    <SolidColorBrush x:Key="ForegroundTertiary" Color="#9389AE"/>
+    <SolidColorBrush x:Key="BorderPrimary" Color="#2E2446"/>
+    <SolidColorBrush x:Key="BorderSecondary" Color="#43356A"/>
+    <SolidColorBrush x:Key="BorderFocus" Color="#9D6BFF"/>
+    <SolidColorBrush x:Key="AccentPrimary" Color="#7C3AED"/>
+    <SolidColorBrush x:Key="AccentLight" Color="#8847F2"/>
+    <SolidColorBrush x:Key="AccentDark" Color="#6527D0"/>
+    <SolidColorBrush x:Key="AccentBackground" Color="#7C3AED"/>
+    <SolidColorBrush x:Key="AccentText" Color="#B79BFF"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#4ADE9C"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#F6BD5C"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="#FF7A93"/>
+    <SolidColorBrush x:Key="InfoBrush" Color="#B79BFF"/>
+    <SolidColorBrush x:Key="SelectionBackground" Color="#2A184D"/>
+    <SolidColorBrush x:Key="SelectionForeground" Color="#F4F1FB"/>
+    <SolidColorBrush x:Key="ScrollBarBackground" Color="#00FFFFFF"/>
+    <SolidColorBrush x:Key="ScrollBarThumb" Color="#43356A"/>
+    <SolidColorBrush x:Key="ScrollBarThumbHover" Color="#5A4A85"/>
+    <SolidColorBrush x:Key="ScrollBarThumbPressed" Color="#7C3AED"/>
+    <SolidColorBrush x:Key="ChartCpu" Color="#8F5BFF"/>
+    <SolidColorBrush x:Key="ChartGpu" Color="#E06BD8"/>
+    <SolidColorBrush x:Key="ChartRam" Color="#4ADE9C"/>
+    <SolidColorBrush x:Key="ChartDisk" Color="#F6BD5C"/>
 
-    <!-- Background Brushes (Dark Theme) -->
-    <SolidColorBrush x:Key="BackgroundPrimary" Color="{StaticResource Neutral3}"/>
-    <SolidColorBrush x:Key="BackgroundSecondary" Color="{StaticResource Neutral5}"/>
-    <SolidColorBrush x:Key="BackgroundTertiary" Color="{StaticResource Neutral10}"/>
-    <SolidColorBrush x:Key="BackgroundHover" Color="{StaticResource Neutral20}"/>
-    <SolidColorBrush x:Key="BackgroundPressed" Color="{StaticResource Neutral30}"/>
-    <SolidColorBrush x:Key="BackgroundDisabled" Color="{StaticResource Neutral5}"/>
+    <!-- Same in both themes. "Fill" colours carry white text; the others are readable as text. -->
+    <SolidColorBrush x:Key="BrushWhite" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="BrushBlack" Color="#000000"/>
+    <SolidColorBrush x:Key="AccentForeground" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SuccessFill" Color="#15805A"/>
+    <SolidColorBrush x:Key="WarningFill" Color="#9E6300"/>
+    <SolidColorBrush x:Key="ErrorFill" Color="#D13458"/>
+    <SolidColorBrush x:Key="ErrorFillDark" Color="#B0274A"/>
+    <SolidColorBrush x:Key="InfoFill" Color="#6D2FDA"/>
+    <SolidColorBrush x:Key="NeutralFill" Color="#655B80"/>
+    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#5A22BD" Offset="0"/>
+        <GradientStop Color="#8F45F0" Offset="1"/>
+    </LinearGradientBrush>
 
-    <!-- Foreground/Text Brushes -->
-    <SolidColorBrush x:Key="ForegroundPrimary" Color="{StaticResource NeutralWhite}"/>
-    <SolidColorBrush x:Key="ForegroundSecondary" Color="{StaticResource Neutral90}"/>
-    <SolidColorBrush x:Key="ForegroundTertiary" Color="{StaticResource Neutral70}"/>
-    <SolidColorBrush x:Key="ForegroundOnAccent" Color="{StaticResource NeutralWhite}"/>
-
-    <!-- Border Brushes -->
-    <SolidColorBrush x:Key="BorderPrimary" Color="{StaticResource Neutral20}"/>
-    <SolidColorBrush x:Key="BorderSecondary" Color="{StaticResource Neutral30}"/>
-    <SolidColorBrush x:Key="BorderFocus" Color="{StaticResource AccentBase}"/>
-    <SolidColorBrush x:Key="BorderError" Color="{StaticResource ErrorBase}"/>
-
-    <!-- Accent Brushes -->
-    <SolidColorBrush x:Key="AccentPrimary" Color="{StaticResource AccentBase}"/>
-    <SolidColorBrush x:Key="AccentLight" Color="{StaticResource AccentLight2}"/>
-    <SolidColorBrush x:Key="AccentDark" Color="{StaticResource AccentDark2}"/>
-    <SolidColorBrush x:Key="AccentBackground" Color="{StaticResource AccentBase}"/>
-    <SolidColorBrush x:Key="AccentForeground" Color="{StaticResource NeutralWhite}"/>
-
-    <!-- Semantic Status Brushes -->
-    <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessBase}"/>
-    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningBase}"/>
-    <SolidColorBrush x:Key="ErrorBrush" Color="{StaticResource ErrorBase}"/>
-    <SolidColorBrush x:Key="ErrorLightBrush" Color="{StaticResource ErrorLight}"/>
-    <SolidColorBrush x:Key="InfoBrush" Color="{StaticResource InfoBase}"/>
-
-    <!-- Category Brushes for Services -->
-    <SolidColorBrush x:Key="CategorySafeBrush" Color="{StaticResource SuccessBase}"/>
-    <SolidColorBrush x:Key="CategoryOptionalBrush" Color="{StaticResource WarningBase}"/>
-    <SolidColorBrush x:Key="CategoryNotRecommendedBrush" Color="{StaticResource InfoBase}"/>
-    <SolidColorBrush x:Key="CategoryCriticalBrush" Color="{StaticResource ErrorBase}"/>
-
-    <!-- Selection Brushes -->
-    <SolidColorBrush x:Key="SelectionBackground" Color="#260078D4"/>
-    <SolidColorBrush x:Key="SelectionForeground" Color="{StaticResource NeutralWhite}"/>
-
-    <!-- Scrollbar Brushes -->
-    <SolidColorBrush x:Key="ScrollBarBackground" Color="{StaticResource Neutral5}"/>
-    <SolidColorBrush x:Key="ScrollBarThumb" Color="{StaticResource Neutral40}"/>
-    <SolidColorBrush x:Key="ScrollBarThumbHover" Color="{StaticResource Neutral50}"/>
-    <SolidColorBrush x:Key="ScrollBarThumbPressed" Color="{StaticResource Neutral60}"/>
-
-    <!-- Overlay Brushes -->
-    <SolidColorBrush x:Key="OverlayLight" Color="{StaticResource Overlay20}"/>
-    <SolidColorBrush x:Key="OverlayMedium" Color="{StaticResource Overlay40}"/>
-    <SolidColorBrush x:Key="OverlayHeavy" Color="{StaticResource Overlay60}"/>
-
+    <SolidColorBrush x:Key="CategorySafeBrush" Color="#15805A"/>
+    <SolidColorBrush x:Key="CategoryOptionalBrush" Color="#9E6300"/>
+    <SolidColorBrush x:Key="CategoryNotRecommendedBrush" Color="#6D2FDA"/>
+    <SolidColorBrush x:Key="CategoryCriticalBrush" Color="#D13458"/>
 </ResourceDictionary>

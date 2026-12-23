@@ -28,7 +28,7 @@ public class Fake<T> : DispatchProxy where T : class
 public class GuidedTests
 {
     private static GuidedViewModel Create(Sandbox box, List<string> log, bool admin = true, bool pointWorks = true, bool continueAnyway = false, IDialogService? dialog = null) => new(
-        box.Engine(19045), new StartupManager(box.Registry, "none", "none"),
+        box.Engine(19045), new StartupManager(box.AppRegistry, "none", "none"),
         Fake<IServiceManager>.Create((name, _) => name == "GetAllServicesAsync" ? Task.FromResult<IReadOnlyList<ServiceInfo>>(Array.Empty<ServiceInfo>()) : null),
         Fake<IRestorePointManager>.Create((name, a) =>
         {
@@ -109,7 +109,7 @@ public class GuidedTests
             Fake<IRestorePointManager>.Create((_, _) => null), admin, dialog, NullLogger<ServicesViewModel>.Instance);
         var store = new StoreAppsViewModel(log, admin, dialog, NullLogger<StoreAppsViewModel>.Instance);
         var main = new MainViewModel(Fake<INavigationService>.Create((_, _) => null), Fake<IThemeService>.Create((_, _) => null),
-            dialog, admin, guided, services, store, new ToolsViewModel(dialog, NullLogger<ToolsViewModel>.Instance), NullLogger<MainViewModel>.Instance);
+            dialog, admin, guided, services, store, new ToolsViewModel(null!, log, dialog, NullLogger<ToolsViewModel>.Instance), NullLogger<MainViewModel>.Instance);
         return (main, services, store);
     }
 

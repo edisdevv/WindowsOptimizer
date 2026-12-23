@@ -54,7 +54,7 @@
             </DockPanel>
 
             <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextBlockBody}" Margin="0,0,0,12" TextWrapping="Wrap"
-                       Foreground="{DynamicResource AccentPrimary}"
+                       Foreground="{DynamicResource AccentText}"
                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisConverter}}"/>
 
             <!-- RAM saved -->
@@ -78,8 +78,8 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Width="150" Margin="0,0,24,0" VerticalAlignment="Center">
-                        <ctl:RingGauge Width="120" Height="120" Value="{Binding RamPercent}" Label="{Binding RamLabel}" ArcBrush="#34D399"/>
-                        <ctl:Sparkline Height="36" Margin="0,10,0,0" Values="{Binding RamHistory}" Stroke="#34D399"/>
+                        <ctl:RingGauge Width="120" Height="120" Value="{Binding RamPercent}" Label="{Binding RamLabel}" ArcBrush="{DynamicResource ChartRam}"/>
+                        <ctl:Sparkline Height="36" Margin="0,10,0,0" Values="{Binding RamHistory}" Stroke="{DynamicResource ChartRam}"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="2" VerticalAlignment="Center"
@@ -181,7 +181,7 @@
                                         <StackPanel Margin="4,0,0,0">
                                             <TextBlock Style="{StaticResource TextBlockBody}" FontWeight="Medium">
                                                 <Run Text="{Binding DisplayName, Mode=OneWay}"/>
-                                                <Run Text="  ·  " Foreground="{DynamicResource ForegroundTertiary}"/><Run Text="{Binding Tag, Mode=OneWay}" Foreground="{DynamicResource AccentPrimary}"/>
+                                                <Run Text="  ·  " Foreground="{DynamicResource ForegroundTertiary}"/><Run Text="{Binding Tag, Mode=OneWay}" Foreground="{DynamicResource AccentText}"/>
                                             </TextBlock>
                                             <TextBlock Text="{Binding Description}" Style="{StaticResource TextBlockBodySmall}"
                                                        Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>

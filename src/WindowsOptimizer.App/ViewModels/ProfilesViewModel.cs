@@ -6,10 +6,10 @@ using Microsoft.Extensions.Logging;
 using WindowsOptimizer.App.Services;
 using WindowsOptimizer.Core.Infrastructure;
 using WindowsOptimizer.Core.Models;
-using WindowsOptimizer.Core.Services;
 
 public partial class ProfilesViewModel : ViewModelBase
 {
+    private readonly TweakEngine _engine;
     private readonly IServiceManager _serviceManager;
     private readonly IDialogService _dialog;
     private readonly IRestorePointManager _restorePoints;
@@ -22,9 +22,10 @@ public partial class ProfilesViewModel : ViewModelBase
     [ObservableProperty]
     private bool _showCommands;
 
-    public ProfilesViewModel(IServiceManager serviceManager, IDialogService dialog, IRestorePointManager restorePoints,
+    public ProfilesViewModel(TweakEngine engine, IServiceManager serviceManager, IDialogService dialog, IRestorePointManager restorePoints,
         IChangeLogManager changeLog, IAdminRightsChecker admin, ILogger<ProfilesViewModel> logger) : base(logger)
     {
+        _engine = engine;
         _serviceManager = serviceManager;
         _dialog = dialog;
         _restorePoints = restorePoints;
@@ -38,7 +39,7 @@ public partial class ProfilesViewModel : ViewModelBase
     {
         if (profile == null || !await EnsureAdminAsync()) return;
         var ok = await _dialog.ShowConfirmationAsync($"Perfil {profile.Name}",
-            $"Se hará lo siguiente:\n\n• Desactivar hasta {profile.Services.Length} servicios\n• Aplicar {profile.Steps.Length} ajustes con PowerShell y comandos CLI\n\n" +
+            $"Se hará lo siguiente:\n\n• Desactivar hasta {profile.Services.Length} servicios\n• Aplicar {profile.Steps.Length} ajustes\n\n" +
             "Podrás deshacerlo con «Revertir» en este perfil.", "Aplicar", "Cancelar");
         if (!ok || !await ChangeSafety.EnsureRestorePointAsync(_restorePoints, _dialog)) return;
 
@@ -50,7 +51,9 @@ public partial class ProfilesViewModel : ViewModelBase
                 all.Where(s => profile.Services.Contains(s.Name, StringComparer.OrdinalIgnoreCase)
                                && !s.IsCritical && s.CanBeModified && s.CurrentStartupType != ServiceStartupType.Disabled));
 
-            var failures = await RunStepsAsync(profile.Steps, s => s.Apply);
+            var states = await _engine.ReadAsync(profile.Steps);
+            // What is already on is not touched, so "Revertir" only undoes what LagOS did
+            var failures = await RunStepsAsync(profile.Steps.Where(s => states[s.Id] == TweakState.Off), s => _engine.SetAsync(s, true));
             await LogAsync(profile, "Aplicado", failures.Count == 0 && failed == 0);
 
             await _dialog.ShowInfoAsync($"Perfil {profile.Name} aplicado",
@@ -72,7 +75,7 @@ public partial class ProfilesViewModel : ViewModelBase
     {
         if (profile == null || !await EnsureAdminAsync()) return;
         var ok = await _dialog.ShowConfirmationAsync($"Revertir {profile.Name}",
-            "Se reactivarán los servicios que desactivó LagOS de este perfil y los ajustes volverán a los valores por defecto de Windows (no a los que tenías antes).",
+            "Se reactivarán los servicios que desactivó LagOS de este perfil y sus ajustes volverán a como los tenías antes.",
             "Revertir", "Cancelar");
         if (!ok) return;
 
@@ -82,17 +85,15 @@ public partial class ProfilesViewModel : ViewModelBase
             int restored = 0, failed = 0;
             foreach (var rec in DisabledServicesStore.Load().Where(r => profile.Services.Contains(r.Name, StringComparer.OrdinalIgnoreCase)))
             {
-                var res = await Task.Run(() => _serviceManager.RestoreServiceAsync(
-                    new ServiceOriginalState(rec.Name, rec.OriginalStartupType, rec.OriginalStatus, rec.DisabledAtUtc)));
-                if (res.Success) { DisabledServicesStore.Remove(rec.Name); restored++; } else failed++;
+                if (await ChangeSafety.RestoreServiceAsync(_serviceManager, _changeLog, rec) == null) restored++; else failed++;
             }
 
-            var failures = await RunStepsAsync(profile.Steps.Where(s => s.Undo.Length > 0), s => s.Undo);
+            var failures = await RunStepsAsync(profile.Steps.Where(_engine.IsChanged).ToList(), _engine.RestoreAsync);
             await LogAsync(profile, "Revertido", failures.Count == 0 && failed == 0);
 
             await _dialog.ShowInfoAsync($"Perfil {profile.Name} revertido",
                 $"Servicios reactivados: {restored}" + (failed > 0 ? $" ({failed} fallaron)" : "") +
-                (failures.Count > 0 ? "\n\nFallaron:\n" + string.Join("\n", failures) : "\nAjustes devueltos a su valor por defecto."));
+                (failures.Count > 0 ? "\n\nFallaron:\n" + string.Join("\n", failures) : "\nAjustes devueltos a como estaban."));
         }
         catch (Exception ex)
         {
@@ -102,13 +103,13 @@ public partial class ProfilesViewModel : ViewModelBase
         finally { SetBusy(false); }
     }
 
-    private static async Task<List<string>> RunStepsAsync(IEnumerable<ProfileStep> steps, Func<ProfileStep, string[]> lines)
+    private static async Task<List<string>> RunStepsAsync(IEnumerable<SystemTweak> steps, Func<SystemTweak, Task<(bool Ok, string Message)>> run)
     {
         var failures = new List<string>();
         foreach (var step in steps)
         {
-            var (ok, output) = await PowerShellRunner.RunAsync(lines(step));
-            if (!ok) failures.Add($"• {step.Title}" + (output.Length > 0 ? $": {output.Split('\n')[0].Trim()}" : ""));
+            var (ok, message) = await run(step);
+            if (!ok) failures.Add($"• {step.Title}: {message}");
         }
         return failures;
     }

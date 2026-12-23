@@ -46,8 +46,19 @@
             </DockPanel>
 
             <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextBlockBody}" Margin="0,0,0,12" TextWrapping="Wrap"
-                       Foreground="{DynamicResource AccentPrimary}"
+                       Foreground="{DynamicResource AccentText}"
                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisConverter}}"/>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <DockPanel LastChildFill="True">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}" Padding="20,10" VerticalAlignment="Center"
+                            Content="Deshacer todo" Command="{Binding UndoAllCommand}"/>
+                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                        <TextBlock Text="Volver a como estaba antes de LagOS" Style="{StaticResource TextBlockTitle}"/>
+                        <TextBlock Text="Devuelve servicios, ajustes, perfiles, privacidad e inicio a los valores que tenías. Antes verás la lista." Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
 
             <!-- Tabs -->
             <TabControl Style="{StaticResource ModernTabControlStyle}" Margin="0,0,0,16">
@@ -305,7 +316,7 @@
                                         Padding="16,8">
                                     <StackPanel Orientation="Horizontal">
                                         <Path StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Stretch="Uniform" Data="M18,6 L6,18 M6,6 L18,18" 
-                                              Stroke="White" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2"  Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                         <TextBlock Text="Limpiar historial" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>

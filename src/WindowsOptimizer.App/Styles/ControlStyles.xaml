@@ -33,7 +33,7 @@
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Border" Storyboard.TargetProperty="RenderTransform.Children[1].Y" To="-2" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="Border" Storyboard.TargetProperty="RenderTransform.Children[1].Y" To="-1" Duration="0:0:0.12"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>
@@ -134,17 +134,16 @@
 
     <!-- Danger Button -->
     <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
-        <Setter Property="Background" Value="{DynamicResource ErrorBrush}"/>
-        <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
-        <Setter Property="Foreground" Value="{DynamicResource BrushWhite}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource ErrorLightBrush}"/>
-                <Setter Property="BorderBrush" Value="{DynamicResource ErrorLightBrush}"/>
+                <Setter Property="Background" Value="{DynamicResource ErrorFill}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ErrorFill}"/>
+                <Setter Property="Foreground" Value="{DynamicResource BrushWhite}"/>
             </Trigger>
             <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Background" Value="#FFB0282B"/>
-                <Setter Property="BorderBrush" Value="#FFB0282B"/>
+                <Setter Property="Background" Value="{DynamicResource ErrorFillDark}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource ErrorFillDark}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -225,9 +224,9 @@
                         <Border x:Name="CheckBoxBorder"
                                 Width="20"
                                 Height="20"
-                                CornerRadius="{StaticResource CornerRadiusSmall}"
+                                CornerRadius="6"
                                 Background="Transparent"
-                                BorderBrush="{DynamicResource BorderPrimary}"
+                                BorderBrush="{DynamicResource ForegroundTertiary}"
                                 BorderThickness="2"
                                 VerticalAlignment="Center">
                             <Path x:Name="CheckMark"
@@ -269,6 +268,7 @@
     <!-- TextBox -->
     <Style x:Key="ModernTextBoxStyle" TargetType="TextBox" BasedOn="{StaticResource BaseControlStyle}">
         <Setter Property="Padding" Value="12,10"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderSecondary}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
@@ -309,7 +309,7 @@
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="ComboBoxItem">
-                                <Border x:Name="Item" Background="Transparent" Padding="12,8">
+                                <Border x:Name="Item" Background="Transparent" Padding="10,8" Margin="4,2" CornerRadius="{StaticResource CornerRadiusSmall}">
                                     <ContentPresenter/>
                                 </Border>
                                 <ControlTemplate.Triggers>
@@ -335,9 +335,9 @@
                             <ToggleButton.Template>
                                 <ControlTemplate TargetType="ToggleButton">
                                     <Border x:Name="Border" Background="{DynamicResource BackgroundTertiary}"
-                                            BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="1"
+                                            BorderBrush="{DynamicResource BorderSecondary}" BorderThickness="1"
                                             CornerRadius="{StaticResource CornerRadiusSmall}">
-                                        <Path Data="M0,0 L5,5 L10,0" Stroke="{DynamicResource ForegroundPrimary}" StrokeThickness="2"
+                                        <Path Data="M0,0 L5,5 L10,0" Stroke="{DynamicResource ForegroundSecondary}" StrokeThickness="2"
                                               HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/>
                                     </Border>
                                     <ControlTemplate.Triggers>
@@ -354,8 +354,8 @@
                                           ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/>
                         <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" StaysOpen="False"
                                IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
-                            <Border Background="{DynamicResource BackgroundTertiary}" BorderBrush="{DynamicResource BorderPrimary}"
-                                    BorderThickness="1" CornerRadius="{StaticResource CornerRadiusSmall}" MaxHeight="240"
+                            <Border Background="{DynamicResource BackgroundTertiary}" BorderBrush="{DynamicResource BorderSecondary}"
+                                    BorderThickness="1" CornerRadius="{StaticResource CornerRadiusMedium}" Padding="0,2" MaxHeight="240"
                                     MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
                                 <ScrollViewer>
                                     <ItemsPresenter/>
@@ -389,6 +389,7 @@
                                         Background="{TemplateBinding Background}"
                                         BorderBrush="{TemplateBinding BorderBrush}"
                                         BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="{StaticResource CornerRadiusSmall}"
                                         Padding="{TemplateBinding Padding}"
                                         SnapsToDevicePixels="True">
                                     <GridViewRowPresenter/>
@@ -645,9 +646,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                        <Border x:Name="HeaderPanelBorder" Grid.Row="0" Background="{DynamicResource BackgroundSecondary}" BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,0,0,1">
-                            <TabPanel x:Name="HeaderPanel" IsItemsHost="True" Margin="8,4,8,0"/>
-                        </Border>
+                        <TabPanel x:Name="HeaderPanel" Grid.Row="0" IsItemsHost="True"/>
                         <Border x:Name="ContentPanel" Grid.Row="1" Background="Transparent" Margin="0,4,0,0">
                             <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent"/>
                         </Border>
@@ -684,10 +683,8 @@
                             <Setter Property="Foreground" Value="{DynamicResource ForegroundPrimary}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource BackgroundTertiary}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource AccentPrimary}"/>
-                            <Setter TargetName="Border" Property="BorderThickness" Value="0,0,0,2"/>
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource AccentPrimary}"/>
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource SelectionBackground}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

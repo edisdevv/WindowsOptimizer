@@ -11,11 +11,15 @@ public partial class ScheduledJobItem : ObservableObject
 {
     public const string NotScheduled = "No programada";
 
-    public ScheduledJobItem(JobDef def) => Def = def;
+    public ScheduledJobItem(JobDef def)
+    {
+        Def = def;
+        _frequency = def.Frequency;
+    }
 
     public JobDef Def { get; }
 
-    [ObservableProperty] private string _frequency = ScheduledJobs.Frequencies[0];
+    [ObservableProperty] private string _frequency;
     [ObservableProperty] private string _time = "03:00";
     [ObservableProperty] private string _status = ScheduledJobItem.NotScheduled;
 }

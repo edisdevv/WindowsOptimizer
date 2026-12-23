@@ -102,54 +102,47 @@ public partial class GuidedViewModel : ViewModelBase
         new("¿Qué programas no deben abrirse al encender?", "Marca los que quieras quitar del inicio. No se desinstalan y puedes volver a activarlos en «Inicio de Windows».", LoadStartupAsync),
         new("¿Qué apps de Microsoft quieres desinstalar?", "Marca las que no uses. Puedes volver a instalarlas en «Apps de la Tienda».", LoadStoreAppsAsync),
         new("¿Reducimos lo que Windows envía y promociona?", "Menos envío de datos, consejos y anuncios.",
-            () => Mix(new[] { "Tareas programadas de telemetría", "Optimización de entrega sin compartir con otros PCs", "Sin consejos ni sugerencias de Windows" }, true, "consumer", "diagdata", "typingdata", "feedback", "wpbt", "devicemetadata", "norecommended", "nostoresearch")),
+            () => Mix(true, "telemetrytasks", "deliveryopt", "tips", "consumer", "diagdata", "typingdata", "feedback", "wpbt", "devicemetadata", "norecommended", "nostoresearch")),
         new("¿Bloqueamos las apps en segundo plano?", "Ahorra memoria y batería. Las apps de la Tienda no avisarán si están cerradas.",
-            () => Mix(new[] { "Bloquear apps en segundo plano" }, false)),
+            () => Mix(false, "bgapps")),
         new("¿Quitamos efectos visuales?", "Windows se ve más simple y responde antes. Se nota sobre todo en equipos modestos.",
-            () => Mix(new[] { "Sin transparencias" }, false, "visualfx")),
+            () => Mix(false, "transparency", "visualfx")),
         new("¿Qué servicios desactivamos?", "Son servicios que LagOS considera prescindibles. Quita la marca si usas alguno. Se reactivan en «Servicios»; la indexación y UCPD, en «Ajustes avanzados».",
-            async () => (await LoadServicesAsync()).Concat(await Mix(Array.Empty<string>(), false, "wsearch", "ucpd")).ToList()),
+            async () => (await LoadServicesAsync()).Concat(await Mix(false, "wsearch", "ucpd")).ToList()),
         new("¿Quitamos la IA y los Widgets?", "Copilot, Recall, noticias y resultados web en la búsqueda.",
-            async () => (await Mix(Array.Empty<string>(), true, "widgets", "news", "copilot", "recall", "appsai", "edgeai", "searchweb", "highlights", "edgebg"))
-                .Concat(await Mix(Array.Empty<string>(), false, "startwebview")).ToList()),
+            async () => (await Mix(true, "widgets", "news", "copilot", "recall", "appsai", "edgeai", "searchweb", "highlights", "edgebg"))
+                .Concat(await Mix(false, "startwebview")).ToList()),
         new("¿Cómo quieres el Explorador?", "Marca lo que te guste.",
-            () => Mix(new[] { "Mostrar extensiones de archivo" }, false, "classicmenu", "endtask", "homegallery", "folderdiscovery", "longpaths")),
+            () => Mix(false, "fileext", "classicmenu", "endtask", "homegallery", "folderdiscovery", "longpaths")),
         new("¿Desactivamos la grabación de juegos?", "Si no grabas partidas con Xbox Game Bar, recuperas algo de rendimiento.",
-            () => Mix(new[] { "Sin grabación en segundo plano (Game DVR)" }, true)),
+            () => Mix(true, "gamedvr")),
         new("¿Damos prioridad a los juegos?", "Útil si juegas en este equipo.",
-            () => Mix(new[] { "Prioridad multimedia para juegos (MMCSS)" }, false)),
+            () => Mix(false, "mmcss")),
         new("¿Usamos el plan de máximo rendimiento?", "Para equipos de sobremesa. En un portátil gasta más batería y calienta más.",
-            () => Mix(new[] { "Plan de energía: Máximo rendimiento" }, false)),
+            () => Mix(false, "maxplan")),
         new("¿Quitamos el ahorro de energía de USB y PCIe?", "Ayuda si se te desconectan dispositivos USB.",
-            () => Mix(Array.Empty<string>(), false, "devicepower")),
+            () => Mix(false, "devicepower")),
         new("¿Borramos los archivos temporales?", "Temporales, miniaturas y cachés que Windows vuelve a crear solo.",
             () => Task.FromResult(new List<GuidedOption>
             {
                 new("Borrar temporales y cachés", "No toca tus documentos ni la Papelera.", true, async () => { await CacheCleaner.CleanAsync(); return null; }),
             })),
         new("¿Quitamos el almacenamiento reservado?", "Windows aparta unos 7 GB para sus actualizaciones. Quitarlo ayuda si tienes poco espacio.",
-            () => Mix(Array.Empty<string>(), false, "reservedstorage")),
-        new("¿Pausamos Windows Update?", "Solo si tienes un buen motivo.", () => Mix(Array.Empty<string>(), false, "pauseupdates")),
+            () => Mix(false, "reservedstorage")),
+        new("¿Pausamos Windows Update?", "Solo si tienes un buen motivo.", () => Mix(false, "pauseupdates")),
     };
 
-    /// <summary>Profile steps by title plus catalogue tweaks by id. Tweaks already on or not possible here are left out.</summary>
-    private async Task<List<GuidedOption>> Mix(string[] steps, bool recommended, params string[] tweakIds)
+    /// <summary>Switches by id. The ones already on or not possible here are left out.</summary>
+    private async Task<List<GuidedOption>> Mix(bool recommended, params string[] ids)
     {
-        var options = steps.Select(OptimizationProfiles.Step).Select(s => new GuidedOption(s.Title, s.Description, recommended, async () =>
-        {
-            var (ok, output) = await PowerShellRunner.RunAsync(s.Apply);
-            return ok ? null : output.Split('\n')[0].Trim();
-        })).ToList();
-
-        var tweaks = tweakIds.Select(SystemTweaks.Get).ToList();
+        var tweaks = ids.Select(SystemTweaks.Get).ToList();
         var states = await _engine.ReadAsync(tweaks);
-        options.AddRange(tweaks.Where(t => states[t.Id] == TweakState.Off).Select(t =>
+        return tweaks.Where(t => states[t.Id] == TweakState.Off).Select(t =>
             new GuidedOption(t.Title, t.Description, recommended && t.Warning == null, async () =>
             {
                 var (ok, message) = await _engine.SetAsync(t, true);
                 return ok ? null : message;
-            }, t.Warning)));
-        return options;
+            }, t.Warning)).ToList();
     }
 
     private Task<List<GuidedOption>> LoadStartupAsync() => Task.Run(() => _startup.GetEntries().Where(e => e.Enabled)
@@ -272,5 +265,6 @@ public partial class GuidedViewModel : ViewModelBase
                      (failures.Count > 0 ? "\n\nNo se pudieron aplicar:\n" + string.Join("\n", failures) : "") +
                      "\n\nReinicia el equipo para que todo haga efecto.";
         Stage = GuidedStage.Done;
+        Toast.Show("Modo guiado terminado", $"Cambios aplicados: {done} de {chosen.Count}.\n\nReinicia el equipo para que todo haga efecto.");
     }
 }

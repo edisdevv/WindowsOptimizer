@@ -131,6 +131,11 @@ public sealed class ThemeService : IThemeService
         // DWMWA_USE_IMMERSIVE_DARK_MODE; older Windows builds ignore it
         DwmSetWindowAttribute(handle, 20, ref useDark, sizeof(int));
 
+        // DWMWA_CAPTION_COLOR, as 0x00BBGGRR: only Windows 11 paints it
+        var sidebar = ((SolidColorBrush)Application.Current.FindResource("SidebarBackground")).Color;
+        int caption = sidebar.R | sidebar.G << 8 | sidebar.B << 16;
+        DwmSetWindowAttribute(handle, 35, ref caption, sizeof(int));
+
         // Windows 10 only repaints the title bar on activation changes (WM_NCACTIVATE)
         SendMessage(handle, 0x0086, window.IsActive ? IntPtr.Zero : new IntPtr(1), IntPtr.Zero);
         SendMessage(handle, 0x0086, window.IsActive ? new IntPtr(1) : IntPtr.Zero, IntPtr.Zero);

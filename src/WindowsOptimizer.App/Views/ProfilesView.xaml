@@ -12,7 +12,7 @@
                 <StackPanel>
                     <TextBlock Text="{Binding Title}" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
                     <TextBlock Text="{Binding Description}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
-                    <TextBlock Text="{Binding ApplyText}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"
+                    <TextBlock Text="{Binding Details}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"
                                Foreground="{DynamicResource ForegroundTertiary}"
                                Visibility="{Binding DataContext.ShowCommands, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisConverter}}"/>
                 </StackPanel>
@@ -62,7 +62,7 @@
             </StackPanel>
 
             <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextBlockBody}" Margin="0,0,0,12"
-                       Foreground="{DynamicResource AccentPrimary}"
+                       Foreground="{DynamicResource AccentText}"
                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisConverter}}"/>
 
             <CheckBox Style="{StaticResource ModernCheckBoxStyle}" Content="Mostrar los comandos de cada ajuste"
@@ -71,7 +71,7 @@
             <ItemsControl ItemsSource="{Binding Profiles}" ItemTemplate="{StaticResource ProfileTemplate}"/>
 
             <TextBlock Style="{StaticResource TextBlockCaption}" TextWrapping="Wrap" Foreground="{DynamicResource ForegroundTertiary}"
-                       Text="Requiere administrador. Revertir devuelve los ajustes al valor por defecto de Windows, y los servicios a como estaban. También puedes reactivar servicios desde la sección Servicios."/>
+                       Text="Requiere administrador. Revertir devuelve los servicios y los ajustes a como los tenías. También puedes reactivar servicios desde la sección Servicios."/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

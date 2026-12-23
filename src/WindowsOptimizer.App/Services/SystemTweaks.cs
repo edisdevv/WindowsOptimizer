@@ -2,7 +2,7 @@ namespace WindowsOptimizer.App.Services;
 
 using System.Globalization;
 
-/// <summary>Catalogue of the "Ajustes avanzados" page. The guided mode picks from here by Id.</summary>
+/// <summary>Every switch. "Ajustes avanzados" shows All; the profiles, the guided mode and "Herramientas" pick from here by Id.</summary>
 public static class SystemTweaks
 {
     public const string AI = "IA y Widgets";
@@ -38,7 +38,9 @@ public static class SystemTweaks
     public const string NetworkPrelude =
         "$dns = @(try { " + ActiveAdapters + " | ForEach-Object { (Get-DnsClientServerAddress -InterfaceIndex $_.InterfaceIndex -AddressFamily IPv4).ServerAddresses -join ',' } } catch { })" + Ok;
 
-    private const string CurAdv = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
+    private const string Cur = @"HKCU\Software\Microsoft\Windows\CurrentVersion";
+    private const string CurAdv = Cur + @"\Explorer\Advanced";
+    private const string Mm = @"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile";
     private const string Policies = @"HKLM\SOFTWARE\Policies\Microsoft";
     private const string Edge = Policies + @"\Edge";
     private const string Brave = @"HKLM\SOFTWARE\Policies\BraveSoftware\Brave";
@@ -66,23 +68,37 @@ public static class SystemTweaks
             Warning = warning,
         };
 
+    // The DNS each adapter had by hand ('' = automatic), so turning the switch off can put it back.
+    private const string DnsBefore = "HKCU:\\Software\\LagOS\\Dns";
+    private const string Interfaces = "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\$f\\Parameters\\Interfaces\\$g";
+
     private static SystemTweak DnsServer(string id, string name, string description, string v4, string v6, string doh)
     {
         var all = string.Join(",", $"{v4},{v6}".Split(',').Select(a => $"'{a}'"));
         return new($"dns-{id}", Dns, name, description)
         {
-            Note = $"{v4.Replace(",", " · ")}. Al apagarlo vuelve al DNS automático del router. En Windows 11 las consultas van cifradas (DoH) si la red lo permite.",
+            Slot = "dns",
+            Note = $"{v4.Replace(",", " · ")}. Al apagarlo vuelve el DNS que tenías. En Windows 11 las consultas van cifradas (DoH) si la red lo permite.",
             Apply = new[]
             {
                 $"$a = @({ActiveAdapters}); if ($a.Count -eq 0) {{ throw 'No hay ninguna conexión de red activa.' }}",
                 // Windows 11 only: encrypts the queries to these addresses, and goes back to plain DNS if the network blocks it.
                 $"if (Get-Command Add-DnsClientDohServerAddress -ErrorAction SilentlyContinue) {{ foreach ($ip in {all}) {{ $d = @{{ ServerAddress = $ip; DohTemplate = '{doh}'; AllowFallbackToUdp = $true; AutoUpgrade = $true }}; try {{ Add-DnsClientDohServerAddress @d -ErrorAction Stop }} catch {{ try {{ Set-DnsClientDohServerAddress @d -ErrorAction Stop }} catch {{ }} }} }} }}" + Ok,
+                $"$k = '{DnsBefore}'; if (-not (Test-Path $k)) {{ New-Item $k -Force | Out-Null }}; $old = Get-ItemProperty $k",
+                $"foreach ($g in $a.NetAdapter.InterfaceGuid) {{ foreach ($f in 'Tcpip','Tcpip6') {{ if ($null -eq $old.\"$f$g\") {{ Set-ItemProperty $k \"$f$g\" ([string](Get-ItemProperty \"{Interfaces}\" -ErrorAction SilentlyContinue).NameServer) }} }} }}" + Ok,
                 $"$a | ForEach-Object {{ Set-DnsClientServerAddress -InterfaceIndex $_.InterfaceIndex -ServerAddresses {all} }}",
                 "Clear-DnsClientCache",
             },
-            Undo = new[] { $"{ActiveAdapters} | ForEach-Object {{ Set-DnsClientServerAddress -InterfaceIndex $_.InterfaceIndex -ResetServerAddresses }}",
+            Undo = new[]
+            {
+                $"$k = '{DnsBefore}'; $old = Get-ItemProperty $k -ErrorAction SilentlyContinue; $a = @({ActiveAdapters})",
+                "foreach ($i in $a) { $g = $i.NetAdapter.InterfaceGuid; $ips = -split \"$($old.\"Tcpip$g\") $($old.\"Tcpip6$g\")\".Replace(',', ' '); Set-DnsClientServerAddress -InterfaceIndex $i.InterfaceIndex -ResetServerAddresses; if ($ips) { Set-DnsClientServerAddress -InterfaceIndex $i.InterfaceIndex -ServerAddresses $ips } }",
+                // Adapters without connection now (Wi-Fi while on cable): Windows reads this value the next time they connect.
+                $"foreach ($n in @($old.PSObject.Properties.Name) -like 'Tcpip*') {{ $f, $g = $n -split '(?={{)'; if ($a.NetAdapter.InterfaceGuid -notcontains $g -and (Test-Path \"{Interfaces}\")) {{ Set-ItemProperty \"{Interfaces}\" NameServer $old.$n }} }}",
+                "if (Test-Path $k) { Remove-Item $k }",
                 $"if (Get-Command Set-DnsClientDohServerAddress -ErrorAction SilentlyContinue) {{ foreach ($ip in {all}) {{ try {{ Set-DnsClientDohServerAddress -ServerAddress $ip -AutoUpgrade $false -ErrorAction Stop }} catch {{ }} }} }}" + Ok,
-                "Clear-DnsClientCache" },
+                "Clear-DnsClientCache",
+            },
             Check = $"$dns.Count -gt 0 -and @($dns | Where-Object {{ $_ -ne '{v4}' }}).Count -eq 0",
         };
     }
@@ -143,6 +159,22 @@ public static class SystemTweaks
         $"$v = (Get-ItemProperty HKCU:\\Software\\LagOS -ErrorAction SilentlyContinue).{name}; if ($null -eq $v) {{ $v = '{fallback}' }}";
     // A line of its own: PowerShellRunner stops at the first failing one, so the saved value survives a failed undo.
     private static string Forget(string name) => $"Remove-ItemProperty HKCU:\\Software\\LagOS {name} -ErrorAction SilentlyContinue" + Ok;
+
+    private const string Balanced = "381b4222-f694-41f0-9685-ff5bb260df2e";
+    private const string HighPerf = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c";
+    private const string Ultimate = "e9a42b02-d5df-448d-aa00-03f14749eb61";
+    // The copy of "Ultimate" always gets this GUID, so applying it again reuses it instead of piling up plans.
+    private const string OwnPlan = "1a905a7c-5e0f-4f0e-9d3b-1a9051a90500";
+    private static readonly string RememberPlan = Remember("PlanBefore", $"(Get-ItemProperty '{PowerSchemes}').ActivePowerScheme");
+    // powercfg writes to stderr when a plan is missing, and "Stop" would turn that into a failure.
+    private const string NoStop = "$ErrorActionPreference = 'Continue'; ";
+    private static readonly string[] RestorePlan =
+    {
+        NoStop + Recall("PlanBefore", Balanced) + $"; powercfg /setactive $v 2>$null; if ($LASTEXITCODE -ne 0) {{ powercfg /setactive {Balanced} }}",
+        Forget("PlanBefore"),
+    };
+
+    private const string TelemetryTasks = "Consolidator,UsbCeip,ProgramDataUpdater,Microsoft Compatibility Appraiser";
 
     private const string RegistryBackupTask = "-TaskPath '\\LagOS\\' -TaskName 'registrybackup'";
 
@@ -602,13 +634,13 @@ public static class SystemTweaks
         { Registry = Dwords($@"{Control}\Power\PowerThrottling", ("PowerThrottlingOff", 1)), Note = Reboot + " En un portátil gasta más batería." },
         new("maxplan", Performance, "Plan de energía de máximo rendimiento", "El procesador no baja de velocidad para ahorrar energía.")
         {
+            Slot = "plan",
             Apply = new[]
             {
-                Remember("PlanBefore", $"(Get-ItemProperty '{PowerSchemes}').ActivePowerScheme"),
-                // powercfg writes to stderr when a plan is missing, and "Stop" would turn that into a failure.
-                "$ErrorActionPreference = 'Continue'; " + OptimizationProfiles.Step("Plan de energía: Máximo rendimiento").ApplyText,
+                RememberPlan,
+                NoStop + $"powercfg /setactive {Ultimate} 2>$null; if ($LASTEXITCODE -ne 0) {{ powercfg /duplicatescheme {Ultimate} {OwnPlan} 2>$null | Out-Null; powercfg /setactive {OwnPlan} 2>$null; if ($LASTEXITCODE -ne 0) {{ powercfg /setactive {HighPerf} }} }}",
             },
-            Undo = new[] { Recall("PlanBefore", "381b4222-f694-41f0-9685-ff5bb260df2e"), "powercfg /setactive $v", Forget("PlanBefore") },
+            Undo = RestorePlan,
             // Copies of a plan get a new GUID but keep this name, in any language.
             Check = $"$s = '{PowerSchemes}'; (Get-ItemProperty \"$s\\$((Get-ItemProperty $s).ActivePowerScheme)\").FriendlyName -match ',(Ultimate|High) Performance$'",
             Note = "Para equipos de sobremesa: en un portátil gasta más batería y calienta más.",
@@ -627,7 +659,7 @@ public static class SystemTweaks
         new("mpofull", Performance, "Desactivar MPO en el driver", "Bloquea MPO también en el driver gráfico. Úsalo solo si el ajuste anterior no basta.")
         { Registry = Dwords($@"{Control}\GraphicsDrivers", ("DisableOverlays", 1)), Note = Reboot },
         new("netthrottling", Performance, "Red sin límite multimedia", "Windows no frena la red mientras suena audio o vídeo (NetworkThrottlingIndex).")
-        { Registry = new[] { new RegValue(@"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile", "NetworkThrottlingIndex", -1, 10) }, Note = Reboot + " La mejora no está garantizada." },
+        { Registry = new[] { new RegValue(Mm, "NetworkThrottlingIndex", -1, 10) }, Note = Reboot + " La mejora no está garantizada." },
 
         // ---- Drivers
         Driver("Telemetry", "Intel Telemetry", "Telemetría de hardware de Intel.", 0),
@@ -704,6 +736,79 @@ public static class SystemTweaks
         },
     };
 
+    /// <summary>Not listed in "Ajustes avanzados": they belong to the profiles, the guided mode and "Herramientas".</summary>
+    public static IReadOnlyList<SystemTweak> Basic { get; } = new SystemTweak[]
+    {
+        new("gamedvr", Performance, "Sin grabación en segundo plano (Game DVR)", "Evita que Xbox Game Bar capture vídeo mientras juegas.")
+        { Registry = new[] { new RegValue(@"HKCU\System\GameConfigStore", "GameDVR_Enabled", 0, 1), new RegValue($@"{Cur}\GameDVR", "AppCaptureEnabled", 0, 1) } },
+        new("mmcss", Performance, "Prioridad multimedia para juegos (MMCSS)", "Da más CPU y GPU a los juegos frente a las tareas del sistema.")
+        {
+            Registry = new[]
+            {
+                new RegValue(Mm, "SystemResponsiveness", 0, 20),
+                new RegValue($@"{Mm}\Tasks\Games", "GPU Priority", 8, 8),
+                new RegValue($@"{Mm}\Tasks\Games", "Priority", 6, 2),
+                new RegValue($@"{Mm}\Tasks\Games", "Scheduling Category", "High", "Medium"),
+                new RegValue($@"{Mm}\Tasks\Games", "SFIO Priority", "High", "Normal"),
+            },
+        },
+        new("mouseaccel", Performance, "Sin aceleración del ratón", "Puntería más precisa en shooters. Se nota al volver a iniciar sesión.")
+        {
+            Registry = new[]
+            {
+                new RegValue(@"HKCU\Control Panel\Mouse", "MouseSpeed", "0", "1"),
+                new RegValue(@"HKCU\Control Panel\Mouse", "MouseThreshold1", "0", "6"),
+                new RegValue(@"HKCU\Control Panel\Mouse", "MouseThreshold2", "0", "10"),
+            },
+        },
+        new("bgapps", Performance, "Bloquear apps en segundo plano", "Las apps de la Tienda no corren cuando no las usas.")
+        { Registry = new[] { new RegValue($@"{Cur}\BackgroundAccessApplications", "GlobalUserDisabled", 1, 0), new RegValue($@"{Cur}\Search", "BackgroundAppGlobalToggle", 0, 1) } },
+        new("transparency", Look, "Sin transparencias", "Quita el efecto de cristal de Windows y ahorra algo de GPU.")
+        { Registry = new[] { new RegValue($@"{Cur}\Themes\Personalize", "EnableTransparency", 0, 1) } },
+        new("telemetrytasks", Telemetry, "Tareas programadas de telemetría", "Desactiva las tareas que recogen datos de uso y compatibilidad en segundo plano.")
+        {
+            Apply = new[]
+            {
+                $"$x = @(Get-ScheduledTask -TaskName '{TelemetryTasks}'.Split(',') -ErrorAction SilentlyContinue | Where-Object {{ $_.State -ne 'Disabled' }})" + Ok,
+                Remember("TasksBefore", "$x.TaskName -join ','"),
+                "$x | Disable-ScheduledTask | Out-Null",
+            },
+            Undo = new[]
+            {
+                Recall("TasksBefore", TelemetryTasks),
+                "Get-ScheduledTask -TaskName $v.Split(',') -ErrorAction SilentlyContinue | Enable-ScheduledTask | Out-Null" + Ok,
+                Forget("TasksBefore"),
+            },
+            Check = $"$x = @($tasks | Where-Object {{ '{TelemetryTasks}'.Split(',') -contains $_.TaskName }}); if ($x.Count -eq 0) {{ 'NA' }} else {{ @($x | Where-Object {{ $_.State -ne 'Disabled' }}).Count -eq 0 }}",
+        },
+        new("deliveryopt", Network, "Optimización de entrega sin compartir con otros PCs", "Windows Update descarga solo de Microsoft y no sube partes de actualizaciones a otros equipos.")
+        { Registry = Dwords($@"{Policies}\Windows\DeliveryOptimization", ("DODownloadMode", 0)) },
+        new("plan-balanced", Performance, "Plan de energía: Equilibrado", "Vuelve al plan estándar de Windows, silencioso y con buen consumo.")
+        {
+            Slot = "plan",
+            Apply = new[] { RememberPlan, $"powercfg /setactive {Balanced}" },
+            Undo = RestorePlan,
+            Check = $"(Get-ItemProperty '{PowerSchemes}').ActivePowerScheme -eq '{Balanced}'",
+        },
+        new("tips", Debloat, "Sin consejos ni sugerencias de Windows", "Quita avisos, 'sugerencias' y apps promocionadas que interrumpen.")
+        {
+            Registry = new[] { "SubscribedContent-338389Enabled", "SubscribedContent-338388Enabled", "SubscribedContent-310093Enabled", "SubscribedContent-353694Enabled", "SubscribedContent-353696Enabled", "SoftLandingEnabled", "SystemPaneSuggestionsEnabled" }
+                .Select(n => new RegValue($@"{Cur}\ContentDeliveryManager", n, 0, 1)).ToArray(),
+        },
+        new("bing", Taskbar, "Sin búsqueda web de Bing en Inicio", "El menú Inicio busca solo en tu equipo.")
+        { Registry = new[] { new RegValue($@"{Cur}\Search", "BingSearchEnabled", 0, 1) } },
+        new("fileext", Explorer, "Mostrar extensiones de archivo", "Ves si un archivo es .pdf o .exe de verdad. Reinicia el Explorador para verlo.")
+        { Registry = new[] { new RegValue(CurAdv, "HideFileExt", 0, 1) } },
+        new("hidden", Explorer, "Mostrar archivos ocultos", "Muestra las carpetas y archivos ocultos en el Explorador.")
+        { Registry = new[] { new RegValue(CurAdv, "Hidden", 1, 2) }, Note = "Reinicia el Explorador para verlo." },
+        new("stickykeys", Look, "Sin aviso de teclas especiales", "No sale el cuadro al pulsar Shift cinco veces.")
+        { Registry = new[] { new RegValue(@"HKCU\Control Panel\Accessibility\StickyKeys", "Flags", "506", "510") } },
+        new("faststart", System, "Desactivar el inicio rápido", "Apaga de verdad el equipo en vez de hibernarlo; evita errores tras actualizar o con doble arranque.")
+        { Registry = new[] { new RegValue($@"{Control}\Session Manager\Power", "HiberbootEnabled", 0, 1) } },
+    };
+
+    public static IReadOnlyList<SystemTweak> Every { get; } = All.Concat(Basic).ToList();
+
     /// <summary>Ready-made selections. Only switches without a warning, so one click never does something risky.</summary>
     public static IReadOnlyDictionary<string, string[]> Presets { get; } = BuildPresets();
 
@@ -719,5 +824,5 @@ public static class SystemTweaks
     public static string[]? Preset(string name) => Presets.FirstOrDefault(p =>
         string.Compare(p.Key, name, CultureInfo.InvariantCulture, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) == 0).Value;
 
-    public static SystemTweak Get(string id) => All.First(t => t.Id == id);
+    public static SystemTweak Get(string id) => Every.First(t => t.Id == id);
 }

@@ -8,6 +8,6 @@ public partial class ToolsView : UserControl
     public ToolsView()
     {
         InitializeComponent();
-        Loaded += (_, _) => (DataContext as ToolsViewModel)?.Refresh(); // re-read real state on every visit
+        Loaded += (_, _) => (DataContext as ToolsViewModel)?.RefreshAsync(); // re-read real state on every visit
     }
 }

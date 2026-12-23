@@ -8,16 +8,16 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 - **Modo guiado**: 16 preguntas para preparar el equipo a tu gusto. Nada cambia hasta aceptar el resumen
 - **Administrador de Servicios**: Visualiza, filtra y modifica servicios de Windows con categorización de seguridad
 - **Privacidad y Telemetría**: Controla diagnósticos, ID de publicidad, sugerencias, permisos de apps y tareas de telemetría
-- **Restauración**: Copias de seguridad, puntos de restauración del sistema (con opción de volver a uno) e historial de cambios
+- **Restauración**: «Deshacer todo» devuelve cada cambio a como estaba antes de LagOS. También copias de seguridad, puntos de restauración del sistema (con opción de volver a uno) e historial de cambios
 - **Almacenamiento**: Desinstalador de programas que borra también sus restos y muestra el espacio liberado, y limpieza de caché
 - **Apps de la Tienda**: Quita las apps que Microsoft trae de fábrica y vuelve a instalarlas
 - **Inicio de Windows**: Elige qué programas se abren al encender
 - **Información**: CPU, GPU, RAM y disco en tiempo real
-- **Perfiles**: Gaming y Trabajo. Desactivan servicios y aplican ajustes con PowerShell y comandos CLI (plan de energía, prioridad de juegos, tareas de telemetría…), con botón Revertir y los comandos a la vista
+- **Perfiles**: Gaming y Trabajo. Desactivan servicios y aplican ajustes (plan de energía, prioridad de juegos, tareas de telemetría…). «Revertir» los devuelve a como estaban, y puedes ver los comandos
 - **Ajustes avanzados**: 110 ajustes reversibles (IA y Widgets, debloat, telemetría, barra de tareas, Explorador, energía, rendimiento, red y DNS), con preajustes, buscador y los comandos a la vista
 - **Herramientas**: Ajustes de Windows reversibles, reparaciones (SFC, DISM, red) y accesos a paneles clásicos
 - **Programas**: Instalación de programas populares con winget
-- **Programador**: Tareas automáticas (borrar caché, crear punto de restauración) cada día, cada lunes o domingo, o al iniciar sesión, con el Programador de tareas de Windows. También se pueden lanzar a mano con `LagOS.exe --auto cache` o `--auto restorepoint`
+- **Programador**: Tareas automáticas (borrar caché, crear punto de restauración, reaplicar tus ajustes tras una actualización grande de Windows) cada día, cada lunes o domingo, o al iniciar sesión, con el Programador de tareas de Windows. También se pueden lanzar a mano con `LagOS.exe --auto cache`, `--auto restorepoint` o `--auto reapply`
 - **Línea de comandos**: `LagOS.exe --apply C:\ajustes.json` (o `minimo`, `estandar`, `avanzado`) activa esos ajustes sin abrir la ventana. No pregunta nada, ni siquiera por los ajustes con aviso
 - **Seguridad**: Detección de admin, confirmaciones, validación de servicios críticos, rollback automático
 
@@ -102,7 +102,7 @@ WindowsOptimizer/
 │   └── WindowsOptimizer.App/           # Aplicación WPF
 │       ├── Views/                      # Vistas XAML (Dashboard, Services, Privacy, Restore, Settings)
 │       ├── ViewModels/                 # ViewModels MVVM
-│       ├── Styles/                     # Estilos Fluent Design (Colors, Brushes, Fonts, Controls, Animations)
+│       ├── Styles/                     # Estilos (Brushes, Fonts, Controls, Animations)
 │       ├── Converters/                 # Convertidores de binding
 │       ├── Services/                   # Servicios de UI (Navigation, Dialog, Theme)
 │       └── Assets/                     # Recursos (iconos, imágenes)
@@ -160,6 +160,18 @@ WindowsOptimizer/
 - Corrección: los mensajes largos tienen barra de desplazamiento y los botones siempre se ven
 - Corrección: los lectores de pantalla ya dicen el nombre de botones, interruptores y buscadores
 - Corrección: las páginas se bloquean mientras trabajan y avisan si no logran cargar
+
+## Novedades de la v1.3.0
+
+- **Deshacer todo** (Restaurar): devuelve servicios, ajustes, perfiles, privacidad y programas de inicio a como estaban antes de LagOS. No recupera apps desinstaladas ni archivos borrados
+- **Reaplicar tus ajustes** (Programador): después de una actualización grande de Windows, vuelve a aplicar lo que la actualización haya cambiado y te avisa. Respeta lo que hayas cambiado tú
+- **Modo guiado**: una notificación de Windows avisa cuando termina
+- **Nueva apariencia**: colores del logo en los temas oscuro y claro, y menú más compacto
+- **Perfiles**: «Revertir» devuelve cada ajuste a como lo tenías, en vez de poner el valor de fábrica
+- **DNS**: al apagar un servidor vuelve el DNS que tenías
+- Al actualizar LagOS se conservan el tema, el idioma y el tamaño de la interfaz si dejas el nuevo `LagOS.exe` en la misma carpeta que el anterior
+
+«Deshacer todo» no conoce algunos cambios hechos con la versión 1.2.0 o anteriores: los de Perfiles, Privacidad y Herramientas, y los ajustes que solo usan comandos.
 
 ## Compilación
 
@@ -232,7 +244,7 @@ Los datos se almacenan en `%LOCALAPPDATA%\WindowsOptimizer\`:
 - [x] Perfiles de optimización (Gaming, Trabajo)
 - [x] Programador de tareas automático
 - [ ] Exportar/importar perfiles
-- [ ] Línea de comandos (CLI) completa (ya existen `LagOS.exe --auto cache|restorepoint` y `--apply <archivo|preajuste>`)
+- [ ] Línea de comandos (CLI) completa (ya existen `LagOS.exe --auto cache|restorepoint|reapply` y `--apply <archivo|preajuste>`)
 - [x] Tests de ajustes, inicio y modo guiado (`dotnet test tests/WindowsOptimizer.Tests`)
 
 ## Licencia

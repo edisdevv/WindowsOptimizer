@@ -17,6 +17,8 @@ public partial class RestoreViewModel : ViewModelBase
     private readonly IRestorePointManager _restorePointManager;
     private readonly IChangeLogManager _changeLog;
     private readonly IDialogService _dialog;
+    private readonly AppliedChanges _applied;
+    private readonly IAdminRightsChecker _admin;
     private readonly ILogger<RestoreViewModel> _logger;
 
     [ObservableProperty]
@@ -47,13 +49,56 @@ public partial class RestoreViewModel : ViewModelBase
         IRestorePointManager restorePointManager,
         IChangeLogManager changeLog,
         IDialogService dialog,
+        AppliedChanges applied,
+        IAdminRightsChecker admin,
         ILogger<RestoreViewModel> logger) : base(logger)
     {
         _backupManager = backupManager;
         _restorePointManager = restorePointManager;
         _changeLog = changeLog;
         _dialog = dialog;
+        _applied = applied;
+        _admin = admin;
         _logger = logger;
+    }
+
+    [RelayCommand]
+    private async Task UndoAllAsync()
+    {
+        if (IsBusy || !await ChangeSafety.EnsureAdminAsync(_admin, _dialog)) return;
+        var failed = new List<string>();
+        IReadOnlyList<AppliedChange> changes;
+        try
+        {
+            changes = _applied.Read();
+            if (changes.Count == 0)
+            {
+                await _dialog.ShowInfoAsync("Deshacer todo", "LagOS no tiene ningún cambio que deshacer.");
+                return;
+            }
+            var names = string.Join("\n", changes.Take(15).Select(c => $"• {c.Name}")) + (changes.Count > 15 ? $"\n• y {changes.Count - 15} más" : "");
+            if (!await _dialog.ShowConfirmationAsync("¿Deshacer todo?",
+                    $"Cada cambio volverá a como estaba antes de LagOS:\n\n{names}\n\nLas apps desinstaladas y los archivos borrados no vuelven.", "Deshacer todo", "Cancelar")
+                || !await ChangeSafety.EnsureRestorePointAsync(_restorePointManager, _dialog)) return;
+
+            for (var i = 0; i < changes.Count; i++)
+            {
+                SetBusy(true, $"Deshaciendo {i + 1} de {changes.Count}: {changes[i].Name}...");
+                if (await changes[i].Undo() is { } error) failed.Add($"• {changes[i].Name}: {error}");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Undo all failed");
+            await _dialog.ShowErrorAsync("Error", ex.Message);
+            return;
+        }
+        finally { SetBusy(false); }
+
+        await LoadAsync();
+        var result = $"Cambios deshechos: {changes.Count - failed.Count} de {changes.Count}.\n\nReinicia el equipo para que todo haga efecto.";
+        if (failed.Count == 0) await _dialog.ShowInfoAsync("Deshacer todo", result);
+        else await _dialog.ShowWarningAsync("Deshacer todo", $"{result}\n\nNo se pudieron deshacer:\n{string.Join("\n", failed)}");
     }
 
     [RelayCommand]

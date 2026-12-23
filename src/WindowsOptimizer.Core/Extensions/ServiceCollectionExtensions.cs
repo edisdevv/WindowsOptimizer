@@ -15,6 +15,8 @@ public static class ServiceCollectionExtensions
             builder.SetMinimumLevel(LogLevel.Information);
         });
 
+        services.AddSingleton(_ => new ChangeJournal());
+        services.AddSingleton(sp => new RegistryPath(journal: sp.GetRequiredService<ChangeJournal>()));
         services.AddSingleton<IAdminRightsChecker, AdminRightsChecker>();
         services.AddSingleton<ISystemInfoProvider, SystemInfoProvider>();
         services.AddSingleton<IServiceManager, ServiceManager>();

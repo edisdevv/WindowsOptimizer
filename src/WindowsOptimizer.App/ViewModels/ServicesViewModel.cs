@@ -271,8 +271,7 @@ public partial class ServicesViewModel : ViewModelBase
         SetBusy(true, $"Activando {item.DisplayName}...");
         try
         {
-            var (ok, error) = await RestoreOneAsync(item.Record);
-            if (!ok)
+            if (await ChangeSafety.RestoreServiceAsync(_serviceManager, _changeLog, item.Record) is { } error)
             {
                 await _dialog.ShowErrorAsync("Error", error);
                 return;
@@ -307,8 +306,7 @@ public partial class ServicesViewModel : ViewModelBase
             var failed = new List<string>();
             foreach (var item in DisabledServices.ToList())
             {
-                var (ok, error) = await RestoreOneAsync(item.Record);
-                if (!ok) failed.Add($"{item.DisplayName} ({error})");
+                if (await ChangeSafety.RestoreServiceAsync(_serviceManager, _changeLog, item.Record) is { } error) failed.Add($"{item.DisplayName} ({error})");
             }
 
             await LoadAsync();
@@ -328,17 +326,6 @@ public partial class ServicesViewModel : ViewModelBase
 
     [RelayCommand]
     private Task RefreshAsync() => LoadAsync();
-
-    private async Task<(bool Ok, string Error)> RestoreOneAsync(DisabledServiceRecord rec)
-    {
-        var original = new ServiceOriginalState(rec.Name, rec.OriginalStartupType, rec.OriginalStatus, rec.DisabledAtUtc);
-        var res = await Task.Run(() => _serviceManager.RestoreServiceAsync(original));
-        await LogAsync(ChangeType.ServiceStartupTypeChanged, rec.Name, ServiceStartupType.Disabled.ToString(),
-            rec.OriginalStartupType.ToString(), res);
-
-        if (res.Success) DisabledServicesStore.Remove(rec.Name);
-        return (res.Success, res.Message);
-    }
 
     private async Task<bool> EnsureAdminAsync()
     {

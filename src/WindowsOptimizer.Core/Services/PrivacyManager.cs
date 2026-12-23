@@ -1,7 +1,6 @@
 namespace WindowsOptimizer.Core.Services;
 
 using Microsoft.Extensions.Logging;
-using Microsoft.Win32;
 using System.Diagnostics;
 using WindowsOptimizer.Core.Infrastructure;
 using WindowsOptimizer.Core.Models;
@@ -11,12 +10,16 @@ public sealed class PrivacyManager : IPrivacyManager
     private readonly ILogger<PrivacyManager> _logger;
     private readonly IAdminRightsChecker _adminChecker;
     private readonly ISystemInfoProvider _systemInfo;
+    private readonly RegistryPath _registry;
+    private readonly ChangeJournal _journal;
 
-    public PrivacyManager(ILogger<PrivacyManager> logger, IAdminRightsChecker adminChecker, ISystemInfoProvider systemInfo)
+    public PrivacyManager(ILogger<PrivacyManager> logger, IAdminRightsChecker adminChecker, ISystemInfoProvider systemInfo, RegistryPath registry, ChangeJournal journal)
     {
         _logger = logger;
         _adminChecker = adminChecker;
         _systemInfo = systemInfo;
+        _registry = registry;
+        _journal = journal;
     }
 
     public async Task<IReadOnlyList<PrivacySetting>> GetAllPrivacySettingsAsync(CancellationToken ct = default)
@@ -131,17 +134,17 @@ public sealed class PrivacyManager : IPrivacyManager
         try
         {
             bool success;
-            if (IsService(def))
+            if (IsScheduledTask(def))
             {
-                success = await SetServiceStartupAsync(def, enabled, ct);
-            }
-            else if (IsScheduledTask(def))
-            {
+                var before = await ReadScheduledTaskAsync(def, ct);
+                var previous = _journal.Start($"privacy|{def.Id}", before == true ? "on" : "off", enabled ? "on" : "off");
                 success = await SetScheduledTaskAsync(def, enabled, ct);
+                _journal.End($"privacy|{def.Id}", previous, success);
             }
             else
             {
-                success = WriteRegistryValue(def, enabled);
+                // A service that is not installed must not get half a registry key
+                success = (!IsService(def) || KeyExists(def)) && WriteRegistryValue(def, enabled);
             }
 
             if (success)
@@ -205,12 +208,13 @@ public sealed class PrivacyManager : IPrivacyManager
 
     private static bool IsScheduledTask(PrivacySettingDefinition def) => def.RegistryPath.StartsWith(@"\");
 
-    private static RegistryKey Hive(PrivacySettingDefinition def)
-        => def.Scope == PrivacySettingScope.User ? Registry.CurrentUser : Registry.LocalMachine;
+    /// <summary>Full path, as <see cref="RegistryPath"/> and the journal use it.</summary>
+    public static string KeyOf(PrivacySettingDefinition def)
+        => (def.Scope == PrivacySettingScope.User ? @"HKCU\" : @"HKLM\") + def.RegistryPath;
 
-    private static bool KeyExists(PrivacySettingDefinition def)
+    private bool KeyExists(PrivacySettingDefinition def)
     {
-        using var key = Hive(def).OpenSubKey(def.RegistryPath);
+        using var key = _registry.Open(KeyOf(def));
         return key != null;
     }
 
@@ -250,8 +254,7 @@ public sealed class PrivacyManager : IPrivacyManager
     // A missing value means Windows' default, which is "on" for all these settings
     private bool ReadRegistryValue(PrivacySettingDefinition def)
     {
-        using var key = Hive(def).OpenSubKey(def.RegistryPath, false);
-        var value = key?.GetValue(def.RegistryValueName);
+        var value = _registry.Get(KeyOf(def), def.RegistryValueName);
         if (value == null) return true;
 
         return !string.Equals(value.ToString(), def.RegistryValueWhenDisabled.ToString(), StringComparison.OrdinalIgnoreCase);
@@ -261,28 +264,13 @@ public sealed class PrivacyManager : IPrivacyManager
     {
         try
         {
-            var hive = Hive(def);
-            using var key = hive.OpenSubKey(def.RegistryPath, true) ?? hive.CreateSubKey(def.RegistryPath);
-            if (key == null) return false;
+            // What there was before LagOS, unless that was "off" too
+            if (enabled && _registry.Restore(KeyOf(def), def.RegistryValueName) && ReadRegistryValue(def)) return true;
 
             // Turning a policy back on means removing the policy, not forcing a new one
-            if (enabled && def.RegistryPath.StartsWith(@"SOFTWARE\Policies\"))
-            {
-                key.DeleteValue(def.RegistryValueName, throwOnMissingValue: false);
-                return true;
-            }
-
-            var value = enabled ? def.RegistryValueWhenEnabled : def.RegistryValueWhenDisabled;
-            
-            if (value is int i)
-                key.SetValue(def.RegistryValueName, i, RegistryValueKind.DWord);
-            else if (value is string s)
-                key.SetValue(def.RegistryValueName, s, RegistryValueKind.String);
-            else if (value is bool b)
-                key.SetValue(def.RegistryValueName, b ? 1 : 0, RegistryValueKind.DWord);
-            else
-                key.SetValue(def.RegistryValueName, value);
-
+            var value = enabled && def.RegistryPath.StartsWith(@"SOFTWARE\Policies\") ? null
+                : enabled ? def.RegistryValueWhenEnabled : def.RegistryValueWhenDisabled;
+            _registry.Set(KeyOf(def), def.RegistryValueName, value);
             return true;
         }
         catch (Exception ex)
@@ -290,20 +278,6 @@ public sealed class PrivacyManager : IPrivacyManager
             _logger.LogError(ex, "Error writing registry for {SettingId}", def.Id);
             return false;
         }
-    }
-
-    private async Task<bool> SetServiceStartupAsync(PrivacySettingDefinition def, bool enabled, CancellationToken ct)
-    {
-        var serviceName = def.RegistryPath.Split('\\').Last();
-        var startupType = Convert.ToInt32(enabled ? def.RegistryValueWhenEnabled : def.RegistryValueWhenDisabled);
-        
-        using var key = Registry.LocalMachine.OpenSubKey(
-            $@"SYSTEM\CurrentControlSet\Services\{serviceName}", true);
-        
-        if (key == null) return false;
-        
-        key.SetValue("Start", startupType, RegistryValueKind.DWord);
-        return true;
     }
 
     private async Task<bool> SetScheduledTaskAsync(PrivacySettingDefinition def, bool enabled, CancellationToken ct)

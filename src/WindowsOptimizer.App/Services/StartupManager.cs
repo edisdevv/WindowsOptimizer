@@ -1,6 +1,7 @@
 namespace WindowsOptimizer.App.Services;
 
 using System.IO;
+using WindowsOptimizer.Core.Services;
 
 /// <summary>A program that starts with Windows. StateKey/StateName is where Windows keeps its on/off switch.</summary>
 public sealed record StartupEntry(string Name, string Command, string Source, string StateKey, string StateName, bool IsStoreApp, bool Enabled);
@@ -16,7 +17,7 @@ public sealed class StartupManager
     private readonly RegistryPath _registry;
     private readonly string _userFolder, _commonFolder;
 
-    public StartupManager() : this(new RegistryPath(),
+    public StartupManager(RegistryPath registry) : this(registry,
         Environment.GetFolderPath(Environment.SpecialFolder.Startup),
         Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup)) { }
 
@@ -41,6 +42,10 @@ public sealed class StartupManager
 
     public void SetEnabled(StartupEntry e, bool enabled)
     {
+        // What there was before LagOS, unless that was "off" too
+        if (enabled && _registry.Restore(e.StateKey, e.StateName) &&
+            (e.IsStoreApp ? _registry.Get(e.StateKey, e.StateName) is 2 or 4 : IsApproved(e.StateKey, e.StateName))) return;
+
         if (e.IsStoreApp)
         {
             _registry.Set(e.StateKey, "State", enabled ? StoreEnabled : StoreDisabledByUser);

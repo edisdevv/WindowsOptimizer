@@ -37,11 +37,10 @@ public sealed class LangTests : IDisposable
     [Fact]
     public void Everything_in_the_catalogues_has_a_translation()
     {
-        var texts = SystemTweaks.All.SelectMany(t => new[] { t.Group, t.Title, t.Description, t.Warning, t.Note })
+        var texts = SystemTweaks.Every.SelectMany(t => new[] { t.Group, t.Title, t.Description, t.Warning, t.Note })
             .Concat(KnownServices.Definitions.SelectMany(s => new[] { s.Description, s.RecommendationReason }))
             .Concat(KnownPrivacySettings.Definitions.SelectMany(p => new[] { p.Name, p.Description, p.Category }))
             .Concat(StoreApps.All.SelectMany(a => new[] { a.Name, a.Description, a.Warning }))
-            .Concat(OptimizationProfiles.All.SelectMany(p => p.Steps.SelectMany(s => new[] { s.Title, s.Description })))
             .Concat(ScheduledJobs.All.SelectMany(j => new[] { j.Title, j.Description })).Concat(ScheduledJobs.Frequencies);
         var spanish = new Regex(@"[áéíóúñ¿¡«]|\b(de|el|la|los|las|un|una|en|para|por|que|se|tu|del|sin|con|y)\b", RegexOptions.IgnoreCase);
         Assert.Empty(texts.Where(t => !string.IsNullOrEmpty(t)).Distinct().Where(t => spanish.IsMatch(Lang.T(t))).Select(t => $"{t} => {Lang.T(t)}"));
@@ -50,7 +49,7 @@ public sealed class LangTests : IDisposable
     /// <summary>A translated text goes through T again when it is drawn; it must not change a second time.</summary>
     [Fact]
     public void Translating_twice_gives_the_same_text() =>
-        Assert.Empty(SystemTweaks.All.SelectMany(t => new[] { t.Group, t.Title, t.Description, t.Note ?? "" }).Select(Lang.T).Where(t => Lang.T(t) != t));
+        Assert.Empty(SystemTweaks.Every.SelectMany(t => new[] { t.Group, t.Title, t.Description, t.Note ?? "" }).Select(Lang.T).Where(t => Lang.T(t) != t));
 
     [Fact]
     public void No_key_or_value_has_spaces_at_its_edges()
@@ -63,8 +62,12 @@ public sealed class LangTests : IDisposable
     [Theory]
     [InlineData("Programada: Cada día a las 03:00 · próxima: 23-12-2026 3:00 · aún no se ha ejecutado", "Scheduled: Every day at 03:00 · next: 23-12-2026 3:00 · has not run yet")]
     [InlineData("Programada: Al iniciar sesión · última: 22-12-2026 3:00 (código 2)", "Scheduled: At sign-in · last: 22-12-2026 3:00 (code 2)")]
-    [InlineData("Servicios reactivados: 10\nAjustes devueltos a su valor por defecto.", "Services turned back on: 10\nSettings returned to their default value.")]
-    [InlineData("•  Plan de energía: Máximo rendimiento", "•  Power plan: Ultimate Performance")]
+    [InlineData("Servicios reactivados: 10\nAjustes devueltos a como estaban.", "Services turned back on: 10\nSettings returned to how they were.")]
+    [InlineData("•  Plan de energía: Equilibrado", "•  Power plan: Balanced")]
+    [InlineData("Deshaciendo 2 de 9: Sin transparencias...", "Undoing 2 of 9: No transparency...")]
+    [InlineData("Cada cambio volverá a como estaba antes de LagOS:\n\n• Sin transparencias\n• y 3 más\n\nLas apps desinstaladas y los archivos borrados no vuelven.",
+        "Each change goes back to how it was before LagOS:\n\n• No transparency\n• and 3 more\n\nUninstalled apps and deleted files do not come back.")]
+    [InlineData("Ajustes que LagOS volvió a aplicar: 4. Reinicia el equipo para que todo haga efecto.", "Settings that LagOS applied again: 4. Restart the PC so everything takes effect.")]
     [InlineData("Servicios desactivados: 9 (1 fallaron)\nAjustes aplicados: 8 de 9", "Services turned off: 9 (1 failed)\nSettings applied: 8 of 9")]
     [InlineData("Error: El archivo no es una copia de seguridad de LagOS.", "Error: This file is not a LagOS backup.")]
     public void Translates_composed_texts(string spanish, string english) => Assert.Equal(english, Lang.T(spanish));

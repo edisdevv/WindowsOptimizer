@@ -68,7 +68,7 @@ public partial class SettingsViewModel : ViewModelBase
     }
 
     [ObservableProperty]
-    private string _appVersion = "1.2.0";
+    private string _appVersion = typeof(SettingsViewModel).Assembly.GetName().Version!.ToString(3);
 
     [ObservableProperty]
     private string _frameworkVersion;

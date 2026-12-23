@@ -1,58 +1,24 @@
 namespace WindowsOptimizer.App.ViewModels;
 
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
-using Microsoft.Win32;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.IO;
 using WindowsOptimizer.App.Services;
+using WindowsOptimizer.Core.Infrastructure;
+using WindowsOptimizer.Core.Models;
 
 public enum ToolKind { AdminCommand, Launch }
 
 /// <summary>One button: a command to run, a Windows panel to open or a winget package to install.</summary>
 public sealed record ToolAction(string Title, string Description, string Target, ToolKind Kind, string Button, string? Warning = null);
 
-/// <summary>A registry toggle that can be switched on and back off. Missing value counts as "off".</summary>
-public sealed class TweakItem : ObservableObject
-{
-    public TweakItem(string title, string description, bool machine, string path, string name, object on, object off, string? note = null)
-    {
-        Title = title; Description = description; Machine = machine; Path = path; Name = name; On = on; Off = off; Note = note;
-    }
-
-    public string Title { get; }
-    public string Description { get; }
-    public bool Machine { get; }
-    public string Path { get; }
-    public string Name { get; }
-    public object On { get; }
-    public object Off { get; }
-    public string? Note { get; }
-    public bool IsOn { get; private set; }
-
-    private RegistryKey Hive => Machine ? Registry.LocalMachine : Registry.CurrentUser;
-
-    public void Refresh() => Show(Hive.OpenSubKey(Path)?.GetValue(Name)?.ToString() == On.ToString());
-
-    /// <summary>Updates the switch even when the value did not change, so a failed click snaps back.</summary>
-    public void Show(bool on) { IsOn = on; OnPropertyChanged(nameof(IsOn)); }
-
-    public void Write(bool on)
-    {
-        var value = on ? On : Off;
-        using var key = Hive.CreateSubKey(Path, true);
-        key.SetValue(Name, value, value is int ? RegistryValueKind.DWord : RegistryValueKind.String);
-    }
-}
-
 public partial class ToolsViewModel : ViewModelBase
 {
+    private readonly TweakEngine _engine;
+    private readonly IChangeLogManager _changeLog;
     private readonly IDialogService _dialog;
     private readonly ILogger<ToolsViewModel> _logger;
-
-    private const string Adv = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
 
     // Picks the cleanup categories one by one (profile 64), so the Recycle Bin and Downloads are never included.
     private const string DiskCleanup =
@@ -72,16 +38,8 @@ public partial class ToolsViewModel : ViewModelBase
     private const string AutoLogon =
         @"reg add ""HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\PasswordLess\Device"" /v DevicePasswordLessBuildVersion /t REG_DWORD /d 0 /f & start netplwiz";
 
-    public IReadOnlyList<TweakItem> Tweaks { get; } = new[]
-    {
-        new TweakItem("Mostrar extensiones de archivo", "Muestra .txt, .exe, .jpg… al final de los nombres.", false, Adv, "HideFileExt", 0, 1, "Reinicia el Explorador para verlo."),
-        new TweakItem("Mostrar archivos ocultos", "Muestra las carpetas y archivos ocultos en el Explorador.", false, Adv, "Hidden", 1, 2, "Reinicia el Explorador para verlo."),
-        new TweakItem("Quitar la búsqueda web de Bing en Inicio", "El menú Inicio busca solo en tu equipo.", false, @"Software\Microsoft\Windows\CurrentVersion\Search", "BingSearchEnabled", 0, 1),
-        new TweakItem("Desactivar la grabación de Game DVR", "Evita la captura en segundo plano de Xbox Game Bar, que consume rendimiento en juegos.", false, @"System\GameConfigStore", "GameDVR_Enabled", 0, 1),
-        new TweakItem("Quitar sugerencias en Inicio", "Oculta apps sugeridas y anuncios del menú Inicio.", false, @"Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager", "SystemPaneSuggestionsEnabled", 0, 1),
-        new TweakItem("Quitar el aviso de teclas especiales", "No muestra el cuadro al pulsar Shift cinco veces.", false, @"Control Panel\Accessibility\StickyKeys", "Flags", "506", "510"),
-        new TweakItem("Desactivar el inicio rápido", "Apaga de verdad el equipo en vez de hibernarlo; evita errores tras actualizar o con doble arranque.", true, @"SYSTEM\CurrentControlSet\Control\Session Manager\Power", "HiberbootEnabled", 0, 1, "Requiere administrador."),
-    };
+    public IReadOnlyList<TweakRow> Tweaks { get; } = new[] { "fileext", "hidden", "bing", "gamedvr", "tips", "stickykeys", "faststart" }
+        .Select(id => new TweakRow(SystemTweaks.Get(id), null)).ToList();
 
     public IReadOnlyList<ToolAction> Repairs { get; } = new[]
     {
@@ -107,38 +65,34 @@ public partial class ToolsViewModel : ViewModelBase
         new ToolAction("Administrador de tareas", "Procesos, inicio y rendimiento.", "taskmgr.exe", ToolKind.Launch, "Abrir"),
     };
 
-    public ToolsViewModel(IDialogService dialog, ILogger<ToolsViewModel> logger) : base(logger)
+    public ToolsViewModel(TweakEngine engine, IChangeLogManager changeLog, IDialogService dialog, ILogger<ToolsViewModel> logger) : base(logger)
     {
+        _engine = engine;
+        _changeLog = changeLog;
         _dialog = dialog;
         _logger = logger;
     }
 
     /// <summary>Reads the real state of every switch.</summary>
-    public void Refresh()
+    public async Task RefreshAsync()
     {
-        foreach (var t in Tweaks)
+        try
         {
-            try { t.Refresh(); } catch (Exception ex) { _logger.LogWarning(ex, "Cannot read {Tweak}", t.Title); }
+            var states = await _engine.ReadAsync(Tweaks.Select(r => r.Tweak));
+            foreach (var row in Tweaks) row.Show(states[row.Tweak.Id] == TweakState.On);
         }
+        catch (Exception ex) { _logger.LogWarning(ex, "Cannot read tweaks"); }
     }
 
     [RelayCommand]
-    private async Task ToggleTweakAsync(TweakItem? tweak)
+    private async Task ToggleTweakAsync(TweakRow? row)
     {
-        if (tweak == null) return;
-        var want = !tweak.IsOn; // the switch already flipped visually; IsOn still holds the old value
-        try
-        {
-            tweak.Write(want);
-            tweak.Show(want);
-        }
-        catch (Exception ex)
-        {
-            tweak.Show(tweak.IsOn);
-            _logger.LogError(ex, "Tweak failed: {Tweak}", tweak.Title);
-            await _dialog.ShowErrorAsync("No se pudo aplicar",
-                tweak.Machine ? $"Este ajuste necesita ejecutar LagOS como administrador.\n\n{ex.Message}" : ex.Message);
-        }
+        if (row == null) return;
+        var want = !row.IsOn; // the switch already flipped visually; IsOn still holds the old value
+        var (ok, message) = await _engine.SetAsync(row.Tweak, want);
+        row.Show(ok ? want : row.IsOn);
+        await ChangeSafety.LogAsync(_changeLog, ChangeType.SystemTweakChanged, row.Title, "Tweak", want ? "Activado" : "Revertido", ok, message);
+        if (!ok) await _dialog.ShowErrorAsync("No se pudo aplicar", message);
     }
 
     [RelayCommand]

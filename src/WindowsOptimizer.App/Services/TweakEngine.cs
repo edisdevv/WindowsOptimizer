@@ -1,9 +1,7 @@
 namespace WindowsOptimizer.App.Services;
 
-using Microsoft.Win32;
-using System.IO;
 using System.Runtime.InteropServices;
-using System.Text.Json;
+using WindowsOptimizer.Core.Services;
 
 /// <summary>A registry value a tweak writes. Key starts with HKCU\, HKLM\ or HKU\. Off = null means "delete the value".</summary>
 public sealed record RegValue(string Key, string Name, object On, object? Off = null);
@@ -30,6 +28,11 @@ public sealed record SystemTweak(string Id, string Group, string Title, string D
     /// <summary>Only makes sense on PCs that sleep with Modern Standby (S0).</summary>
     public bool ModernStandby { get; init; }
 
+    /// <summary>Switches with the same slot replace each other: DNS servers, power plans.</summary>
+    public string? Slot { get; init; }
+
+    public string JournalId => $"tweak|{Id}";
+
     /// <summary>What the switch writes and runs, for "Mostrar los comandos de cada ajuste".</summary>
     public string Details => string.Join("\n", Registry
         .Select(v => $"{v.Key}\\{v.Name} = {(v.On is byte[] b ? Convert.ToHexString(b) : v.On)}")
@@ -40,63 +43,20 @@ public sealed record SystemTweak(string Id, string Group, string Title, string D
 
 public enum TweakState { Off, On, Unavailable }
 
-/// <summary>Registry access by full path. With a root, every hive is redirected under HKCU\root (tests).</summary>
-public sealed class RegistryPath
-{
-    private readonly string? _root;
-    public RegistryPath(string? root = null) => _root = root;
-
-    public RegistryKey? Open(string key, bool create = false)
-    {
-        var (hive, path) = _root != null
-            ? (Registry.CurrentUser, $@"{_root}\{key}")
-            : (key.StartsWith(@"HKLM\") ? Registry.LocalMachine : key.StartsWith(@"HKU\") ? Registry.Users : Registry.CurrentUser, key[(key.IndexOf('\\') + 1)..]);
-        return create ? hive.CreateSubKey(path, true) : hive.OpenSubKey(path);
-    }
-
-    public object? Get(string key, string name)
-    {
-        using var k = Open(key);
-        return k?.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
-    }
-
-    public void Set(string key, string name, object? value)
-    {
-        if (value == null)
-        {
-            if (Get(key, name) == null) return;
-            using var del = Open(key, create: true);
-            del!.DeleteValue(name, false);
-            return;
-        }
-        using var k = Open(key, create: true);
-        k!.SetValue(name, value, value switch
-        {
-            int => RegistryValueKind.DWord,
-            byte[] => RegistryValueKind.Binary,
-            _ => RegistryValueKind.String,
-        });
-    }
-}
-
-/// <summary>Reads and switches tweaks. Remembers what each registry value was before, so turning a tweak off puts that back.</summary>
+/// <summary>Reads and switches tweaks. The journal knows what each thing was before, so turning a tweak off puts that back.</summary>
 public sealed class TweakEngine
 {
-    private sealed record Saved(string? Kind, string? Data);
-
     private readonly RegistryPath _registry;
-    private readonly string _stateFile;
+    private readonly ChangeJournal _journal;
     private readonly int _build;
     private readonly bool _modernStandby;
 
-    public TweakEngine() : this(new RegistryPath(), Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WindowsOptimizer", "tweak-originals.json"),
-        Environment.OSVersion.Version.Build, UsesModernStandby()) { }
+    public TweakEngine(RegistryPath registry, ChangeJournal journal) : this(registry, journal, Environment.OSVersion.Version.Build, UsesModernStandby()) { }
 
-    public TweakEngine(RegistryPath registry, string stateFile, int build, bool modernStandby)
+    public TweakEngine(RegistryPath registry, ChangeJournal journal, int build, bool modernStandby)
     {
         _registry = registry;
-        _stateFile = stateFile;
+        _journal = journal;
         _build = build;
         _modernStandby = modernStandby;
     }
@@ -157,65 +117,75 @@ public sealed class TweakEngine
         });
     }
 
-    private bool IsSet(RegValue v) => Same(_registry.Get(v.Key, v.Name), v.On);
+    private bool IsSet(RegValue v) => ChangeJournal.Same(_registry.Get(v.Key, v.Name), v.On);
 
-    private static bool Same(object? a, object? b) =>
-        a is byte[] x && b is byte[] y ? x.SequenceEqual(y) : a?.ToString() == b?.ToString();
+    /// <summary>LagOS changed something of it and has not put it back.</summary>
+    public bool IsChanged(SystemTweak t)
+    {
+        var journal = _journal.Read();
+        return journal.ContainsKey(t.JournalId) || t.Registry.Any(v => journal.ContainsKey($"{v.Key}|{v.Name}"));
+    }
 
     /// <summary>Switches the tweak and re-reads it: Ok means Windows really is in the requested state.</summary>
     public async Task<(bool Ok, string Message)> SetAsync(SystemTweak t, bool on)
     {
-        var written = new List<RegValue>();
-        var result = await SwitchAsync(t, on, written);
-        if (!result.Ok) Revert(written); // the switch shows off, so the registry must not stay changed
+        if (UnavailableReason(t) is { } reason) return (false, reason);
+        var before = t.Registry.Select(v => (v.Key, v.Name, Value: _registry.Get(v.Key, v.Name))).ToList();
+        var lines = on ? t.Apply : t.Undo;
+        var previous = lines.Length > 0 ? _journal.Start(t.JournalId, on ? "off" : "on", on ? "on" : "off") : null;
+
+        var result = await SwitchAsync(t, on, lines, previous != null);
+
+        if (lines.Length > 0) _journal.End(t.JournalId, previous, result.Ok);
+        if (!result.Ok)
+        {
+            // The switch keeps its old state, so the registry must not stay changed
+            foreach (var (key, name, value) in before)
+                try { _registry.Set(key, name, value); }
+                catch (Exception) { /* still in the journal, so it can be undone later; the first error is the one to report */ }
+        }
+        else if (on && t.Slot != null)
+        {
+            foreach (var other in SystemTweaks.Every.Where(o => o.Slot == t.Slot && o.Id != t.Id)) _journal.Put(other.JournalId, null);
+        }
         return result;
     }
 
-    private void Revert(List<RegValue> written)
+    /// <summary>Puts the tweak back as it was before LagOS.</summary>
+    public async Task<(bool Ok, string Message)> RestoreAsync(SystemTweak t)
     {
-        if (written.Count == 0) return;
-        try
+        if (_journal.Find(t.JournalId) is { } entry)
         {
-            var saved = LoadSaved();
-            foreach (var v in written)
+            var on = entry.Data == "on";
+            var now = (await ReadAsync(new[] { t }))[t.Id];
+            var already = now == TweakState.Unavailable || on == (now == TweakState.On);
+            if (already && t.Slot != null) // the user chose another DNS or plan after LagOS: that one stays
             {
-                var id = $"{v.Key}|{v.Name}";
-                if (!saved.TryGetValue(id, out var old)) continue;
-                try
-                {
-                    if (!Same(_registry.Get(v.Key, v.Name), Unpack(old))) _registry.Set(v.Key, v.Name, Unpack(old));
-                    saved.Remove(id);
-                }
-                catch (Exception) { /* stays saved, so turning it off can still restore it */ }
+                using var saved = _registry.Open(@"HKCU\Software\LagOS", create: true);
+                saved!.DeleteValue("PlanBefore", false);
+                saved.DeleteSubKeyTree("Dns", false);
             }
-            Save(saved);
+            else if (now != TweakState.Unavailable)
+            {
+                // Runs even when it reads as already back: a switch with several parts can be half undone
+                var result = await SetAsync(t, on);
+                if (!result.Ok && !already) return result;
+            }
+            _journal.Put(t.JournalId, null);
         }
-        catch (Exception) { /* the original error is the one to report */ }
+        try { foreach (var v in t.Registry) _registry.Restore(v.Key, v.Name); }
+        catch (Exception ex) { return (false, ex.Message); }
+        return (true, "");
     }
 
-    private async Task<(bool Ok, string Message)> SwitchAsync(SystemTweak t, bool on, List<RegValue> written)
+    private async Task<(bool Ok, string Message)> SwitchAsync(SystemTweak t, bool on, string[] lines, bool ours)
     {
-        if (UnavailableReason(t) is { } reason) return (false, reason);
         try
         {
-            var saved = LoadSaved();
-            var alreadyOn = t.Registry.All(IsSet);
-            foreach (var v in t.Registry)
-            {
-                var id = $"{v.Key}|{v.Name}";
-                if (on)
-                {
-                    if (alreadyOn) continue;
-                    if (saved.TryAdd(id, Pack(_registry.Get(v.Key, v.Name)))) Save(saved); // before writing, so a crash cannot lose it
-                    written.Add(v);
-                    _registry.Set(v.Key, v.Name, v.On);
-                }
-                else
-                {
-                    _registry.Set(v.Key, v.Name, saved.TryGetValue(id, out var old) ? Unpack(old) : v.Off);
-                    if (saved.Remove(id)) Save(saved);
-                }
-            }
+            if (on) foreach (var v in t.Registry) _registry.Set(v.Key, v.Name, v.On);
+            // What was already on before LagOS stays. If all of it was, turning it off means going to the Windows default.
+            else if (t.Registry.Count(v => _registry.Restore(v.Key, v.Name)) == 0 && (!ours || t.Check == null))
+                foreach (var v in t.Registry) _registry.Set(v.Key, v.Name, v.Off);
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException)
         {
@@ -223,50 +193,15 @@ public sealed class TweakEngine
         }
         catch (Exception ex) { return (false, ex.Message); }
 
-        var lines = on ? t.Apply : t.Undo;
         if (lines.Length > 0)
         {
             // Windows features and winget downloads can take many minutes.
             var (ok, output) = await PowerShellRunner.RunAsync(lines.Prepend("$ErrorActionPreference = 'Stop'"), 1800);
             if (!ok) return (false, output.Length > 0 ? output.Split('\n')[0].Trim() : "El comando falló.");
+            if (!on && t.Slot != null) return (true, ""); // it went back to what there was before, which can be the same server or plan
         }
 
         var now = (await ReadAsync(new[] { t }))[t.Id];
         return on == (now == TweakState.On) ? (true, "") : (false, "El comando terminó, pero Windows no aplicó el cambio.");
     }
-
-    private Dictionary<string, Saved> LoadSaved()
-    {
-        if (!File.Exists(_stateFile)) return new();
-        try { return JsonSerializer.Deserialize<Dictionary<string, Saved>>(File.ReadAllText(_stateFile)) ?? new(); }
-        catch (JsonException)
-        {
-            File.Move(_stateFile, _stateFile + ".bad", true); // otherwise every switch fails for good
-            return new();
-        }
-    }
-
-    private void Save(Dictionary<string, Saved> saved)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(_stateFile)!);
-        var tmp = _stateFile + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(saved));
-        File.Move(tmp, _stateFile, true);
-    }
-
-    private static Saved Pack(object? v) => v switch
-    {
-        null => new Saved(null, null),
-        int i => new Saved("dword", i.ToString()),
-        byte[] b => new Saved("binary", Convert.ToBase64String(b)),
-        _ => new Saved("string", v.ToString()),
-    };
-
-    private static object? Unpack(Saved s) => s.Kind switch
-    {
-        null => null,
-        "dword" => int.Parse(s.Data!),
-        "binary" => Convert.FromBase64String(s.Data!),
-        _ => s.Data,
-    };
 }

@@ -152,6 +152,7 @@ public partial class TweaksViewModel : ViewModelBase
             var list = string.Join("\n", times.Select(t => $"{SystemTweaks.Get(t.Id).Title}: {t.Milliseconds} ms"));
             if (!await _dialog.ShowConfirmationAsync("DNS más rápido", $"{list}\n\n¿Usar {best.Title}?", "Usar", "Cancelar")) return;
 
+            if ((await _engine.ReadAsync(new[] { best }))[best.Id] == TweakState.On) return; // already in use: applying it again would forget the DNS from before
             var (ok, message) = await _engine.SetAsync(best, true);
             await ChangeSafety.LogAsync(_changeLog, ChangeType.SystemTweakChanged, best.Title, "Tweak", "Activado", ok, message);
             await ReadAsync(SystemTweaks.Dns);

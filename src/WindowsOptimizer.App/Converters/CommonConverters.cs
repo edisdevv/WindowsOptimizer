@@ -301,16 +301,16 @@ public class AvailabilityToBrushConverter : IValueConverter
         {
             return avail switch
             {
-                PrivacySettingAvailability.Available => App.Current.FindResource("SuccessBrush"),
-                PrivacySettingAvailability.RequiresAdmin => App.Current.FindResource("WarningBrush"),
-                PrivacySettingAvailability.RequiresProEdition => App.Current.FindResource("InfoBrush"),
+                PrivacySettingAvailability.Available => App.Current.FindResource("SuccessFill"),
+                PrivacySettingAvailability.RequiresAdmin => App.Current.FindResource("WarningFill"),
+                PrivacySettingAvailability.RequiresProEdition => App.Current.FindResource("InfoFill"),
                 PrivacySettingAvailability.RequiresEnterpriseEdition => App.Current.FindResource("AccentPrimary"),
-                PrivacySettingAvailability.BlockedByPolicy => App.Current.FindResource("ErrorBrush"),
-                PrivacySettingAvailability.NotSupported => App.Current.FindResource("ForegroundTertiary"),
-                _ => App.Current.FindResource("ForegroundTertiary")
+                PrivacySettingAvailability.BlockedByPolicy => App.Current.FindResource("ErrorFill"),
+                PrivacySettingAvailability.NotSupported => App.Current.FindResource("NeutralFill"),
+                _ => App.Current.FindResource("NeutralFill")
             };
         }
-        return App.Current.FindResource("ForegroundTertiary");
+        return App.Current.FindResource("NeutralFill");
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
@@ -344,9 +344,9 @@ public class BoolToBrushConverter : IValueConverter
         {
             if (parameter is string param && param.Contains("Success"))
             {
-                return b ? App.Current.FindResource("SuccessBrush") : App.Current.FindResource("ForegroundTertiary");
+                return b ? App.Current.FindResource("SuccessFill") : App.Current.FindResource("NeutralFill");
             }
-            return b ? App.Current.FindResource("AccentPrimary") : App.Current.FindResource("ForegroundTertiary");
+            return b ? App.Current.FindResource("AccentText") : App.Current.FindResource("ForegroundTertiary");
         }
         return App.Current.FindResource("ForegroundTertiary");
     }
@@ -387,13 +387,13 @@ public class BackupTypeToBrushConverter : IValueConverter
         {
             return type switch
             {
-                BackupType.Services => App.Current.FindResource("InfoBrush"),
+                BackupType.Services => App.Current.FindResource("InfoFill"),
                 BackupType.Privacy => App.Current.FindResource("AccentPrimary"),
-                BackupType.Full => App.Current.FindResource("SuccessBrush"),
-                _ => App.Current.FindResource("ForegroundTertiary")
+                BackupType.Full => App.Current.FindResource("SuccessFill"),
+                _ => App.Current.FindResource("NeutralFill")
             };
         }
-        return App.Current.FindResource("ForegroundTertiary");
+        return App.Current.FindResource("NeutralFill");
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
@@ -410,14 +410,14 @@ public class RestorePointStatusToBrushConverter : IValueConverter
         {
             return status switch
             {
-                RestorePointStatus.Created => App.Current.FindResource("SuccessBrush"),
-                RestorePointStatus.Failed => App.Current.FindResource("ErrorBrush"),
-                RestorePointStatus.NotSupported => App.Current.FindResource("WarningBrush"),
-                RestorePointStatus.InsufficientSpace => App.Current.FindResource("ErrorBrush"),
-                _ => App.Current.FindResource("ForegroundTertiary")
+                RestorePointStatus.Created => App.Current.FindResource("SuccessFill"),
+                RestorePointStatus.Failed => App.Current.FindResource("ErrorFill"),
+                RestorePointStatus.NotSupported => App.Current.FindResource("WarningFill"),
+                RestorePointStatus.InsufficientSpace => App.Current.FindResource("ErrorFill"),
+                _ => App.Current.FindResource("NeutralFill")
             };
         }
-        return App.Current.FindResource("ForegroundTertiary");
+        return App.Current.FindResource("NeutralFill");
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
@@ -434,17 +434,17 @@ public class ChangeTypeToBrushConverter : IValueConverter
         {
             return type switch
             {
-                ChangeType.ServiceStartupTypeChanged => App.Current.FindResource("InfoBrush"),
-                ChangeType.ServiceStatusChanged => App.Current.FindResource("WarningBrush"),
+                ChangeType.ServiceStartupTypeChanged => App.Current.FindResource("InfoFill"),
+                ChangeType.ServiceStatusChanged => App.Current.FindResource("WarningFill"),
                 ChangeType.PrivacySettingChanged => App.Current.FindResource("AccentPrimary"),
-                ChangeType.RestorePointCreated => App.Current.FindResource("SuccessBrush"),
-                ChangeType.BackupCreated => App.Current.FindResource("InfoBrush"),
-                ChangeType.BackupRestored => App.Current.FindResource("SuccessBrush"),
-                ChangeType.AppUninstalled => App.Current.FindResource("ErrorBrush"),
-                _ => App.Current.FindResource("ForegroundTertiary")
+                ChangeType.RestorePointCreated => App.Current.FindResource("SuccessFill"),
+                ChangeType.BackupCreated => App.Current.FindResource("InfoFill"),
+                ChangeType.BackupRestored => App.Current.FindResource("SuccessFill"),
+                ChangeType.AppUninstalled => App.Current.FindResource("ErrorFill"),
+                _ => App.Current.FindResource("NeutralFill")
             };
         }
-        return App.Current.FindResource("ForegroundTertiary");
+        return App.Current.FindResource("NeutralFill");
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

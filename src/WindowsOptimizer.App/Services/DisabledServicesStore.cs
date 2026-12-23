@@ -18,7 +18,7 @@ public sealed record DisabledServiceRecord(
 public static class DisabledServicesStore
 {
     private static readonly object Gate = new();
-    private static readonly string FilePath = Path.Combine(
+    internal static string FilePath { get; set; } = Path.Combine( // tests point it somewhere else
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "WindowsOptimizer", "disabled-services.json");
 

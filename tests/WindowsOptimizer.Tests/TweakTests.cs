@@ -2,6 +2,7 @@ namespace WindowsOptimizer.Tests;
 
 using System.IO;
 using WindowsOptimizer.App.Services;
+using WindowsOptimizer.Core.Services;
 using Xunit;
 
 /// <summary>Redirects HKLM and HKCU under a throwaway key, so no test changes the real Windows settings.</summary>
@@ -9,10 +10,19 @@ public sealed class Sandbox : IDisposable
 {
     private readonly string _root = $@"Software\LagOSTests\{Guid.NewGuid():N}";
     public string Folder { get; } = Directory.CreateTempSubdirectory("lagos-tests").FullName;
+    /// <summary>What Windows or the user do: nothing is written down. LagOS uses <see cref="AppRegistry"/>.</summary>
     public RegistryPath Registry { get; }
+    public ChangeJournal Journal { get; }
+    public RegistryPath AppRegistry { get; }
 
-    public Sandbox() => Registry = new RegistryPath(_root);
-    public TweakEngine Engine(int build = 26200, bool modernStandby = true) => new(Registry, Path.Combine(Folder, "originals.json"), build, modernStandby);
+    public Sandbox()
+    {
+        Registry = new RegistryPath(_root);
+        Journal = new ChangeJournal(Path.Combine(Folder, "originals.json"));
+        AppRegistry = new RegistryPath(_root, Journal);
+    }
+
+    public TweakEngine Engine(int build = 26200, bool modernStandby = true) => new(AppRegistry, Journal, build, modernStandby);
 
     public void Dispose()
     {
@@ -23,7 +33,7 @@ public sealed class Sandbox : IDisposable
 
 public class TweakTests
 {
-    public static IEnumerable<object[]> RegistryTweaks => SystemTweaks.All.Where(t => t.Registry.Length > 0).Select(t => new object[] { t.Id });
+    public static IEnumerable<object[]> RegistryTweaks => SystemTweaks.Every.Where(t => t.Registry.Length > 0).Select(t => new object[] { t.Id });
 
     /// <summary>Only the registry half: the PowerShell half would act on the real PC.</summary>
     private static SystemTweak RegistryOnly(string id) =>
@@ -117,21 +127,22 @@ public class TweakTests
     [Fact]
     public async Task Checks_read_the_real_PC_without_changing_it()
     {
-        var states = await new TweakEngine().ReadAsync(SystemTweaks.All);
-        Assert.Equal(SystemTweaks.All.Count, states.Count);
+        using var box = new Sandbox();
+        var states = await new TweakEngine(new RegistryPath(), box.Journal).ReadAsync(SystemTweaks.Every);
+        Assert.Equal(SystemTweaks.Every.Count, states.Count);
     }
 
     [Fact]
     public void Ids_are_unique_and_guided_steps_exist()
     {
-        Assert.Equal(SystemTweaks.All.Count, SystemTweaks.All.Select(t => t.Id).Distinct().Count());
+        Assert.Equal(SystemTweaks.Every.Count, SystemTweaks.Every.Select(t => t.Id).Distinct().Count());
         Assert.Equal(StoreApps.All.Count, StoreApps.All.Select(a => a.PackageId).Distinct().Count());
     }
 
     [Fact]
     public async Task Every_PowerShell_line_parses()
     {
-        var lines = SystemTweaks.All.SelectMany(t => t.Apply.Concat(t.Undo).Append(t.Check ?? "1"))
+        var lines = SystemTweaks.Every.SelectMany(t => t.Apply.Concat(t.Undo).Append(t.Check ?? "1"))
             .Concat(StoreApps.RemovalScript(StoreApps.All)).Append(SystemTweaks.FeaturesPrelude).Append(SystemTweaks.NetworkPrelude).Append(SystemTweaks.TasksPrelude).ToList();
         using var box = new Sandbox();
         var files = lines.Select((l, i) => { var f = Path.Combine(box.Folder, $"{i}.ps1"); File.WriteAllText(f, l, new System.Text.UTF8Encoding(true)); return f; }).ToList();

@@ -8,13 +8,6 @@
              d:DesignHeight="700" d:DesignWidth="900"
              Background="Transparent">
 
-    <UserControl.Resources>
-        <SolidColorBrush x:Key="CpuColor" Color="#3AA0FF"/>
-        <SolidColorBrush x:Key="GpuColor" Color="#A78BFA"/>
-        <SolidColorBrush x:Key="RamColor" Color="#34D399"/>
-        <SolidColorBrush x:Key="DiskColor" Color="#FBBF24"/>
-    </UserControl.Resources>
-
     <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
         <StackPanel>
             <StackPanel Margin="0,0,0,24">
@@ -27,40 +20,40 @@
                 <!-- CPU -->
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,8,16">
                     <StackPanel>
-                        <ctl:RingGauge Width="140" Height="140" Value="{Binding CpuPercent}" Label="{Binding CpuLabel}" ArcBrush="{StaticResource CpuColor}"/>
+                        <ctl:RingGauge Width="140" Height="140" Value="{Binding CpuPercent}" Label="{Binding CpuLabel}" ArcBrush="{DynamicResource ChartCpu}"/>
                         <TextBlock Text="CPU" Style="{StaticResource TextBlockTitle}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
                         <TextBlock Text="{Binding CpuName}" Style="{StaticResource TextBlockBody}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,2,0,0"/>
                         <TextBlock Text="{Binding CpuDetail}" Style="{StaticResource TextBlockCaption}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                        <ctl:Sparkline Height="44" Margin="0,14,0,0" Values="{Binding CpuHistory}" Stroke="{StaticResource CpuColor}"/>
+                        <ctl:Sparkline Height="44" Margin="0,14,0,0" Values="{Binding CpuHistory}" Stroke="{DynamicResource ChartCpu}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- GPU -->
                 <Border Style="{StaticResource CardStyle}" Margin="8,0,0,16">
                     <StackPanel>
-                        <ctl:RingGauge Width="140" Height="140" Value="{Binding GpuPercent}" Label="{Binding GpuLabel}" ArcBrush="{StaticResource GpuColor}"/>
+                        <ctl:RingGauge Width="140" Height="140" Value="{Binding GpuPercent}" Label="{Binding GpuLabel}" ArcBrush="{DynamicResource ChartGpu}"/>
                         <TextBlock Text="GPU" Style="{StaticResource TextBlockTitle}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
                         <TextBlock Text="{Binding GpuName}" Style="{StaticResource TextBlockBody}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,2,0,0"/>
                         <TextBlock Text="{Binding GpuDetail}" Style="{StaticResource TextBlockCaption}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                        <ctl:Sparkline Height="44" Margin="0,14,0,0" Values="{Binding GpuHistory}" Stroke="{StaticResource GpuColor}"/>
+                        <ctl:Sparkline Height="44" Margin="0,14,0,0" Values="{Binding GpuHistory}" Stroke="{DynamicResource ChartGpu}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- RAM -->
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,8,16">
                     <StackPanel>
-                        <ctl:RingGauge Width="140" Height="140" Value="{Binding RamPercent}" Label="{Binding RamLabel}" ArcBrush="{StaticResource RamColor}"/>
+                        <ctl:RingGauge Width="140" Height="140" Value="{Binding RamPercent}" Label="{Binding RamLabel}" ArcBrush="{DynamicResource ChartRam}"/>
                         <TextBlock Text="RAM" Style="{StaticResource TextBlockTitle}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
                         <TextBlock Text="{Binding RamName}" Style="{StaticResource TextBlockBody}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,2,0,0"/>
                         <TextBlock Text="{Binding RamDetail}" Style="{StaticResource TextBlockCaption}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                        <ctl:Sparkline Height="44" Margin="0,14,0,0" Values="{Binding RamHistory}" Stroke="{StaticResource RamColor}"/>
+                        <ctl:Sparkline Height="44" Margin="0,14,0,0" Values="{Binding RamHistory}" Stroke="{DynamicResource ChartRam}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Storage -->
                 <Border Style="{StaticResource CardStyle}" Margin="8,0,0,16">
                     <StackPanel>
-                        <ctl:RingGauge Width="140" Height="140" Value="{Binding DiskPercent}" Label="{Binding DiskLabel}" ArcBrush="{StaticResource DiskColor}"/>
+                        <ctl:RingGauge Width="140" Height="140" Value="{Binding DiskPercent}" Label="{Binding DiskLabel}" ArcBrush="{DynamicResource ChartDisk}"/>
                         <TextBlock Text="Almacenamiento" Style="{StaticResource TextBlockTitle}" HorizontalAlignment="Center" Margin="0,12,0,0"/>
                         <TextBlock Text="{Binding DiskName}" Style="{StaticResource TextBlockBody}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,2,0,0"/>
                         <TextBlock Text="{Binding DiskDetail}" Style="{StaticResource TextBlockCaption}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>

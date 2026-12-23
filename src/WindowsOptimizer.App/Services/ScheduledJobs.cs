@@ -11,7 +11,7 @@ using WindowsOptimizer.Core.Extensions;
 using WindowsOptimizer.Core.Infrastructure;
 using WindowsOptimizer.Core.Models;
 
-public sealed record JobDef(string Id, string Title, string Description);
+public sealed record JobDef(string Id, string Title, string Description, string Frequency = "Cada día");
 
 /// <summary>
 /// Recurring maintenance run by the Windows Task Scheduler (folder \LagOS\), so it works with the app closed.
@@ -23,6 +23,7 @@ public static class ScheduledJobs
     {
         new JobDef("cache", "Borrar caché", "Elimina temporales, caché de gráficos, informes de error y miniaturas."),
         new JobDef("restorepoint", "Crear punto de restauración", "Crea un punto al que volver si algo sale mal."),
+        new JobDef("reapply", "Reaplicar tus ajustes", "Después de una actualización grande de Windows, vuelve a aplicar los ajustes que haya cambiado.", "Al iniciar sesión"),
     };
 
     public static readonly IReadOnlyList<string> Frequencies = new[] { "Cada día", "Cada lunes", "Cada domingo", "Al iniciar sesión" };
@@ -96,6 +97,9 @@ public static class ScheduledJobs
         return text;
     }
 
+    private static IHost CreateHost() => Host.CreateDefaultBuilder().ConfigureServices(s => s.AddWindowsOptimizerCore()
+        .AddSingleton<TweakEngine>().AddSingleton<AppliedChanges>()).Build();
+
     /// <summary>Headless entry point for "LagOS.exe --auto id". Returns the process exit code.</summary>
     public static async Task<int> RunAsync(string id)
     {
@@ -103,10 +107,22 @@ public static class ScheduledJobs
         if (job == null) return 2;
         try
         {
-            using var host = Host.CreateDefaultBuilder().ConfigureServices(s => s.AddWindowsOptimizerCore()).Build();
+            using var host = CreateHost();
             bool ok;
             string message;
-            if (id == "cache")
+            if (id == "reapply")
+            {
+                var (done, failed) = await host.Services.GetRequiredService<AppliedChanges>().ReapplyAsync(Environment.OSVersion.Version.Build, async () =>
+                {
+                    if (Properties.Settings.Default.AutoCreateRestorePoint)
+                        await host.Services.GetRequiredService<IRestorePointManager>().CreateRestorePointAsync("LagOS - Reaplicar ajustes");
+                });
+                if (done.Count + failed.Count == 0) return 0; // almost every sign-in: nothing to tell
+                ok = failed.Count == 0;
+                message = $"Ajustes reaplicados: {done.Count}" + (ok ? "" : $" · {string.Join("; ", failed)}");
+                if (done.Count > 0) Toast.Show("Windows se actualizó", $"Ajustes que LagOS volvió a aplicar: {done.Count}. Reinicia el equipo para que todo haga efecto.");
+            }
+            else if (id == "cache")
             {
                 ok = true;
                 message = $"{AppSize.Format(await CacheCleaner.CleanAsync())} liberados";
@@ -135,8 +151,8 @@ public static class ScheduledJobs
     {
         try
         {
-            using var host = Host.CreateDefaultBuilder().ConfigureServices(s => s.AddWindowsOptimizerCore()).Build();
-            return await ApplyAsync(what, new TweakEngine(), host.Services.GetRequiredService<IRestorePointManager>(), host.Services.GetRequiredService<IChangeLogManager>());
+            using var host = CreateHost();
+            return await ApplyAsync(what, host.Services.GetRequiredService<TweakEngine>(), host.Services.GetRequiredService<IRestorePointManager>(), host.Services.GetRequiredService<IChangeLogManager>());
         }
         catch (Exception)
         {

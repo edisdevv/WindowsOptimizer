@@ -25,6 +25,15 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        var settings = WindowsOptimizer.App.Properties.Settings.Default;
+        if (settings.UpgradeNeeded) // each version keeps its own file: bring over theme, language and size
+        {
+            settings.Upgrade();
+            settings.UpgradeNeeded = false;
+            settings.Save();
+        }
+        Lang.Use(settings.Language);
+
         // "LagOS.exe --auto <job>": run a scheduled job with no window and no single-instance lock, then exit
         if (ArgumentAfter(e.Args, "--auto") is { } job)
         {
@@ -49,7 +58,6 @@ public partial class App : Application
         // A failing button must report the error, never close the app
         DispatcherUnhandledException += OnUnhandledException;
 
-        Lang.Use(WindowsOptimizer.App.Properties.Settings.Default.Language);
         Lang.TranslateScreens();
         Lang.NameButtons();
 
@@ -67,8 +75,9 @@ public partial class App : Application
                 services.AddSingleton<IThemeService, ThemeService>();
                 services.AddSingleton<IAdminRightsChecker, AdminRightsChecker>();
 
-                services.AddSingleton<TweakEngine>(_ => new TweakEngine());
-                services.AddSingleton<StartupManager>(_ => new StartupManager());
+                services.AddSingleton<TweakEngine>();
+                services.AddSingleton<AppliedChanges>();
+                services.AddSingleton<StartupManager>();
 
                 services.AddTransient<MainViewModel>();
                 services.AddTransient<DashboardViewModel>();
@@ -107,7 +116,7 @@ public partial class App : Application
 
         var mainWindow = _host.Services.GetRequiredService<MainWindow>();
         mainWindow.DataContext = _host.Services.GetRequiredService<MainViewModel>();
-        if (WindowsOptimizer.App.Properties.Settings.Default.StartMinimized)
+        if (settings.StartMinimized)
         {
             mainWindow.WindowState = WindowState.Minimized;
         }

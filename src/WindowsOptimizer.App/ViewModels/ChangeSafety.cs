@@ -82,6 +82,21 @@ internal static class ChangeSafety
         return (done, failed);
     }
 
+    /// <summary>Puts a service back as it was before LagOS disabled it, and logs it. Null when it worked, or the reason it failed.</summary>
+    public static async Task<string?> RestoreServiceAsync(IServiceManager services, IChangeLogManager changeLog, DisabledServiceRecord rec)
+    {
+        var res = await Task.Run(() => services.RestoreServiceAsync(
+            new ServiceOriginalState(rec.Name, rec.OriginalStartupType, rec.OriginalStatus, rec.DisabledAtUtc)));
+        await changeLog.LogChangeAsync(new ChangeLogEntry(
+            Id: Guid.NewGuid().ToString("N")[..12], Timestamp: DateTime.UtcNow,
+            Type: ChangeType.ServiceStartupTypeChanged, TargetName: rec.Name, TargetType: "Service",
+            PreviousValue: ServiceStartupType.Disabled.ToString(), NewValue: rec.OriginalStartupType.ToString(),
+            WasSuccessful: res.Success, ErrorMessage: res.Success ? null : res.Message));
+        if (!res.Success) return res.Message;
+        DisabledServicesStore.Remove(rec.Name);
+        return null;
+    }
+
     public static async Task LogPrivacyResultsAsync(IChangeLogManager changeLog, IEnumerable<PrivacyOperationResult> results)
     {
         foreach (var r in results)
