@@ -156,6 +156,57 @@ public class GuidedTests
     }
 
     [Fact]
+    public async Task Startup_question_also_lists_programs_already_off_but_they_cannot_be_marked()
+    {
+        using var box = new Sandbox();
+        box.Registry.Set(@"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "Chat", "chat.exe");
+        var startup = new StartupManager(box.Registry, "none", "none");
+        startup.SetEnabled(startup.GetEntries().Single(), false);
+
+        var vm = Create(box, new());
+        await vm.StartCommand.ExecuteAsync(null);
+        await vm.NextCommand.ExecuteAsync(null);
+
+        var option = Assert.Single(vm.Options);
+        Assert.Equal("Chat", option.Title);
+        Assert.False(option.CanSelect);
+        Assert.False(option.IsSelected);
+        Assert.True(vm.NothingToDo);
+    }
+
+    /// <summary>Only switches without commands: those write to the sandbox, the rest would act on the real PC.</summary>
+    [Fact]
+    public async Task Every_question_applies_its_switches_and_then_shows_them_as_done()
+    {
+        var safe = SystemTweaks.Every.Where(t => t.Apply.Length == 0).Select(t => t.Title).ToHashSet();
+        using var box = new Sandbox();
+        var vm = Create(box, new());
+        await vm.StartCommand.ExecuteAsync(null);
+        var marked = new List<string>();
+        for (var i = 0; i < vm.QuestionCount; i++)
+        {
+            foreach (var o in vm.Options)
+            {
+                o.IsSelected = o.CanSelect && safe.Contains(o.Title);
+                if (o.IsSelected) marked.Add(o.Title);
+            }
+            await vm.NextCommand.ExecuteAsync(null);
+        }
+        Assert.True(marked.Count > 10);
+        await vm.ApplyCommand.ExecuteAsync(null);
+        Assert.StartsWith($"Cambios aplicados: {marked.Count} de {marked.Count}.", vm.ResultText);
+
+        await vm.StartCommand.ExecuteAsync(null);
+        var done = new List<string>();
+        for (var i = 0; i < vm.QuestionCount; i++)
+        {
+            done.AddRange(vm.Options.Where(o => !o.CanSelect && !o.IsSelected).Select(o => o.Title));
+            await vm.NextCommand.ExecuteAsync(null);
+        }
+        Assert.Empty(marked.Except(done));
+    }
+
+    [Fact]
     public async Task Does_not_start_without_admin()
     {
         using var box = new Sandbox();

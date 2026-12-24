@@ -387,5 +387,7 @@
                             Content="{Binding CurrentPage, Converter={StaticResource PageContentConverter}}"
                             Style="{StaticResource PageTransitionStyle}"/>
         </Border>
+
+        <views:SupportNotice Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24"/>
     </Grid>
 </Window>

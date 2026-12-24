@@ -10,20 +10,22 @@ using WindowsOptimizer.Core.Models;
 /// <summary>One checkbox. Run returns null when it worked, or the reason it failed.</summary>
 public partial class GuidedOption : ObservableObject
 {
-    public GuidedOption(string title, string description, bool selected, Func<Task<string?>> run, string? warning = null)
+    public GuidedOption(string title, string description, bool selected, Func<Task<string?>> run, string? warning = null, bool canSelect = true)
     {
-        Title = title; Description = description; Run = run; Warning = warning; _isSelected = selected;
+        Title = title; Description = description; Run = run; Warning = warning; CanSelect = canSelect; _isSelected = selected;
     }
 
     public string Title { get; }
     public string Description { get; }
     public string? Warning { get; }
+    /// <summary>False when it is already done: shown so the list is not empty, but there is nothing to mark.</summary>
+    public bool CanSelect { get; }
     public Func<Task<string?>> Run { get; }
 
     [ObservableProperty] private bool _isSelected;
 }
 
-/// <summary>Options are read from the PC the first time the question is shown, so what is already done is left out.</summary>
+/// <summary>Options are read from the PC the first time the question is shown, so what is already done is shown but cannot be marked.</summary>
 public sealed class GuidedQuestion
 {
     private readonly Func<Task<List<GuidedOption>>> _load;
@@ -108,10 +110,10 @@ public partial class GuidedViewModel : ViewModelBase
         new("¿Quitamos efectos visuales?", "Windows se ve más simple y responde antes. Se nota sobre todo en equipos modestos.",
             () => Mix(false, "transparency", "visualfx")),
         new("¿Qué servicios desactivamos?", "Son servicios que LagOS considera prescindibles. Quita la marca si usas alguno. Se reactivan en «Servicios»; la indexación y UCPD, en «Ajustes avanzados».",
-            async () => (await LoadServicesAsync()).Concat(await Mix(false, "wsearch", "ucpd")).ToList()),
+            async () => (await LoadServicesAsync()).Concat(await Mix(false, "wsearch", "ucpd")).OrderByDescending(o => o.CanSelect).ToList()),
         new("¿Quitamos la IA y los Widgets?", "Copilot, Recall, noticias y resultados web en la búsqueda.",
             async () => (await Mix(true, "widgets", "news", "copilot", "recall", "appsai", "edgeai", "searchweb", "highlights", "edgebg"))
-                .Concat(await Mix(false, "startwebview")).ToList()),
+                .Concat(await Mix(false, "startwebview")).OrderByDescending(o => o.CanSelect).ToList()),
         new("¿Cómo quieres el Explorador?", "Marca lo que te guste.",
             () => Mix(false, "fileext", "classicmenu", "endtask", "homegallery", "folderdiscovery", "longpaths")),
         new("¿Desactivamos la grabación de juegos?", "Si no grabas partidas con Xbox Game Bar, recuperas algo de rendimiento.",
@@ -132,25 +134,28 @@ public partial class GuidedViewModel : ViewModelBase
         new("¿Pausamos Windows Update?", "Solo si tienes un buen motivo.", () => Mix(false, "pauseupdates")),
     };
 
-    /// <summary>Switches by id. The ones already on or not possible here are left out.</summary>
+    /// <summary>Switches by id. The ones not possible here are left out; the ones already on go last and cannot be marked.</summary>
     private async Task<List<GuidedOption>> Mix(bool recommended, params string[] ids)
     {
         var tweaks = ids.Select(SystemTweaks.Get).ToList();
         var states = await _engine.ReadAsync(tweaks);
-        return tweaks.Where(t => states[t.Id] == TweakState.Off).Select(t =>
-            new GuidedOption(t.Title, t.Description, recommended && t.Warning == null, async () =>
+        return tweaks.Where(t => states[t.Id] != TweakState.Unavailable).OrderBy(t => states[t.Id] == TweakState.On).Select(t =>
+        {
+            var off = states[t.Id] == TweakState.Off;
+            return new GuidedOption(t.Title, t.Description, off && recommended && t.Warning == null, async () =>
             {
                 var (ok, message) = await _engine.SetAsync(t, true);
                 return ok ? null : message;
-            }, t.Warning)).ToList();
+            }, off ? t.Warning : "Ya está aplicado.", off);
+        }).ToList();
     }
 
-    private Task<List<GuidedOption>> LoadStartupAsync() => Task.Run(() => _startup.GetEntries().Where(e => e.Enabled)
+    private Task<List<GuidedOption>> LoadStartupAsync() => Task.Run(() => _startup.GetEntries().OrderByDescending(e => e.Enabled)
         .Select(e => new GuidedOption(e.Name, $"{e.Source} · {e.Command}", false, () =>
         {
             _startup.SetEnabled(e, false);
             return Task.FromResult<string?>(null);
-        })).ToList());
+        }, e.Enabled ? null : "Ya está quitado del inicio.", e.Enabled)).ToList());
 
     private async Task<List<GuidedOption>> LoadStoreAppsAsync()
     {
@@ -162,11 +167,14 @@ public partial class GuidedViewModel : ViewModelBase
     private async Task<List<GuidedOption>> LoadServicesAsync()
     {
         var all = await _services.GetAllServicesAsync();
-        return ChangeSafety.UnnecessaryServices(all).Where(s => s.CanBeModified).Select(s => new GuidedOption(s.DisplayName, s.Description, true, async () =>
+        var pending = ChangeSafety.UnnecessaryServices(all).Where(s => s.CanBeModified).Select(s => new GuidedOption(s.DisplayName, s.Description, true, async () =>
         {
             var (done, _) = await ChangeSafety.DisableServicesAsync(_services, _changeLog, new[] { s });
             return done == 1 ? null : "Windows no dejó desactivarlo.";
-        })).ToList();
+        }));
+        var alreadyOff = all.Where(s => s.Category == ServiceOptimizationCategory.SafeToDisable && !s.IsCritical && s.CurrentStartupType == ServiceStartupType.Disabled)
+            .Select(s => new GuidedOption(s.DisplayName, s.Description, false, () => Task.FromResult<string?>(null), "Ya está desactivado.", false));
+        return pending.Concat(alreadyOff).ToList();
     }
 
     [RelayCommand]
@@ -217,7 +225,7 @@ public partial class GuidedViewModel : ViewModelBase
         _index = index;
         Current = question;
         Options = question.Options ?? new List<GuidedOption>();
-        NothingToDo = Options.Count == 0;
+        NothingToDo = question.Options?.All(o => !o.CanSelect) ?? false; // null: it could not be read
         ProgressText = $"Pregunta {index + 1} de {_questions.Count}";
         Progress = 100.0 * (index + 1) / _questions.Count;
         Stage = GuidedStage.Question;

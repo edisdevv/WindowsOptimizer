@@ -99,11 +99,11 @@ public partial class SettingsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void OpenRepository() =>
+    internal static void OpenRepository() =>
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/edisdevv/WindowsOptimizer") { UseShellExecute = true });
 
     [RelayCommand]
-    private void OpenInstagram() =>
+    internal static void OpenInstagram() =>
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://instagram.com/edisonlagoss") { UseShellExecute = true });
 
     [RelayCommand]

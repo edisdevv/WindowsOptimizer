@@ -67,7 +67,8 @@ public static class StoreApps
 
     public static async Task<IReadOnlySet<string>> GetInstalledAsync()
     {
-        var (_, output) = await PowerShellRunner.RunAsync(new[] { "Get-AppxPackage | ForEach-Object { $_.Name }" });
+        var (ok, output) = await PowerShellRunner.RunAsync(new[] { "Get-AppxPackage | ForEach-Object { $_.Name }" });
+        if (!ok) throw new InvalidOperationException(output); // an empty list would look like "nothing installed"
         return output.Split('\n').Select(l => l.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
