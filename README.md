@@ -173,6 +173,12 @@ WindowsOptimizer/
 
 «Deshacer todo» no conoce algunos cambios hechos con la versión 1.2.0 o anteriores: los de Perfiles, Privacidad y Herramientas, y los ajustes que solo usan comandos.
 
+## Novedades de la v1.4.0
+
+- **Modo guiado**: las preguntas ya no salen vacías. Lo que ya está aplicado, desactivado o quitado del inicio se muestra en gris
+- **Modo guiado**: si no se pueden leer las apps instaladas se muestra el error
+- **Aviso al abrir LagOS**: un recuadro con botones para dar una estrella en GitHub y seguirme en Instagram. Se cierra solo a los 10 segundos
+
 ## Compilación
 
 ```bash
