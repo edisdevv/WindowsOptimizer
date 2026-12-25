@@ -1,6 +1,7 @@
 namespace WindowsOptimizer.App.ViewModels;
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using System.Windows.Threading;
 using WindowsOptimizer.App.Controls;
@@ -42,6 +43,14 @@ public partial class InfoViewModel : ViewModelBase
     [ObservableProperty] private IReadOnlyList<DiskReport> _disks = Array.Empty<DiskReport>();
     [ObservableProperty] private string _disksText = "Leyendo los discos...";
 
+    [RelayCommand]
+    private Task RefreshDisksAsync()
+    {
+        Disks = Array.Empty<DiskReport>();
+        DisksText = "Leyendo los discos...";
+        return ReadDisksAsync();
+    }
+
     private async Task ReadDisksAsync()
     {
         try
@@ -61,11 +70,16 @@ public partial class InfoViewModel : ViewModelBase
         _timer.Tick += async (_, _) => await ReadAsync();
     }
 
+    /// <summary>Reading the disks is slow, so only the first visit does it.</summary>
+    public void LoadDisks()
+    {
+        if (!_disksLoaded) { _disksLoaded = true; _ = ReadDisksAsync(); }
+    }
+
     /// <summary>Called when the page becomes visible.</summary>
     public async void Start()
     {
         _visible = true;
-        if (!_disksLoaded) { _disksLoaded = true; _ = ReadDisksAsync(); }
         if (!_namesLoaded)
         {
             _namesLoaded = true;

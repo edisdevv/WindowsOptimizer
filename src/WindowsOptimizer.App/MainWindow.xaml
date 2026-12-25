@@ -102,7 +102,7 @@
                         
                         <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="LagOS" Style="{StaticResource TextBlockTitle}" FontSize="16"/>
-                            <TextBlock Text="v1.4.0" Style="{StaticResource TextBlockCaption}"/>
+                            <TextBlock Text="v1.5.0" Style="{StaticResource TextBlockCaption}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -148,6 +148,20 @@
                                           StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                           Stretch="Uniform" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Perfiles" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource NavButtonStyle}"
+                                     Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static services:NavigationPage.GameMode}"
+                                     IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.GameMode}, Mode=OneWay}">
+                            <RadioButton.Content>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M6,8 H18 A4,4 0 0 1 18,16 H6 A4,4 0 0 1 6,8 M8,10 V14 M6,12 H10 M15,12 H15.5 M18,12 H18.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                          StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Stretch="Uniform" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Modo juego" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton.Content>
                         </RadioButton>
@@ -212,6 +226,34 @@
 
                         <RadioButton Style="{StaticResource NavButtonStyle}"
                                      Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static services:NavigationPage.DiskAnalyzer}"
+                                     IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.DiskAnalyzer}, Mode=OneWay}">
+                            <RadioButton.Content>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M11,4 A7,7 0 1 1 10.9,4 M16,16 L21,21" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                          StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Stretch="Uniform" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Analizador de espacio" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource NavButtonStyle}"
+                                     Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static services:NavigationPage.Cleanup}"
+                                     IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Cleanup}, Mode=OneWay}">
+                            <RadioButton.Content>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M14,3 L10,11 M7,11 H15 L17,21 H5 Z M9,21 V17 M13,21 V17" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                          StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Stretch="Uniform" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Limpieza" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource NavButtonStyle}"
+                                     Command="{Binding NavigateCommand}"
                                      CommandParameter="{x:Static services:NavigationPage.StoreApps}"
                                      IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.StoreApps}, Mode=OneWay}">
                             <RadioButton.Content>
@@ -254,6 +296,20 @@
 
                         <RadioButton Style="{StaticResource NavButtonStyle}"
                                      Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static services:NavigationPage.DiskHealth}"
+                                     IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.DiskHealth}, Mode=OneWay}">
+                            <RadioButton.Content>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M3,12 H8 L10,6 L14,18 L16,12 H21" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                          StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Stretch="Uniform" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Salud de discos" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource NavButtonStyle}"
+                                     Command="{Binding NavigateCommand}"
                                      CommandParameter="{x:Static services:NavigationPage.Tweaks}"
                                      IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Tweaks}, Mode=OneWay}">
                             <RadioButton.Content>
@@ -276,6 +332,20 @@
                                           StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                           Stretch="Uniform" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="Herramientas" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </RadioButton.Content>
+                        </RadioButton>
+
+                        <RadioButton Style="{StaticResource NavButtonStyle}"
+                                     Command="{Binding NavigateCommand}"
+                                     CommandParameter="{x:Static services:NavigationPage.Drivers}"
+                                     IsChecked="{Binding CurrentPage, Converter={StaticResource EnumToBooleanConverter}, ConverterParameter={x:Static services:NavigationPage.Drivers}, Mode=OneWay}">
+                            <RadioButton.Content>
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="M7,7 H17 V17 H7 Z M10,3 V7 M14,3 V7 M10,17 V21 M14,17 V21 M3,10 H7 M3,14 H7 M17,10 H21 M17,14 H21" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                          StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                          Stretch="Uniform" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Drivers" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </RadioButton.Content>
                         </RadioButton>

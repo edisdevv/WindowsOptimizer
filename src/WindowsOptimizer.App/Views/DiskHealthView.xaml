@@ -1,0 +1,39 @@
+<UserControl x:Class="WindowsOptimizer.App.Views.DiskHealthView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+
+    <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" Padding="24">
+        <StackPanel>
+            <StackPanel.Style>
+                <Style TargetType="StackPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                            <Setter Property="IsEnabled" Value="False"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+
+            <TextBlock Text="Salud de discos" Style="{StaticResource TextBlockDisplay}" Margin="0,0,0,24"/>
+
+            <Border Style="{StaticResource CardStyle}" Padding="32">
+                <StackPanel>
+                    <TextBlock Text="{Binding DisksText}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap" TextAlignment="Center"/>
+                    <ItemsControl ItemsSource="{Binding Disks}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,16" HorizontalAlignment="Center">
+                                    <TextBlock TextAlignment="Center" Text="{Binding Title}" Style="{StaticResource TextBlockBody}" FontWeight="Medium" TextWrapping="Wrap"/>
+                                    <TextBlock TextAlignment="Center" Text="{Binding State}" Style="{StaticResource TextBlockBody}"/>
+                                    <TextBlock TextAlignment="Center" Text="{Binding Detail}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Style="{StaticResource CircleButtonStyle}" Content="Revisar discos" Command="{Binding RefreshDisksCommand}"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

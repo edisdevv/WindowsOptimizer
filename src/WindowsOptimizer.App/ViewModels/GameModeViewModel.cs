@@ -21,6 +21,7 @@ public partial class GameModeViewModel : ObservableObject
         set { _mode.SetEnabled(value); Refresh(); _ = _mode.TickAsync(); }
     }
 
+    public string ToggleText => _mode.Enabled ? "Desactivar" : "Activar";
     public IReadOnlyList<string> Games => _mode.Games;
     public string Status => _mode.Active ? "Jugando: perfil Gaming aplicado." : _mode.Enabled ? "Esperando a que abras un juego." : "Apagado.";
 
@@ -46,5 +47,6 @@ public partial class GameModeViewModel : ObservableObject
         OnPropertyChanged(nameof(Enabled));
         OnPropertyChanged(nameof(Games));
         OnPropertyChanged(nameof(Status));
+        OnPropertyChanged(nameof(ToggleText));
     }
 }

@@ -3,6 +3,11 @@ namespace WindowsOptimizer.App.Services;
 using Microsoft.Win32;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 public sealed record InstalledApp(
     string RegistryHive,      // "HKLM64", "HKLM32" or "HKCU"
@@ -12,7 +17,8 @@ public sealed record InstalledApp(
     string Version,
     string? InstallLocation,
     string UninstallString,
-    long EstimatedSizeBytes);
+    long EstimatedSizeBytes,
+    string? DisplayIcon = null);
 
 /// <summary>What the uninstall will remove besides the app itself; shown to the user before anything runs.</summary>
 public sealed record CleanupPlan(
@@ -79,11 +85,90 @@ public sealed class AppUninstaller
                     (k.GetValue("Publisher") as string)?.Trim() ?? "",
                     (k.GetValue("DisplayVersion") as string)?.Trim() ?? "",
                     string.IsNullOrWhiteSpace(location) ? null : location,
-                    uninstall.Trim(), sizeKb * 1024));
+                    uninstall.Trim(), sizeKb * 1024, k.GetValue("DisplayIcon") as string));
             }
         }
         catch (Exception) { /* a locked hive just yields fewer apps */ }
     }
+
+    /// <summary>The app's own logo, or null when nothing on disk has it.</summary>
+    public static ImageSource? LoadIcon(InstalledApp app) =>
+        ExtractIcon(ParseIconLocation(app.DisplayIcon)) ?? InstallerIcon(app) ?? FolderIcon(app) ?? UninstallerIcon(app);
+
+    /// <summary>MSI programs often leave DisplayIcon empty and keep the icon in Windows Installer's own key.</summary>
+    private static ImageSource? InstallerIcon(InstalledApp app)
+    {
+        if (PackedGuid(app.KeyName) is not { } packed) return null;
+        using var key = Registry.ClassesRoot.OpenSubKey($@"Installer\Products\{packed}");
+        return ExtractIcon(ParseIconLocation(key?.GetValue("ProductIcon") as string));
+    }
+
+    /// <summary>The program's .exe in its install folder; only one named like the program, so no wrong logo shows.</summary>
+    private static ImageSource? FolderIcon(InstalledApp app)
+    {
+        if (Normalize(app.InstallLocation) is not { } folder || folder.StartsWith(@"\\") || !Directory.Exists(folder)) return null;
+
+        static string Letters(string text) => string.Concat(text.Where(char.IsLetterOrDigit)).ToLowerInvariant();
+        var name = Letters(app.Name);
+        try
+        {
+            var exe = Directory.EnumerateFiles(folder, "*.exe")
+                .FirstOrDefault(f => Letters(Path.GetFileNameWithoutExtension(f)) is { Length: >= 3 } stem && name.StartsWith(stem));
+            return ExtractIcon((exe ?? Path.Combine(folder, "app.ico"), 0));
+        }
+        catch (Exception) { return null; } // folder we may not read
+    }
+
+    private static ImageSource? UninstallerIcon(InstalledApp app)
+    {
+        var exe = SplitCommand(app.UninstallString).Exe;
+        // Those hosts would show their own icon, not the app's
+        return Path.GetFileNameWithoutExtension(exe).ToLowerInvariant() is "msiexec" or "cmd" or "rundll32"
+            ? null : ExtractIcon((exe, 0));
+    }
+
+    /// <summary>A product code the way Windows Installer names its registry keys, or null if it is not one.</summary>
+    public static string? PackedGuid(string keyName)
+    {
+        if (!keyName.StartsWith('{') || !Guid.TryParse(keyName, out var guid)) return null;
+        var n = guid.ToString("N").ToUpperInvariant();
+        var head = string.Concat(n[..8].Reverse()) + string.Concat(n[8..12].Reverse()) + string.Concat(n[12..16].Reverse());
+        return head + string.Concat(n[16..].Chunk(2).Select(pair => $"{pair[1]}{pair[0]}"));
+    }
+
+    /// <summary>Splits '"C:\x\app.exe",2' into path and icon index.</summary>
+    public static (string Path, int Index) ParseIconLocation(string? value)
+    {
+        value = value?.Trim() ?? "";
+        var index = 0;
+        var comma = value.LastIndexOf(',');
+        if (comma >= 0 && int.TryParse(value[(comma + 1)..], out var parsed)) (value, index) = (value[..comma], parsed);
+        return (value.Trim().Trim('"'), index);
+    }
+
+    private static ImageSource? ExtractIcon((string Path, int Index) location)
+    {
+        var (path, index) = location;
+        // No network paths: reading an icon must not make the elevated app authenticate to a server
+        if (!Path.IsPathFullyQualified(path) || path.StartsWith(@"\\") || !File.Exists(path)) return null;
+
+        var large = new IntPtr[1];
+        if (ExtractIconEx(path, index, large, null, 1) == 0 || large[0] == IntPtr.Zero) return null;
+        try
+        {
+            var image = Imaging.CreateBitmapSourceFromHIcon(large[0], Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+            image.Freeze(); // built off the UI thread
+            return image;
+        }
+        catch (Exception) { return null; }
+        finally { DestroyIcon(large[0]); }
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint ExtractIconEx(string file, int index, IntPtr[] large, IntPtr[]? small, uint count);
+
+    [DllImport("user32.dll")]
+    private static extern bool DestroyIcon(IntPtr icon);
 
     /// <summary>Works out which leftovers belong to the app, measuring their size BEFORE uninstalling.</summary>
     public CleanupPlan BuildPlan(InstalledApp app, IEnumerable<InstalledApp>? allApps = null)

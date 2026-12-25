@@ -37,6 +37,11 @@ public class PageContentConverter : IValueConverter
                 NavigationPage.Scheduler => (new SchedulerView(), typeof(SchedulerViewModel)),
                 NavigationPage.Programs => (new ProgramsView(), typeof(ProgramsViewModel)),
                 NavigationPage.Settings => (new SettingsView(), typeof(SettingsViewModel)),
+                NavigationPage.DiskAnalyzer => (new DiskAnalyzerView(), typeof(AppsViewModel)),
+                NavigationPage.Cleanup => (new CleanupView(), typeof(AppsViewModel)),
+                NavigationPage.DiskHealth => (new DiskHealthView(), typeof(InfoViewModel)),
+                NavigationPage.Drivers => (new DriversView(), typeof(ToolsViewModel)),
+                NavigationPage.GameMode => (new GameModeView(), typeof(ProfilesViewModel)),
                 _ => (new DashboardView(), typeof(DashboardViewModel))
             };
 

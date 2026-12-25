@@ -16,7 +16,12 @@ public enum NavigationPage
     Tools,
     Programs,
     Scheduler,
-    Settings
+    Settings,
+    DiskAnalyzer,
+    Cleanup,
+    DiskHealth,
+    Drivers,
+    GameMode
 }
 
 public interface INavigationService

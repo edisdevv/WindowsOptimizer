@@ -2,6 +2,10 @@
 
 Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistema mediante la administración de servicios innecesarios y la reducción de telemetría.
 
+**Descarga:** [LagOS v1.5.0](https://github.com/edisdevv/WindowsOptimizer/releases/latest)
+
+> **Estado del proyecto:** la v1.5.0 es la última versión. No habrá otra a no ser que llegue una propuesta por [Instagram](https://instagram.com/edisonlagoss) o un pull request.
+
 ## Características Principales
 
 - **Dashboard**: Información del sistema y atajos de optimización (completa, servicios, privacidad)
@@ -9,7 +13,7 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 - **Administrador de Servicios**: Visualiza, filtra y modifica servicios de Windows con categorización de seguridad
 - **Privacidad y Telemetría**: Controla diagnósticos, ID de publicidad, sugerencias, permisos de apps y tareas de telemetría
 - **Restauración**: «Deshacer todo» devuelve cada cambio a como estaba antes de LagOS. También copias de seguridad, puntos de restauración del sistema (con opción de volver a uno) e historial de cambios
-- **Almacenamiento**: Desinstalador de programas que borra también sus restos y muestra el espacio liberado, y limpieza de caché
+- **Almacenamiento**: Desinstalador de programas, con el icono de cada uno, que borra también sus restos y muestra el espacio liberado, y limpieza de caché
 - **Apps de la Tienda**: Quita las apps que Microsoft trae de fábrica y vuelve a instalarlas
 - **Inicio de Windows**: Elige qué programas se abren al encender
 - **Información**: CPU, GPU, RAM y disco en tiempo real
@@ -20,14 +24,13 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 - **Programador**: Tareas automáticas (borrar caché, crear punto de restauración, reaplicar tus ajustes tras una actualización grande de Windows) cada día, cada lunes o domingo, o al iniciar sesión, con el Programador de tareas de Windows. También se pueden lanzar a mano con `LagOS.exe --auto cache`, `--auto restorepoint` o `--auto reapply`
 - **Línea de comandos**: `LagOS.exe --apply C:\ajustes.json` (o `minimo`, `estandar`, `avanzado`) activa esos ajustes sin abrir la ventana. No pregunta nada, ni siquiera por los ajustes con aviso
 - **Seguridad**: Detección de admin, confirmaciones, validación de servicios críticos, rollback automático
-
 - **Aviso de versión nueva**: al abrir consulta GitHub y avisa si hay una más reciente. No envía datos del equipo
 - **Actualizar programas**: lista lo que tiene versión nueva en winget y lo actualiza uno a uno o todo
 - **Analizador de espacio**: carpetas y archivos grandes del disco de Windows
 - **Limpieza con vista previa**: elige qué borrar viendo cuánto ocupa cada categoría
-- **Salud de los discos** (Información): estado, temperatura, desgaste y horas, cuando el disco los informa
-- **Drivers** (Herramientas): copia de seguridad y retirada de versiones antiguas con `pnputil`
-- **Modo juego automático** (Perfiles): aplica el perfil Gaming al abrir un juego y lo revierte al cerrarlo, con LagOS abierto
+- **Salud de discos**: estado, temperatura, desgaste y horas, cuando el disco los informa
+- **Drivers**: copia de seguridad y retirada de versiones antiguas con `pnputil`
+- **Modo juego**: aplica el perfil Gaming al abrir un juego y lo revierte al cerrarlo, con LagOS abierto
 
 ## Capturas
 
@@ -42,6 +45,10 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 **Perfiles**
 
 ![Perfiles](docs/screenshots/perfiles.png)
+
+**Modo juego**
+
+![Modo juego](docs/screenshots/modo-juego.png)
 
 **Servicios**
 
@@ -59,6 +66,14 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 
 ![Almacenamiento](docs/screenshots/almacenamiento.png)
 
+**Analizador de espacio**
+
+![Analizador de espacio](docs/screenshots/analizador.png)
+
+**Limpieza**
+
+![Limpieza](docs/screenshots/limpieza.png)
+
 **Apps de la Tienda**
 
 ![Apps de la Tienda](docs/screenshots/apps-tienda.png)
@@ -71,6 +86,10 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 
 ![Información](docs/screenshots/informacion.png)
 
+**Salud de discos**
+
+![Salud de discos](docs/screenshots/salud-discos.png)
+
 **Ajustes avanzados**
 
 ![Ajustes avanzados](docs/screenshots/ajustes-avanzados.png)
@@ -78,6 +97,10 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 **Herramientas**
 
 ![Herramientas](docs/screenshots/herramientas.png)
+
+**Drivers**
+
+![Drivers](docs/screenshots/drivers.png)
 
 **Programas**
 
@@ -187,6 +210,18 @@ WindowsOptimizer/
 - **Modo guiado**: si no se pueden leer las apps instaladas se muestra el error
 - **Aviso al abrir LagOS**: un recuadro con botones para dar una estrella en GitHub y seguirme en Instagram. Se cierra solo a los 10 segundos
 
+## Novedades de la v1.5.0
+
+- **Iconos en Almacenamiento**: cada programa instalado muestra su logo
+- **Analizador de espacio**: carpetas y archivos grandes del disco de Windows
+- **Limpieza con vista previa**: eliges qué borrar viendo cuánto ocupa. Añade la caché de navegadores y las descargas de Windows Update, desmarcadas por defecto
+- **Salud de discos**: estado, temperatura, desgaste y horas encendido
+- **Drivers**: copia de seguridad y borrado de versiones antiguas
+- **Modo juego automático**: aplica el perfil Gaming al abrir un juego y lo revierte al cerrarlo, con LagOS abierto
+- **Actualizar programas**: lo que tiene versión nueva en winget, uno a uno o todo
+- **Aviso de versión nueva**: al abrir, LagOS consulta GitHub y avisa si hay una más reciente
+- **Barra lateral**: las funciones nuevas tienen su propia sección
+
 ## Compilación
 
 ```bash
@@ -242,24 +277,10 @@ Los datos se almacenan en `%LOCALAPPDATA%\WindowsOptimizer\`:
 - Tareas programadas (CEIP, AIT, ProgramDataUpdater)
 - SmartScreen
 
-## Roadmap MVP → v1.0
+## Ideas sin hacer
 
-### MVP (Actual)
-- [x] Detección de Windows 10
-- [x] Dashboard básico
-- [x] Listado y administración de servicios
-- [x] Configuraciones de privacidad/telemetría
-- [x] Backup/restore de cambios
-- [x] Puntos de restauración
-- [x] Historial de cambios
-
-### Próximas versiones
-- [x] Optimizador de inicio (Task Manager startup)
-- [x] Perfiles de optimización (Gaming, Trabajo)
-- [x] Programador de tareas automático
-- [ ] Exportar/importar perfiles
-- [ ] Línea de comandos (CLI) completa (ya existen `LagOS.exe --auto cache|restorepoint|reapply` y `--apply <archivo|preajuste>`)
-- [x] Tests de ajustes, inicio y modo guiado (`dotnet test tests/WindowsOptimizer.Tests`)
+- Exportar/importar perfiles
+- Línea de comandos (CLI) completa (ya existen `LagOS.exe --auto cache|restorepoint|reapply` y `--apply <archivo|preajuste>`)
 
 ## Licencia
 

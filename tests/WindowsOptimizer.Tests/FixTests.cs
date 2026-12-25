@@ -15,6 +15,21 @@ using Xunit;
 
 public class FixTests
 {
+    [Theory]
+    [InlineData(@"""C:\x\app.exe"",0", @"C:\x\app.exe", 0)]
+    [InlineData(@"C:\x\a,b\app.exe,-101", @"C:\x\a,b\app.exe", -101)]
+    [InlineData(@"C:\x\a,b\app.ico", @"C:\x\a,b\app.ico", 0)]
+    [InlineData(null, "", 0)]
+    public void Icon_locations_split_into_path_and_index(string? value, string path, int index) =>
+        Assert.Equal((path, index), AppUninstaller.ParseIconLocation(value));
+
+    [Fact]
+    public void Product_codes_are_packed_the_way_Windows_Installer_names_them()
+    {
+        Assert.Equal("96F071321C0420726250000010000000", AppUninstaller.PackedGuid("{23170F69-40C1-2702-2605-000001000000}"));
+        Assert.Null(AppUninstaller.PackedGuid("Discord"));
+    }
+
     [Fact]
     public void Uninstalling_never_plans_a_folder_that_other_programs_use()
     {

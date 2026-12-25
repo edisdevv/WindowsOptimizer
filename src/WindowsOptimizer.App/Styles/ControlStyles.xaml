@@ -108,6 +108,54 @@
         </Style.Triggers>
     </Style>
 
+    <!-- Big round button: the main action of a page -->
+    <Style x:Key="CircleButtonStyle" TargetType="ButtonBase">
+        <Setter Property="Width" Value="190"/>
+        <Setter Property="Height" Value="190"/>
+        <Setter Property="Margin" Value="0,32,0,16"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Background" Value="{DynamicResource AccentPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentForeground}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonBase">
+                    <Grid>
+                        <Ellipse x:Name="Ring" Stroke="{DynamicResource AccentPrimary}" StrokeThickness="2" Opacity="0.35"/>
+                        <Ellipse Fill="{TemplateBinding Background}" Margin="10"/>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="28">
+                            <ContentPresenter.Resources>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextWrapping" Value="Wrap"/>
+                                    <Setter Property="TextAlignment" Value="Center"/>
+                                </Style>
+                            </ContentPresenter.Resources>
+                        </ContentPresenter>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Ring" Property="Opacity" Value="1"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Ring" Property="Opacity" Value="1"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter Property="Background" Value="{DynamicResource AccentDark}"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Background" Value="{DynamicResource BackgroundDisabled}"/>
+                <Setter Property="Foreground" Value="{DynamicResource ForegroundTertiary}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- Secondary Button -->
     <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ButtonBaseStyle}">
         <Setter Property="Background" Value="{DynamicResource BackgroundTertiary}"/>

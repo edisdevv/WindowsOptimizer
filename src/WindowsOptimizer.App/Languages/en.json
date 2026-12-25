@@ -1661,5 +1661,9 @@
  "Esperando a que abras un juego.": "Waiting for you to open a game.",
  "Apagado.": "Off.",
  "Añadir juego...": "Add game...",
- "Elige el .exe del juego": "Choose the game's .exe"
+ "Elige el .exe del juego": "Choose the game's .exe",
+ "Analizador de espacio": "Disk analyzer",
+ "Limpieza": "Cleanup",
+ "Salud de discos": "Disk health",
+ "Revisar discos": "Check disks"
 }

@@ -68,8 +68,8 @@ public partial class AppsViewModel : ViewModelBase
         SetBusy(true, "Buscando aplicaciones instaladas...");
         try
         {
-            var apps = await Task.Run(() => _uninstaller.GetInstalledApps());
-            _all = apps.Select(a => new InstalledAppItem(a)).ToList();
+            // Inside Task.Run: each item reads its icon from disk
+            _all = await Task.Run(() => _uninstaller.GetInstalledApps().Select(a => new InstalledAppItem(a)).ToList());
             ApplyFilter();
         }
         catch (Exception ex)
@@ -179,9 +179,14 @@ public partial class AppsViewModel : ViewModelBase
 
 public sealed class InstalledAppItem
 {
-    public InstalledAppItem(InstalledApp app) => App = app;
+    public InstalledAppItem(InstalledApp app)
+    {
+        App = app;
+        Icon = AppUninstaller.LoadIcon(app);
+    }
 
     public InstalledApp App { get; }
+    public System.Windows.Media.ImageSource? Icon { get; }
     public string Name => App.Name;
     public string Publisher => App.Publisher;
     public string Version => App.Version;
