@@ -78,6 +78,7 @@ public partial class App : Application
                 services.AddSingleton<TweakEngine>();
                 services.AddSingleton<AppliedChanges>();
                 services.AddSingleton<StartupManager>();
+                services.AddSingleton<GameMode>();
 
                 services.AddTransient<MainViewModel>();
                 services.AddTransient<DashboardViewModel>();
@@ -121,6 +122,7 @@ public partial class App : Application
             mainWindow.WindowState = WindowState.Minimized;
         }
         mainWindow.Show();
+        _host.Services.GetRequiredService<GameMode>().Watch();
 
         base.OnStartup(e);
     }

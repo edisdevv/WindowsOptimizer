@@ -73,6 +73,18 @@
 
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
                 <StackPanel>
+                    <TextBlock Text="Drivers" Style="{StaticResource TextBlockTitle}"/>
+                    <TextBlock Text="Guarda una copia antes de formatear, o quita versiones antiguas que ya no se usan." Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,8" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource TextBlockBody}" Foreground="{DynamicResource AccentText}" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Padding="16,8" Content="Copiar mis drivers" Command="{Binding ExportDriversCommand}"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="16,8" Margin="8,0,0,0" Content="Quitar versiones antiguas" Command="{Binding CleanDriversCommand}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
                     <TextBlock Text="Reparaciones" Style="{StaticResource TextBlockTitle}"/>
                     <TextBlock Text="Abren una consola con permisos de administrador para que veas el resultado." Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" Margin="0,2,0,8" TextWrapping="Wrap"/>
                     <ItemsControl ItemsSource="{Binding Repairs}" ItemTemplate="{StaticResource ActionTemplate}"/>

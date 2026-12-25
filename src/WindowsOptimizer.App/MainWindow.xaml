@@ -328,6 +328,8 @@
                 <!-- Footer -->
                 <Border Grid.Row="2" Padding="12" BorderBrush="{DynamicResource BorderPrimary}" BorderThickness="0,1,0,0">
                     <StackPanel>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Command="{Binding OpenUpdateCommand}" MinHeight="36" Padding="8,0" Margin="0,0,0,8"
+                                Content="{Binding UpdateText}" Visibility="{Binding UpdateText, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}"/>
                         <Button Style="{StaticResource PrimaryButtonStyle}" Command="{Binding ApplyAndRestartCommand}"
                                 Height="40" Padding="12,0"
                                 ToolTip="Aplica lo que tienes marcado en Modo guiado, Servicios y Apps de la Tienda, y reinicia el equipo">

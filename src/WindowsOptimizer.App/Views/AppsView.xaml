@@ -52,6 +52,78 @@
                 </DockPanel>
             </Border>
 
+            <!-- Cleanup with preview -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Padding="16,8" VerticalAlignment="Center"
+                                Content="Ver qué ocupa" Command="{Binding PreviewCleanupCommand}"/>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Limpieza con vista previa" Style="{StaticResource TextBlockTitle}"/>
+                            <TextBlock Text="Elige qué borrar viendo antes cuánto ocupa." Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding CleanupRows}" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,8,0,0">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Style="{StaticResource TextBlockBody}" VerticalAlignment="Center"/>
+                                    <CheckBox Style="{StaticResource ModernCheckBoxStyle}" IsChecked="{Binding IsSelected}" AutomationProperties.Name="{Binding Category.Name}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Category.Name}" Style="{StaticResource TextBlockBody}" FontWeight="Medium"/>
+                                            <TextBlock Text="{Binding Category.Description}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </CheckBox>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Padding="16,8" Margin="0,12,0,0" HorizontalAlignment="Left"
+                            Content="Borrar lo marcado" Command="{Binding CleanSelectedCommand}">
+                        <Button.Visibility>
+                            <Binding Path="CleanupRows.Count" Converter="{StaticResource EmptyCountToVisibilityConverter}" ConverterParameter="Invert"/>
+                        </Button.Visibility>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Disk analyzer -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Padding="16,8" VerticalAlignment="Center"
+                                Content="Analizar disco" Command="{Binding AnalyzeDiskCommand}"/>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="Qué ocupa más espacio" Style="{StaticResource TextBlockTitle}"/>
+                            <TextBlock Text="Carpetas y archivos grandes del disco de Windows. Solo mira, no borra nada." Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel Visibility="{Binding Folder, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}">
+                        <DockPanel Margin="0,12,0,4">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource SubtleButtonStyle}" Padding="12,4" Content="Subir" Command="{Binding FolderUpCommand}"/>
+                            <TextBlock Text="{Binding Folder.Path}" Style="{StaticResource TextBlockBodyStrong}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <ScrollViewer Style="{StaticResource ModernScrollViewerStyle}" MaxHeight="360">
+                        <ItemsControl ItemsSource="{Binding Folder.Children}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,4">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource SubtleButtonStyle}" Padding="12,4" Content="Abrir ubicación"
+                                                Command="{Binding DataContext.ShowInExplorerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource SubtleButtonStyle}" Padding="12,4" Content="Entrar"
+                                                Visibility="{Binding IsFolder, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        <TextBlock DockPanel.Dock="Left" Text="{Binding SizeText}" Width="90" Style="{StaticResource TextBlockBody}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource TextBlockBody}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <!-- Toolbar -->
             <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12" Padding="12">
                 <Grid>

@@ -32,6 +32,9 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private SystemInfo? _systemInfo;
 
+    [ObservableProperty]
+    private string? _updateText;
+
     public bool IsDarkMode => _theme.IsDarkMode;
     public bool IsLightMode => !_theme.IsDarkMode;
 
@@ -99,12 +102,27 @@ public partial class MainViewModel : ViewModelBase
         var result = await _dialog.ShowConfirmationAsync("Salir", "¿Estás seguro de que quieres salir de LagOS?");
         if (result)
         {
+            // Leaving in the middle of a game would leave the Gaming profile on until the next start
+            if (App.Services?.GetService(typeof(GameMode)) is GameMode game) await game.RevertAsync();
             Application.Current.Shutdown();
         }
     }
 
+    [RelayCommand]
+    private async Task OpenUpdateAsync()
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(UpdateCheck.ReleasesPage) { UseShellExecute = true }); }
+        catch (Exception ex) { await _dialog.ShowErrorAsync("No se pudo abrir", ex.Message); }
+    }
+
+    private async Task CheckForUpdateAsync()
+    {
+        if (await UpdateCheck.NewerThanAsync(AppVersion) is { } version) UpdateText = $"Descargar la versión {version}";
+    }
+
     public async Task InitializeAsync()
     {
+        _ = CheckForUpdateAsync(); // never delays the start
         if (!Properties.Settings.Default.CheckAdminOnStartup) return;
         if (_adminChecker.IsRunningAsAdmin() || !_adminChecker.IsUacEnabled()) return;
 

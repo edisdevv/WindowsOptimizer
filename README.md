@@ -21,6 +21,14 @@ Aplicación de escritorio nativa para Windows 10 que permite optimizar el sistem
 - **Línea de comandos**: `LagOS.exe --apply C:\ajustes.json` (o `minimo`, `estandar`, `avanzado`) activa esos ajustes sin abrir la ventana. No pregunta nada, ni siquiera por los ajustes con aviso
 - **Seguridad**: Detección de admin, confirmaciones, validación de servicios críticos, rollback automático
 
+- **Aviso de versión nueva**: al abrir consulta GitHub y avisa si hay una más reciente. No envía datos del equipo
+- **Actualizar programas**: lista lo que tiene versión nueva en winget y lo actualiza uno a uno o todo
+- **Analizador de espacio**: carpetas y archivos grandes del disco de Windows
+- **Limpieza con vista previa**: elige qué borrar viendo cuánto ocupa cada categoría
+- **Salud de los discos** (Información): estado, temperatura, desgaste y horas, cuando el disco los informa
+- **Drivers** (Herramientas): copia de seguridad y retirada de versiones antiguas con `pnputil`
+- **Modo juego automático** (Perfiles): aplica el perfil Gaming al abrir un juego y lo revierte al cerrarlo, con LagOS abierto
+
 ## Capturas
 
 **Dashboard**

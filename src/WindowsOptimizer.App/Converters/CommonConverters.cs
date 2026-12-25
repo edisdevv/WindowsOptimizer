@@ -457,7 +457,8 @@ public class ChangeTypeToBrushConverter : IValueConverter
 public class EmptyCountToVisibilityConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        => value is int count && count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        // "Invert": visible when there is something
+        => value is int count && (count == 0) != (parameter as string == "Invert") ? Visibility.Visible : Visibility.Collapsed;
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         => throw new NotSupportedException();

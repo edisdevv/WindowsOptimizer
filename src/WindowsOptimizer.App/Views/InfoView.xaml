@@ -61,6 +61,24 @@
                     </StackPanel>
                 </Border>
             </UniformGrid>
+
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Text="Salud de los discos" Style="{StaticResource TextBlockTitle}"/>
+                    <TextBlock Text="{Binding DisksText}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
+                    <ItemsControl ItemsSource="{Binding Disks}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,12,0,0">
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource TextBlockBody}" FontWeight="Medium" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding State}" Style="{StaticResource TextBlockBody}"/>
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource TextBlockBodySmall}" Foreground="{DynamicResource ForegroundSecondary}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

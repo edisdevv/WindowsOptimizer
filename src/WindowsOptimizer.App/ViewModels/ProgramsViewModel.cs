@@ -227,20 +227,55 @@ public partial class ProgramsViewModel : ViewModelBase
             .Split(';', StringSplitOptions.RemoveEmptyEntries)
             .Any(d => { try { return File.Exists(Path.Combine(d.Trim(), "winget.exe")); } catch { return false; } });
 
+    [ObservableProperty]
+    private IReadOnlyList<PackageUpdate> _updates = Array.Empty<PackageUpdate>();
+
+    [ObservableProperty]
+    private string _updatesText = "";
+
     [RelayCommand]
-    private async Task InstallAsync(Package? pkg)
+    private async Task CheckUpdatesAsync()
     {
-        if (pkg == null) return;
+        UpdatesText = "Buscando actualizaciones...";
+        try
+        {
+            Updates = await Winget.UpdatesAsync();
+            UpdatesText = Updates.Count == 0 ? "Todo está al día." : $"Actualizaciones disponibles: {Updates.Count}";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "winget upgrade failed");
+            UpdatesText = "";
+            await _dialog.ShowErrorAsync("No se pudo buscar actualizaciones", ex.Message);
+        }
+    }
+
+    [RelayCommand]
+    private Task UpdateAsync(PackageUpdate? update) => update == null || !Winget.IsValidId(update.Id)
+        ? Task.CompletedTask : RunInConsoleAsync($"upgrade -e --id {update.Id}", "No se pudo actualizar");
+
+    [RelayCommand]
+    private Task UpdateAllAsync() => RunInConsoleAsync("upgrade --all", "No se pudo actualizar");
+
+    /// <summary>A console, so the progress and any question from the installer are visible.</summary>
+    private async Task RunInConsoleAsync(string arguments, string failure)
+    {
         try
         {
             Process.Start(new ProcessStartInfo("cmd.exe",
-                $"/c winget install -e --id {pkg.Id} --accept-package-agreements --accept-source-agreements & echo. & pause")
+                $"/c winget {arguments} --accept-package-agreements --accept-source-agreements & echo. & pause")
             { UseShellExecute = true });
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "winget failed for {Id}", pkg.Id);
-            await _dialog.ShowErrorAsync("No se pudo instalar", ex.Message);
+            _logger.LogError(ex, "winget {Arguments} failed", arguments);
+            await _dialog.ShowErrorAsync(failure, ex.Message);
         }
+    }
+
+    [RelayCommand]
+    private async Task InstallAsync(Package? pkg)
+    {
+        if (pkg != null) await RunInConsoleAsync($"install -e --id {pkg.Id}", "No se pudo instalar");
     }
 }

@@ -37,7 +37,24 @@ public partial class InfoViewModel : ViewModelBase
     [ObservableProperty] private string _diskDetail = "";
     [ObservableProperty] private string _otherDrives = "";
 
-    private bool _visible;
+    private bool _visible, _disksLoaded;
+
+    [ObservableProperty] private IReadOnlyList<DiskReport> _disks = Array.Empty<DiskReport>();
+    [ObservableProperty] private string _disksText = "Leyendo los discos...";
+
+    private async Task ReadDisksAsync()
+    {
+        try
+        {
+            Disks = await DiskHealth.ReadAsync();
+            DisksText = Disks.Count == 0 ? "No disponible" : "";
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Could not read disk health");
+            DisksText = "Windows no dio datos de los discos.";
+        }
+    }
 
     public InfoViewModel(ILogger<InfoViewModel> logger) : base(logger)
     {
@@ -48,6 +65,7 @@ public partial class InfoViewModel : ViewModelBase
     public async void Start()
     {
         _visible = true;
+        if (!_disksLoaded) { _disksLoaded = true; _ = ReadDisksAsync(); }
         if (!_namesLoaded)
         {
             _namesLoaded = true;

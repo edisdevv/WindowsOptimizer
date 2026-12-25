@@ -18,13 +18,15 @@ public partial class ProfilesViewModel : ViewModelBase
     private readonly ILogger<ProfilesViewModel> _logger;
 
     public IReadOnlyList<OptimizationProfile> Profiles => OptimizationProfiles.All;
+    public GameModeViewModel Game { get; }
 
     [ObservableProperty]
     private bool _showCommands;
 
     public ProfilesViewModel(TweakEngine engine, IServiceManager serviceManager, IDialogService dialog, IRestorePointManager restorePoints,
-        IChangeLogManager changeLog, IAdminRightsChecker admin, ILogger<ProfilesViewModel> logger) : base(logger)
+        IChangeLogManager changeLog, IAdminRightsChecker admin, GameMode gameMode, ILogger<ProfilesViewModel> logger) : base(logger)
     {
+        Game = new GameModeViewModel(gameMode);
         _engine = engine;
         _serviceManager = serviceManager;
         _dialog = dialog;

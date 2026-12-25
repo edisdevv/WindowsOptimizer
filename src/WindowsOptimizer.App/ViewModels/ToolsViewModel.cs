@@ -114,6 +114,55 @@ public partial class ToolsViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private async Task ExportDriversAsync()
+    {
+        var picker = new Microsoft.Win32.OpenFolderDialog { Title = Lang.T("Elige dónde guardar la copia de los drivers") };
+        if (picker.ShowDialog() != true) return;
+        var folder = System.IO.Path.Combine(picker.FolderName, "Drivers-LagOS");
+
+        SetBusy(true, "Copiando los drivers. Puede tardar varios minutos...");
+        try
+        {
+            await Drivers.ExportAsync(folder);
+            await _dialog.ShowInfoAsync("Copia terminada", $"Drivers guardados en: {folder}");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Driver export failed");
+            await _dialog.ShowErrorAsync("No se pudieron copiar los drivers", ex.Message);
+        }
+        finally { SetBusy(false); }
+    }
+
+    [RelayCommand]
+    private async Task CleanDriversAsync()
+    {
+        SetBusy(true, "Buscando drivers antiguos...");
+        try
+        {
+            var old = Drivers.Old(await Drivers.ReadAsync());
+            if (old.Count == 0)
+            {
+                await _dialog.ShowInfoAsync("Nada que quitar", "No hay versiones antiguas de drivers.");
+                return;
+            }
+            var names = string.Join("\n", old.Select(d => $"• {d.Provider} {d.Class} {d.Version} ({d.Date})"));
+            if (!await _dialog.ShowConfirmationAsync("Quitar drivers antiguos",
+                    $"Se quitarán estas versiones antiguas. Haz antes una copia con «Copiar mis drivers».\n\n{names}", "Quitar", "Cancelar")) return;
+
+            var done = await Drivers.DeleteAsync(old);
+            await ChangeSafety.LogAsync(_changeLog, ChangeType.SystemTweakChanged, "Drivers antiguos", "Drivers", $"Quitados: {done} de {old.Count}", done == old.Count, "Windows conservó los que están en uso");
+            await _dialog.ShowInfoAsync("Listo", $"Quitados: {done} de {old.Count}. Windows conserva los que están en uso.");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Driver clean-up failed");
+            await _dialog.ShowErrorAsync("No se pudieron revisar los drivers", ex.Message);
+        }
+        finally { SetBusy(false); }
+    }
+
+    [RelayCommand]
     private async Task RunActionAsync(ToolAction? action)
     {
         if (action == null) return;
